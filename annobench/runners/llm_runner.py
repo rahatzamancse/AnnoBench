@@ -266,7 +266,7 @@ class LLMRunner:
             for rp in raster_paths:
                 sections.append(f"- `{Path(rp).name}`")
 
-        return "\n".join(sections).strip()
+        return "\n".join(sections).strip() + "\n"
 
     # -- private helpers -----------------------------------------------------
 

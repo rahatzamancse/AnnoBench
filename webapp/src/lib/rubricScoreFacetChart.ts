@@ -421,7 +421,9 @@ function resolveCellSizes(
 		w = (targetPlotW - nGaps * rubricGap) / Math.max(1, totalBins);
 		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
 	}
-	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, targetPlotH / Math.max(1, nDataRows))));
+	const cellHFromH = Math.round(
+		Math.max(minH, Math.min(maxH, targetPlotH / Math.max(1, nDataRows)))
+	);
 	const side = Math.min(cellWFromW, cellHFromH);
 	return { ...square(side), rubricGap };
 }
@@ -449,10 +451,7 @@ function resolveCellSizesStackedBarRubricPanels(
 	const maxH = o.maxCellH ?? FACET_DEFAULT.maxCell;
 
 	const panelGap = o.rubricGap ?? STACKED_RUBRIC_PANEL_GAP_DEFAULT;
-	const panelInnerW = Math.max(
-		1,
-		Math.floor((targetPlotW - (nPanels - 1) * panelGap) / nPanels)
-	);
+	const panelInnerW = Math.max(1, Math.floor((targetPlotW - (nPanels - 1) * panelGap) / nPanels));
 
 	const featureGap = Math.max(0, Math.min(3, Math.round(panelGap * 0.18)));
 	let slotW = Math.floor((panelInnerW - (nFeatures - 1) * featureGap) / nFeatures);
@@ -507,7 +506,7 @@ function buildStackedBarSegmentsForBins(
 		if (p == null) return 0;
 		return Math.max(0, (p / 100) * barH);
 	});
-	let sumH = heights.reduce((a, v) => a + v, 0);
+	const sumH = heights.reduce((a, v) => a + v, 0);
 	const drift = barH - sumH;
 	if (heights.length > 0 && Math.abs(drift) > 0.02) {
 		heights[heights.length - 1] = (heights[heights.length - 1] ?? 0) + drift;
@@ -591,7 +590,8 @@ function resolveCellSizesInnerHeatmapTranspose(
 	}
 
 	let rowBlockGap = Math.max(6, Math.round(minH * 0.16));
-	let cellHFloat = (targetPlotH - Math.max(0, nFeatures - 1) * rowBlockGap) / Math.max(1, sumMaxBins);
+	let cellHFloat =
+		(targetPlotH - Math.max(0, nFeatures - 1) * rowBlockGap) / Math.max(1, sumMaxBins);
 	rowBlockGap = Math.max(6, Math.round(Math.min(cellHFloat * 0.16, rubricGap * 0.95)));
 	cellHFloat = (targetPlotH - Math.max(0, nFeatures - 1) * rowBlockGap) / Math.max(1, sumMaxBins);
 
@@ -609,7 +609,10 @@ function resolveCellSizesInnerHeatmapTranspose(
 }
 
 /** X = features (column groups), each rubric row sums bins across features. */
-function resolveCellSizesTransposed(model: RubricScoreFacetModel, o: BuildFacetChartOpts): {
+function resolveCellSizesTransposed(
+	model: RubricScoreFacetModel,
+	o: BuildFacetChartOpts
+): {
 	cellW: number;
 	cellH: number;
 	rubricGap: number;
@@ -672,13 +675,18 @@ function resolveCellSizesTransposed(model: RubricScoreFacetModel, o: BuildFacetC
 		w = (targetPlotW - nGaps * rubricGap) / Math.max(1, totalBins);
 		cellWFromW = Math.round(Math.max(minW, Math.min(maxW, w)));
 	}
-	const cellHFromH = Math.round(Math.max(minH, Math.min(maxH, targetPlotH / Math.max(1, nDataRows))));
+	const cellHFromH = Math.round(
+		Math.max(minH, Math.min(maxH, targetPlotH / Math.max(1, nDataRows)))
+	);
 	const side = Math.min(cellWFromW, cellHFromH);
 	return { ...square(side), rubricGap };
 }
 
 /** Facet transposed + inner transpose: X = feature columns with Human|VLM; Y = score rows per rubric band. */
-function resolveCellSizesTransposedInner(model: RubricScoreFacetModel, o: BuildFacetChartOpts): {
+function resolveCellSizesTransposedInner(
+	model: RubricScoreFacetModel,
+	o: BuildFacetChartOpts
+): {
 	cellW: number;
 	cellH: number;
 	rubricGap: number;
@@ -725,11 +733,9 @@ function resolveCellSizesTransposedInner(model: RubricScoreFacetModel, o: BuildF
 	}
 
 	let rowBlockGap = Math.max(6, Math.round(minH * 0.16));
-	let cellHFloat =
-		(targetPlotH - nRowGaps * rowBlockGap) / Math.max(1, sumMaxBins);
+	let cellHFloat = (targetPlotH - nRowGaps * rowBlockGap) / Math.max(1, sumMaxBins);
 	rowBlockGap = Math.max(6, Math.round(Math.min(cellHFloat * 0.16, rubricGap * 0.95)));
-	cellHFloat =
-		(targetPlotH - nRowGaps * rowBlockGap) / Math.max(1, sumMaxBins);
+	cellHFloat = (targetPlotH - nRowGaps * rowBlockGap) / Math.max(1, sumMaxBins);
 
 	let cellWFromW: number;
 	{
@@ -774,10 +780,8 @@ function resolveMarginsAndTypography(
 		? Math.max(8, ...model.rubrics.map((r) => Math.min(r.length, 56)))
 		: Math.max(8, ...model.rows.map((r) => Math.min(r.dimensionValue.length, 56)));
 	const marginLeftDim =
-		o.marginLeftDim ??
-		Math.min(300, Math.max(152, Math.round(96 + maxRawDimLen * 5.8)));
-	const marginLeftSub =
-		o.marginLeftSub ?? Math.max(46, Math.round(cellH * 0.54));
+		o.marginLeftDim ?? Math.min(300, Math.max(152, Math.round(96 + maxRawDimLen * 5.8)));
+	const marginLeftSub = o.marginLeftSub ?? Math.max(46, Math.round(cellH * 0.54));
 
 	const fontSizeRubric = Math.max(13, Math.min(24, Math.round(11 + cellW * 0.1)));
 	const fontSizeScoreTick = Math.max(11, Math.min(19, Math.round(9 + cellW * 0.085)));
@@ -943,7 +947,10 @@ function buildInnerHeatmapTransposeFacetSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -980,12 +987,7 @@ function buildInnerHeatmapTransposeFacetSpec(
 				const xHuman = g.x0;
 				const xVlm = g.x0 + cellW;
 
-				const pushCell = (
-					x: number,
-					pct: number | null,
-					countLine: string,
-					baseHex: string
-				) => {
+				const pushCell = (x: number, pct: number | null, countLine: string, baseHex: string) => {
 					const fill = rowPctFill(baseHex, pct, isDark);
 					cells.push({
 						x,
@@ -1163,7 +1165,10 @@ function buildTransposedFacetInnerTransposeSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -1200,12 +1205,7 @@ function buildTransposedFacetInnerTransposeSpec(
 				const xHuman = g.x0;
 				const xVlm = g.x0 + cellW;
 
-				const pushCell = (
-					x: number,
-					pct: number | null,
-					countLine: string,
-					baseHex: string
-				) => {
+				const pushCell = (x: number, pct: number | null, countLine: string, baseHex: string) => {
 					const fill = rowPctFill(baseHex, pct, isDark);
 					cells.push({
 						x,
@@ -1235,8 +1235,7 @@ function buildTransposedFacetInnerTransposeSpec(
 		const maxBins = maxBinsPerRubric[ri]!;
 		const y0 = yBandTop[ri]!;
 		const refRow = model.rows.reduce(
-			(best, row) =>
-				row.cells[ri].bins.length > best.cells[ri].bins.length ? row : best,
+			(best, row) => (row.cells[ri].bins.length > best.cells[ri].bins.length ? row : best),
 			model.rows[0]!
 		);
 		const refBins = refRow.cells[ri].bins;
@@ -1405,7 +1404,10 @@ function buildTransposedFacetSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -1441,12 +1443,7 @@ function buildTransposedFacetSpec(
 				const baseHexHuman = humanVlmCellColors ? HEATMAP_HUMAN_BASE_HEX : baseHue;
 				const baseHexVlm = humanVlmCellColors ? HEATMAP_VLM_BASE_HEX : baseHue;
 
-				const pushCell = (
-					y: number,
-					pct: number | null,
-					countLine: string,
-					baseHex: string
-				) => {
+				const pushCell = (y: number, pct: number | null, countLine: string, baseHex: string) => {
 					const fill = rowPctFill(baseHex, pct, isDark);
 					cells.push({
 						x,
@@ -1479,8 +1476,7 @@ function buildTransposedFacetSpec(
 		return {
 			dimensionValue: name,
 			displayDim: truncateDim(name, Math.max(24, Math.floor(marginLeftDim / 5.2))),
-			yCenter:
-				sl === 'both' ? (yH + yV + cellH) / 2 : yH + cellH / 2,
+			yCenter: sl === 'both' ? (yH + yV + cellH) / 2 : yH + cellH / 2,
 			yHuman: yH + cellH / 2,
 			yVlm: sl === 'both' ? yV + cellH / 2 : yH + cellH / 2,
 			rowH: cellH
@@ -1546,10 +1542,7 @@ function stackedPlotLayout(
 	const plotX0 = marginLeftDim + stackedSub;
 	const subAxisLabelX = plotX0 - stackedSub / 2;
 	/** Right-align feature names toward the heatmap; stay left of inner score ticks when present. */
-	const dimLabelX = Math.min(
-		Math.max(marginLeftDim - 6, plotX0 - 10),
-		subAxisLabelX - 6
-	);
+	const dimLabelX = Math.min(Math.max(marginLeftDim - 6, plotX0 - 10), subAxisLabelX - 6);
 	/** ~px per character; same order of magnitude as marginLeftDim heuristic in resolveMargins. */
 	const INNER_Y_LABEL_CHAR_PX = 5.85;
 	const estFeatureLeft = dimLabelX - Math.round(maxInnerLabelDisplayChars * INNER_Y_LABEL_CHAR_PX);
@@ -1645,7 +1638,10 @@ function buildStackedDefaultFacetSpec(
 	const yMidVlm = (yVlm[0]! + yVlm[n - 1]! + cellH) / 2;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -1812,7 +1808,7 @@ function buildStackedInnerTransposeFacetSpec(
 		0
 	);
 	const S2 = sumBinsHuman * 2;
-	let cellHFloat = (targetPlotH - tg) / Math.max(1, S2);
+	const cellHFloat = (targetPlotH - tg) / Math.max(1, S2);
 	let cellWFromW: number;
 	{
 		let w = (targetPlotW - nGaps * rubricGap) / Math.max(1, nRubrics);
@@ -1870,10 +1866,8 @@ function buildStackedInnerTransposeFacetSpec(
 		yCursor += maxBinsPerFeature[di]! * cellH;
 	}
 	const lastFi = nFeatures - 1;
-	const yMidHuman =
-		(yHumanTop[0]! + yHumanTop[lastFi]! + maxBinsPerFeature[lastFi]! * cellH) / 2;
-	const yMidVlm =
-		(yVlmTop[0]! + yVlmTop[lastFi]! + maxBinsPerFeature[lastFi]! * cellH) / 2;
+	const yMidHuman = (yHumanTop[0]! + yHumanTop[lastFi]! + maxBinsPerFeature[lastFi]! * cellH) / 2;
+	const yMidVlm = (yVlmTop[0]! + yVlmTop[lastFi]! + maxBinsPerFeature[lastFi]! * cellH) / 2;
 
 	let xCursor = plotX0;
 	const rubricGroups: SvgRubricXGroup[] = [];
@@ -1895,7 +1889,10 @@ function buildStackedInnerTransposeFacetSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -2152,7 +2149,10 @@ function buildStackedTransposedFacetSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -2316,7 +2316,7 @@ function buildStackedTransposedInnerFacetSpec(
 		sumMaxBins += Math.max(...model.rows.map((row) => row.cells[ri].bins.length));
 	}
 	const S2 = sumMaxBins * 2;
-	let cellHFloat = (targetPlotH - tg) / Math.max(1, S2);
+	const cellHFloat = (targetPlotH - tg) / Math.max(1, S2);
 	let cellWFromW: number;
 	{
 		let w = (targetPlotW - nGapsX * rubricGap) / Math.max(1, nFeatures);
@@ -2374,10 +2374,8 @@ function buildStackedTransposedInnerFacetSpec(
 		yCursor += maxBinsPerRubric[ri]! * cellH;
 	}
 	const lastRiT = nRubrics - 1;
-	const yMidHuman =
-		(yHumanTop[0]! + yHumanTop[lastRiT]! + maxBinsPerRubric[lastRiT]! * cellH) / 2;
-	const yMidVlm =
-		(yVlmTop[0]! + yVlmTop[lastRiT]! + maxBinsPerRubric[lastRiT]! * cellH) / 2;
+	const yMidHuman = (yHumanTop[0]! + yHumanTop[lastRiT]! + maxBinsPerRubric[lastRiT]! * cellH) / 2;
+	const yMidVlm = (yVlmTop[0]! + yVlmTop[lastRiT]! + maxBinsPerRubric[lastRiT]! * cellH) / 2;
 
 	let xCursor = plotX0;
 	const rubricGroups: SvgRubricXGroup[] = [];
@@ -2399,7 +2397,10 @@ function buildStackedTransposedInnerFacetSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -2473,8 +2474,7 @@ function buildStackedTransposedInnerFacetSpec(
 		const maxBins = maxBinsPerRubric[ri]!;
 		const y0 = yHumanTop[ri]!;
 		const refRow = model.rows.reduce(
-			(best, row) =>
-				row.cells[ri].bins.length > best.cells[ri].bins.length ? row : best,
+			(best, row) => (row.cells[ri].bins.length > best.cells[ri].bins.length ? row : best),
 			model.rows[0]!
 		);
 		const refBins = refRow.cells[ri].bins;
@@ -2719,7 +2719,10 @@ export function buildFacetChartSpec(
 	const plotY1 = yCursor;
 	const footerGapBelowAxis = Math.round(18 + fontSizeFooter * 0.32);
 	const yFooterCaption = plotY1 + footerGapBelowAxis + fontSizeFooter * 0.78;
-	const height = Math.max(plotY1 + marginBottom, Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12));
+	const height = Math.max(
+		plotY1 + marginBottom,
+		Math.ceil(yFooterCaption + fontSizeFooter * 0.5 + 12)
+	);
 
 	const axisMajor = isDark ? '#cbd5e1' : '#334155';
 	const axisMinor = isDark ? '#64748b' : '#64748b';
@@ -2758,12 +2761,7 @@ export function buildFacetChartSpec(
 				const b = cell.bins[bi];
 				const x = g.x0 + bi * cellW;
 
-				const pushCell = (
-					y: number,
-					pct: number | null,
-					countLine: string,
-					baseHex: string
-				) => {
+				const pushCell = (y: number, pct: number | null, countLine: string, baseHex: string) => {
 					const fill = rowPctFill(baseHex, pct, isDark);
 					cells.push({
 						x,
@@ -2914,24 +2912,24 @@ export function buildFacetStackedBarSpec(
 	}
 
 	const bandGap = STACKED_HUMAN_VLM_BAND_GAP;
-	const { cellH, slotW, panelInnerW, panelGap, featureGap } = resolveCellSizesStackedBarRubricPanels(
-		model,
-		{ ...opts, maxCellH: opts.maxCellH ?? 220 },
-		2
-	);
+	const { cellH, slotW, panelInnerW, panelGap, featureGap } =
+		resolveCellSizesStackedBarRubricPanels(model, { ...opts, maxCellH: opts.maxCellH ?? 220 }, 2);
 	const barW = Math.max(4, Math.round(slotW * STACKED_BAR_WIDTH_IN_SLOT));
 
 	const fontSizeFooterEst = Math.max(12, Math.min(19, Math.round(11 + cellH * 0.065)));
 	const fontSizeDimValueEst = Math.max(11, Math.min(18, Math.round(10 + cellH * 0.095)));
-	const lay = resolveMarginsAndTypography(model, slotW, cellH, {
-		...opts,
-		marginLeftDim: 80,
-		marginLeftSub: 8,
-		marginBottom: Math.max(
-			104,
-			Math.round(56 + fontSizeFooterEst + fontSizeDimValueEst * 3.85)
-		)
-	}, false);
+	const lay = resolveMarginsAndTypography(
+		model,
+		slotW,
+		cellH,
+		{
+			...opts,
+			marginLeftDim: 80,
+			marginLeftSub: 8,
+			marginBottom: Math.max(104, Math.round(56 + fontSizeFooterEst + fontSizeDimValueEst * 3.85))
+		},
+		false
+	);
 
 	const {
 		marginLeftDim,
@@ -2993,10 +2991,7 @@ export function buildFacetStackedBarSpec(
 				const cell = row.cells[ri]!;
 				const slotX = g.x0 + xPad + fi * (slotW + featureGap);
 				const barX = slotX + (slotW - barW) / 2;
-				const baseHex =
-					colorBy === 'feature'
-						? rubricColors[fi % nPal]!
-						: rubricColors[ri % nPal]!;
+				const baseHex = colorBy === 'feature' ? rubricColors[fi % nPal]! : rubricColors[ri % nPal]!;
 				const segs = human
 					? buildStackedBarSegmentsForBins(
 							cell.bins,
@@ -3086,7 +3081,8 @@ export function buildFacetStackedBarSpec(
 
 	const labelBandDepth = Math.round(38 + fontSizeDimValue * 3.35);
 	const footerGapBelowLabels = Math.round(10 + fontSizeFooter * 0.35);
-	const yFooterCaption = featureLabelY + labelBandDepth + footerGapBelowLabels + fontSizeFooter * 0.72;
+	const yFooterCaption =
+		featureLabelY + labelBandDepth + footerGapBelowLabels + fontSizeFooter * 0.72;
 	const height = Math.max(
 		vlmBandY1 + marginBottom,
 		Math.ceil(yFooterCaption + fontSizeFooter * 0.62 + 14)
@@ -3095,8 +3091,8 @@ export function buildFacetStackedBarSpec(
 	const legendScores = Array.from({ length: maxBins }, (_, i) => i);
 	const legendHueHex = rubricColors[0] ?? '#64748b';
 	const maxLegendSc = Math.max(0, legendScores.length - 1);
-	const legendScoreFills = legendScores.map((sc) =>
-		stackedScoreRampFill(legendHueHex, sc, maxLegendSc, isDark).fill
+	const legendScoreFills = legendScores.map(
+		(sc) => stackedScoreRampFill(legendHueHex, sc, maxLegendSc, isDark).fill
 	);
 
 	const humanBandTitle = opts.stackedHumanBandTitle ?? 'Human (manual)';
@@ -3155,4 +3151,3 @@ export function buildFacetStackedBarSpec(
 		bottomFeatureLabels
 	};
 }
-

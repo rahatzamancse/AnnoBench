@@ -1,8 +1,36 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Search, Funnel, ChartColumn, Image, Code, FileBraces, Sparkles, FileQuestionMark, BarChart3, Layers, ListChecks, Tag, FlaskConical, ClipboardCheck, ChevronDown } from 'lucide-svelte';
-	import { chartsState, datasetsState, loadCharts, selectDataset, configState, loadConfig } from '$lib/stores.svelte';
-	import { datasetApiBase, getTagColor, getTagLabel, groupTagsByPrefix, getTagDistributionGroups } from '$lib/utils';
+	import {
+		Search,
+		Funnel,
+		ChartColumn,
+		Image,
+		Code,
+		FileBraces,
+		Sparkles,
+		FileQuestionMark,
+		BarChart3,
+		Layers,
+		ListChecks,
+		Tag,
+		FlaskConical,
+		ClipboardCheck,
+		ChevronDown
+	} from '@lucide/svelte';
+	import {
+		chartsState,
+		loadCharts,
+		selectDataset,
+		configState,
+		loadConfig
+	} from '$lib/stores.svelte';
+	import {
+		datasetApiBase,
+		getTagColor,
+		getTagLabel,
+		groupTagsByPrefix,
+		getTagDistributionGroups
+	} from '$lib/utils';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
@@ -29,7 +57,7 @@
 	let datasetStatsExpanded = $state(true);
 
 	$effect(() => {
-		datasetId;
+		void datasetId;
 		datasetStatsExpanded = true;
 	});
 
@@ -70,7 +98,7 @@
 	);
 	const tagDistributions = $derived(
 		datasetStats?.tag_counts && totalTasks > 0
-			? getTagDistributionGroups(datasetStats.tag_counts, totalTasks)
+			? getTagDistributionGroups(datasetStats.tag_counts)
 			: { singleWord: [], prefixGroups: [] }
 	);
 	const maxFormatCount = $derived(
@@ -133,7 +161,7 @@
 						tags: uniqueTags
 					};
 				}
-			} catch (e) {
+			} catch {
 				console.error('Failed to load tasks for', chart.chart_id);
 			}
 		}
@@ -223,7 +251,9 @@
 	<div class="flex items-center justify-between">
 		<div>
 			<h1 class="text-2xl font-bold text-[var(--text-primary)]">Chart Explorer</h1>
-			<p class="text-[var(--text-primary)]/40">Browse and explore dataset charts and their implementations</p>
+			<p class="text-[var(--text-primary)]/40">
+				Browse and explore dataset charts and their implementations
+			</p>
 		</div>
 		<div class="text-sm text-[var(--text-primary)]/40">
 			{filteredCharts.length} of {chartsState.charts.length} charts
@@ -232,9 +262,9 @@
 
 	<!-- Dataset statistical summary -->
 	{#if statsLoading}
-		<div class="glass rounded-xl p-6 animate-shimmer h-48"></div>
+		<div class="glass animate-shimmer h-48 rounded-xl p-6"></div>
 	{:else if datasetStats}
-		<div class="glass rounded-xl overflow-hidden">
+		<div class="glass overflow-hidden rounded-xl">
 			<button
 				type="button"
 				class="flex w-full items-center justify-between gap-3 p-6 text-left transition-colors hover:bg-[var(--bg-hover)]/40"
@@ -243,12 +273,14 @@
 				aria-controls="dataset-stats-panel"
 				id="dataset-stats-heading"
 			>
-				<h2 class="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
+				<h2 class="flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
 					<BarChart3 class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 					Dataset statistics
 				</h2>
 				<ChevronDown
-					class="h-5 w-5 shrink-0 text-[var(--text-muted)] transition-transform duration-200 {datasetStatsExpanded ? 'rotate-180' : ''}"
+					class="h-5 w-5 shrink-0 text-[var(--text-muted)] transition-transform duration-200 {datasetStatsExpanded
+						? 'rotate-180'
+						: ''}"
 					aria-hidden="true"
 				/>
 			</button>
@@ -256,185 +288,219 @@
 			{#if datasetStatsExpanded}
 				<div
 					id="dataset-stats-panel"
-					class="space-y-6 border-t border-[var(--border-subtle)] px-6 pb-6 pt-6"
+					class="space-y-6 border-t border-[var(--border-subtle)] px-6 pt-6 pb-6"
 					role="region"
 					aria-labelledby="dataset-stats-heading"
 				>
-			<!-- KPIs -->
-			<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-				<div class="rounded-lg bg-[var(--bg-input)] p-4">
-					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
-						<ChartColumn class="h-4 w-4" />
-						Charts
+					<!-- KPIs -->
+					<div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+						<div class="rounded-lg bg-[var(--bg-input)] p-4">
+							<div class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+								<ChartColumn class="h-4 w-4" />
+								Charts
+							</div>
+							<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+								{datasetStats.total_charts}
+							</p>
+						</div>
+						<div class="rounded-lg bg-[var(--bg-input)] p-4">
+							<div class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+								<ListChecks class="h-4 w-4" />
+								Tasks
+							</div>
+							<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+								{datasetStats.total_tasks}
+							</p>
+						</div>
+						<div class="rounded-lg bg-[var(--bg-input)] p-4">
+							<div class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+								<Layers class="h-4 w-4" />
+								Input formats
+							</div>
+							<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+								{Object.entries(datasetStats.format_counts).filter(([, n]) => n > 0).length}
+							</p>
+						</div>
+						<div class="rounded-lg bg-[var(--bg-input)] p-4">
+							<div class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+								<Tag class="h-4 w-4" />
+								Tag types
+							</div>
+							<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+								{Object.keys(datasetStats.tag_counts).length}
+							</p>
+						</div>
 					</div>
-					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{datasetStats.total_charts}</p>
-				</div>
-				<div class="rounded-lg bg-[var(--bg-input)] p-4">
-					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
-						<ListChecks class="h-4 w-4" />
-						Tasks
-					</div>
-					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{datasetStats.total_tasks}</p>
-				</div>
-				<div class="rounded-lg bg-[var(--bg-input)] p-4">
-					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
-						<Layers class="h-4 w-4" />
-						Input formats
-					</div>
-					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-						{Object.entries(datasetStats.format_counts).filter(([, n]) => n > 0).length}
-					</p>
-				</div>
-				<div class="rounded-lg bg-[var(--bg-input)] p-4">
-					<div class="flex items-center gap-2 text-[var(--text-muted)] text-sm">
-						<Tag class="h-4 w-4" />
-						Tag types
-					</div>
-					<p class="mt-1 text-2xl font-bold text-[var(--text-primary)]">{Object.keys(datasetStats.tag_counts).length}</p>
-				</div>
-			</div>
 
-			<div class="grid md:grid-cols-2 gap-6">
-				<!-- Input format distribution -->
-				<div class="space-y-3">
-					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Input format counts (charts)</h3>
-					<div class="space-y-2">
-						{#each formatOrder as format}
-							{@const count = datasetStats.format_counts[format] ?? 0}
-							{#if count > 0}
-								<div class="flex items-center gap-3">
-									<span class="w-20 text-xs text-[var(--text-muted)] capitalize">{formatLabels[format] ?? format}</span>
-									<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-									<div
-										class="h-full rounded-full bg-[var(--color-aurora-cyan)]/70 transition-all"
-										style="width: {maxFormatCount ? (100 * count / maxFormatCount) : 0}%"
-									></div>
-									</div>
-									<span class="text-sm font-medium text-[var(--text-primary)] w-8">{count}</span>
-								</div>
-							{/if}
-						{/each}
-					</div>
-				</div>
-
-				<!-- Prompt level distribution -->
-				<div class="space-y-3">
-					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Tasks by prompt level</h3>
-					<div class="space-y-2">
-						{#each promptLevelOrder as level}
-							{@const count = datasetStats.prompt_level_counts[level] ?? 0}
-							{#if count > 0}
-								<div class="flex items-center gap-3">
-									<span class="w-20 text-xs text-[var(--text-muted)] capitalize">{level}</span>
-									<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-									<div
-										class="h-full rounded-full transition-all"
-										style="width: {maxPromptLevelCount ? (100 * count / maxPromptLevelCount) : 0}%; background: {level === 'Intent' ? 'var(--color-aurora-green)' : 'var(--color-aurora-purple)'}"
-									></div>
-									</div>
-									<span class="text-sm font-medium text-[var(--text-primary)] w-8">{count}</span>
-								</div>
-							{/if}
-						{/each}
-					</div>
-				</div>
-			</div>
-
-			<!-- Tag distribution: one section per group (single-word = one bar per tag; prefix groups = one stacked bar per group) -->
-			{#if tagDistributions.singleWord.length > 0 || tagDistributions.prefixGroups.length > 0}
-				<div class="space-y-5">
-					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Tag distribution (tasks)</h3>
-
-					<!-- Single-word tags: one progress bar per tag (count / total tasks) -->
-					{#if tagDistributions.singleWord.length > 0}
-						<div class="space-y-2">
-							<p class="text-xs text-[var(--text-muted)]">Other</p>
+					<div class="grid gap-6 md:grid-cols-2">
+						<!-- Input format distribution -->
+						<div class="space-y-3">
+							<h3 class="text-sm font-medium text-[var(--text-primary)]/70">
+								Input format counts (charts)
+							</h3>
 							<div class="space-y-2">
-								{#each tagDistributions.singleWord as { tag, count }}
-									{@const pct = totalTasks ? (100 * count) / totalTasks : 0}
-									<div class="flex items-center gap-3">
-										<span
-											class="w-24 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
-											style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
-										>{tag}</span>
-										<div class="flex-1 h-4 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-											<div
-												class="h-full rounded-full transition-all min-w-0"
-												style="width: {pct}%; background: {getTagColor(tag)}"
-											></div>
+								{#each formatOrder as format}
+									{@const count = datasetStats.format_counts[format] ?? 0}
+									{#if count > 0}
+										<div class="flex items-center gap-3">
+											<span class="w-20 text-xs text-[var(--text-muted)] capitalize"
+												>{formatLabels[format] ?? format}</span
+											>
+											<div class="h-5 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+												<div
+													class="h-full rounded-full bg-[var(--color-aurora-cyan)]/70 transition-all"
+													style="width: {maxFormatCount ? (100 * count) / maxFormatCount : 0}%"
+												></div>
+											</div>
+											<span class="w-8 text-sm font-medium text-[var(--text-primary)]">{count}</span
+											>
 										</div>
-										<span class="text-xs text-[var(--text-muted)] w-10">{count} / {totalTasks}</span>
-									</div>
+									{/if}
 								{/each}
 							</div>
 						</div>
+
+						<!-- Prompt level distribution -->
+						<div class="space-y-3">
+							<h3 class="text-sm font-medium text-[var(--text-primary)]/70">
+								Tasks by prompt level
+							</h3>
+							<div class="space-y-2">
+								{#each promptLevelOrder as level}
+									{@const count = datasetStats.prompt_level_counts[level] ?? 0}
+									{#if count > 0}
+										<div class="flex items-center gap-3">
+											<span class="w-20 text-xs text-[var(--text-muted)] capitalize">{level}</span>
+											<div class="h-5 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+												<div
+													class="h-full rounded-full transition-all"
+													style="width: {maxPromptLevelCount
+														? (100 * count) / maxPromptLevelCount
+														: 0}%; background: {level === 'Intent'
+														? 'var(--color-aurora-green)'
+														: 'var(--color-aurora-purple)'}"
+												></div>
+											</div>
+											<span class="w-8 text-sm font-medium text-[var(--text-primary)]">{count}</span
+											>
+										</div>
+									{/if}
+								{/each}
+							</div>
+						</div>
+					</div>
+
+					<!-- Tag distribution: one section per group (single-word = one bar per tag; prefix groups = one stacked bar per group) -->
+					{#if tagDistributions.singleWord.length > 0 || tagDistributions.prefixGroups.length > 0}
+						<div class="space-y-5">
+							<h3 class="text-sm font-medium text-[var(--text-primary)]/70">
+								Tag distribution (tasks)
+							</h3>
+
+							<!-- Single-word tags: one progress bar per tag (count / total tasks) -->
+							{#if tagDistributions.singleWord.length > 0}
+								<div class="space-y-2">
+									<p class="text-xs text-[var(--text-muted)]">Other</p>
+									<div class="space-y-2">
+										{#each tagDistributions.singleWord as { tag, count }}
+											{@const pct = totalTasks ? (100 * count) / totalTasks : 0}
+											<div class="flex items-center gap-3">
+												<span
+													class="w-24 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+													style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
+													>{tag}</span
+												>
+												<div
+													class="h-4 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+												>
+													<div
+														class="h-full min-w-0 rounded-full transition-all"
+														style="width: {pct}%; background: {getTagColor(tag)}"
+													></div>
+												</div>
+												<span class="w-10 text-xs text-[var(--text-muted)]"
+													>{count} / {totalTasks}</span
+												>
+											</div>
+										{/each}
+									</div>
+								</div>
+							{/if}
+
+							<!-- Prefix groups: one stacked bar per group (each segment = count / total tasks) -->
+							{#each tagDistributions.prefixGroups as { groupLabel, entries }}
+								<div class="space-y-2">
+									<p class="text-xs text-[var(--text-muted)]">{groupLabel}</p>
+									<div class="flex items-center gap-2">
+										<div
+											class="flex h-5 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+										>
+											{#each entries as { tag, count }}
+												{@const pct = totalTasks ? (100 * count) / totalTasks : 0}
+												<div
+													class="h-full shrink-0 transition-all"
+													style="width: max({pct}%, 2px); background: {getTagColor(tag)}"
+													title="{getTagLabel(tag)}: {count} / {totalTasks}"
+												></div>
+											{/each}
+										</div>
+										<span class="shrink-0 text-xs text-[var(--text-muted)]">{totalTasks} tasks</span
+										>
+									</div>
+									<div class="flex flex-wrap gap-x-3 gap-y-1">
+										{#each entries as { tag, count }}
+											<span
+												class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+												style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
+												title="{count} tasks"
+											>
+												<span
+													class="h-2 w-2 shrink-0 rounded-full"
+													style="background: {getTagColor(tag)}"
+												></span>
+												{getTagLabel(tag)} ({count})
+											</span>
+										{/each}
+									</div>
+								</div>
+							{/each}
+						</div>
 					{/if}
 
-					<!-- Prefix groups: one stacked bar per group (each segment = count / total tasks) -->
-					{#each tagDistributions.prefixGroups as { groupLabel, entries }}
-						<div class="space-y-2">
-							<p class="text-xs text-[var(--text-muted)]">{groupLabel}</p>
+					<!-- Chart types distribution (stacked bar, same style as tag distribution) -->
+					{#if chartTypeDistributionEntries.length > 0}
+						<div class="space-y-3">
+							<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Chart types</h3>
 							<div class="flex items-center gap-2">
-								<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden flex">
-									{#each entries as { tag, count }}
-										{@const pct = totalTasks ? (100 * count) / totalTasks : 0}
+								<div class="flex h-5 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+									{#each chartTypeDistributionEntries as [chartType, count]}
+										{@const pct = totalCharts ? (100 * count) / totalCharts : 0}
 										<div
-											class="h-full transition-all shrink-0"
-											style="width: max({pct}%, 2px); background: {getTagColor(tag)}"
-											title="{getTagLabel(tag)}: {count} / {totalTasks}"
+											class="h-full shrink-0 transition-all"
+											style="width: max({pct}%, 2px); background: {getTagColor(chartType)}"
+											title="{formatChartType(chartType)}: {count} / {totalCharts}"
 										></div>
 									{/each}
 								</div>
-								<span class="text-xs text-[var(--text-muted)] shrink-0">{totalTasks} tasks</span>
+								<span class="shrink-0 text-xs text-[var(--text-muted)]">{totalCharts} charts</span>
 							</div>
 							<div class="flex flex-wrap gap-x-3 gap-y-1">
-								{#each entries as { tag, count }}
+								{#each chartTypeDistributionEntries as [chartType, count]}
 									<span
 										class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-										style="background: {getTagColor(tag)}18; color: {getTagColor(tag)}"
-										title="{count} tasks"
+										style="background: {getTagColor(chartType)}18; color: {getTagColor(chartType)}"
+										title="{count} charts"
 									>
-										<span class="w-2 h-2 rounded-full shrink-0" style="background: {getTagColor(tag)}"></span>
-										{getTagLabel(tag)} ({count})
+										<span
+											class="h-2 w-2 shrink-0 rounded-full"
+											style="background: {getTagColor(chartType)}"
+										></span>
+										{formatChartType(chartType)} ({count})
 									</span>
 								{/each}
 							</div>
 						</div>
-					{/each}
-				</div>
-			{/if}
-
-			<!-- Chart types distribution (stacked bar, same style as tag distribution) -->
-			{#if chartTypeDistributionEntries.length > 0}
-				<div class="space-y-3">
-					<h3 class="text-sm font-medium text-[var(--text-primary)]/70">Chart types</h3>
-					<div class="flex items-center gap-2">
-						<div class="flex-1 h-5 rounded-full bg-[var(--bg-elevated)] overflow-hidden flex">
-							{#each chartTypeDistributionEntries as [chartType, count]}
-								{@const pct = totalCharts ? (100 * count) / totalCharts : 0}
-								<div
-									class="h-full transition-all shrink-0"
-									style="width: max({pct}%, 2px); background: {getTagColor(chartType)}"
-									title="{formatChartType(chartType)}: {count} / {totalCharts}"
-								></div>
-							{/each}
-						</div>
-						<span class="text-xs text-[var(--text-muted)] shrink-0">{totalCharts} charts</span>
-					</div>
-					<div class="flex flex-wrap gap-x-3 gap-y-1">
-						{#each chartTypeDistributionEntries as [chartType, count]}
-							<span
-								class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-								style="background: {getTagColor(chartType)}18; color: {getTagColor(chartType)}"
-								title="{count} charts"
-							>
-								<span class="w-2 h-2 rounded-full shrink-0" style="background: {getTagColor(chartType)}"></span>
-								{formatChartType(chartType)} ({count})
-							</span>
-						{/each}
-					</div>
-				</div>
-			{/if}
+					{/if}
 				</div>
 			{/if}
 		</div>
@@ -443,13 +509,15 @@
 	<!-- Funnels -->
 	<div class="flex flex-wrap gap-4">
 		<!-- Search -->
-		<div class="relative flex-1 min-w-[300px]">
-			<Search class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-primary)]/30" />
+		<div class="relative min-w-[300px] flex-1">
+			<Search
+				class="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-[var(--text-primary)]/30"
+			/>
 			<input
 				type="text"
 				placeholder="Search charts..."
 				bind:value={searchQuery}
-				class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-2.5 pl-10 pr-4 text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+				class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-2.5 pr-4 pl-10 text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
 			/>
 		</div>
 
@@ -470,24 +538,33 @@
 
 	<!-- Tag Filters (from backend tag_counts, grouped by prefix) -->
 	{#if availableTags.length > 0}
-		<div class="glass rounded-xl p-4 space-y-3">
+		<div class="glass space-y-3 rounded-xl p-4">
 			<div class="flex items-center justify-between">
-				<span class="text-xs font-medium text-[var(--text-primary)]/50 uppercase tracking-wider">Filter by Tags</span>
+				<span class="text-xs font-medium tracking-wider text-[var(--text-primary)]/50 uppercase"
+					>Filter by Tags</span
+				>
 				{#if selectedTags.size > 0}
 					<button
 						onclick={clearTags}
-						class="text-xs text-[var(--text-primary)]/40 hover:text-[var(--text-primary)] transition-colors"
-					>Clear ({selectedTags.size})</button>
+						class="text-xs text-[var(--text-primary)]/40 transition-colors hover:text-[var(--text-primary)]"
+						>Clear ({selectedTags.size})</button
+					>
 				{/if}
 			</div>
-			{#each tagGroupsForFilter as { group, groupLabel, tags }}
+			{#each tagGroupsForFilter as { groupLabel, tags }}
 				<div class="flex flex-wrap items-center gap-2">
-					<span class="text-[11px] text-[var(--text-primary)]/30 w-24 shrink-0">{groupLabel}</span>
+					<span class="w-24 shrink-0 text-[11px] text-[var(--text-primary)]/30">{groupLabel}</span>
 					{#each tags as tag}
 						<button
 							onclick={() => toggleTag(tag)}
-							class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer {selectedTags.has(tag) ? 'ring-1 ring-[var(--border-strong)]' : ''}"
-							style="background: {getTagColor(tag)}{selectedTags.has(tag) ? '30' : '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
+							class="cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-all {selectedTags.has(
+								tag
+							)
+								? 'ring-1 ring-[var(--border-strong)]'
+								: ''}"
+							style="background: {getTagColor(tag)}{selectedTags.has(tag)
+								? '30'
+								: '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
 						>
 							{getTagLabel(tag)}
 						</button>
@@ -529,21 +606,25 @@
 					<!-- Chart Preview -->
 					<div class="relative aspect-video overflow-hidden bg-[var(--bg-elevated)]">
 						<img
-							src="{chartApiBase}/charts/{chart.chart_id}/file/{useFallbackRasterSrc[chart.chart_id] ? 'render.png' : 'thumbnail.png'}"
+							src="{chartApiBase}/charts/{chart.chart_id}/file/{useFallbackRasterSrc[chart.chart_id]
+								? 'render.png'
+								: 'thumbnail.png'}"
 							alt={chart.chart_id}
-							class="h-full w-full object-contain bg-white rounded transition-transform group-hover:scale-105"
+							class="h-full w-full rounded bg-white object-contain transition-transform group-hover:scale-105"
 							class:hidden={rasterPreviewFailed[chart.chart_id]}
 							onerror={() => handleRasterPreviewError(chart.chart_id)}
 						/>
 						{#if rasterPreviewFailed[chart.chart_id]}
-							<div class="flex h-full items-center justify-center absolute inset-0">
+							<div class="absolute inset-0 flex h-full items-center justify-center">
 								<ChartColumn class="h-16 w-16 text-[var(--text-primary)]/20" />
 							</div>
 						{/if}
 
 						<!-- Type Badge -->
-						<div class="absolute left-3 top-3">
-							<span class="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-[var(--text-primary)] backdrop-blur-sm">
+						<div class="absolute top-3 left-3">
+							<span
+								class="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-[var(--text-primary)] backdrop-blur-sm"
+							>
 								{formatChartType(chart.chart_type)}
 							</span>
 						</div>
@@ -551,7 +632,9 @@
 
 					<!-- Chart Info -->
 					<div class="p-4">
-						<h3 class="mb-1 font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-aurora-cyan)]">
+						<h3
+							class="mb-1 font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-aurora-cyan)]"
+						>
 							{chart.chart_id}
 						</h3>
 						<p class="mb-3 line-clamp-2 text-sm text-[var(--text-primary)]/40">
@@ -571,48 +654,51 @@
 							{/each}
 						</div>
 
-					<!-- Task Counts & Tags -->
-					{#if tasksCache[chart.chart_id]}
-						{@const summary = tasksCache[chart.chart_id]}
-						<div class="flex items-center gap-3 text-xs text-[var(--text-primary)]/40">
-							{#if summary.qa > 0}
-								<span class="flex items-center gap-1">
-									<FileQuestionMark class="h-3.5 w-3.5 text-[var(--color-aurora-cyan)]" />
-									{summary.qa} Q&A
-								</span>
-							{/if}
-							{#if summary.annotation > 0}
-								<span class="flex items-center gap-1">
-									<Sparkles class="h-3.5 w-3.5 text-[var(--color-aurora-purple)]" />
-									{summary.annotation} Annotation
-								</span>
-							{/if}
-							{#if resultCounts[chart.chart_id]?.results}
-								<span class="flex items-center gap-1">
-									<FlaskConical class="h-3.5 w-3.5 text-[var(--color-aurora-green)]" />
-									{resultCounts[chart.chart_id].results} Results
-								</span>
-							{/if}
-							{#if resultCounts[chart.chart_id]?.manual_evaluations}
-								<span class="flex items-center gap-1">
-									<ClipboardCheck class="h-3.5 w-3.5 text-[var(--color-aurora-amber)]" />
-									{resultCounts[chart.chart_id].manual_evaluations} Manual Evals
-								</span>
-							{/if}
-						</div>
+						<!-- Task Counts & Tags -->
+						{#if tasksCache[chart.chart_id]}
+							{@const summary = tasksCache[chart.chart_id]}
+							<div class="flex items-center gap-3 text-xs text-[var(--text-primary)]/40">
+								{#if summary.qa > 0}
+									<span class="flex items-center gap-1">
+										<FileQuestionMark class="h-3.5 w-3.5 text-[var(--color-aurora-cyan)]" />
+										{summary.qa} Q&A
+									</span>
+								{/if}
+								{#if summary.annotation > 0}
+									<span class="flex items-center gap-1">
+										<Sparkles class="h-3.5 w-3.5 text-[var(--color-aurora-purple)]" />
+										{summary.annotation} Annotation
+									</span>
+								{/if}
+								{#if resultCounts[chart.chart_id]?.results}
+									<span class="flex items-center gap-1">
+										<FlaskConical class="h-3.5 w-3.5 text-[var(--color-aurora-green)]" />
+										{resultCounts[chart.chart_id].results} Results
+									</span>
+								{/if}
+								{#if resultCounts[chart.chart_id]?.manual_evaluations}
+									<span class="flex items-center gap-1">
+										<ClipboardCheck class="h-3.5 w-3.5 text-[var(--color-aurora-amber)]" />
+										{resultCounts[chart.chart_id].manual_evaluations} Manual Evals
+									</span>
+								{/if}
+							</div>
 							<div class="mt-2 flex flex-wrap gap-1">
 								{#each summary.tags as tag}
 									<span
 										class="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
 										style="background: {getTagColor(tag)}15; color: {getTagColor(tag)}"
-									>{getTagLabel(tag)}</span>
+										>{getTagLabel(tag)}</span
+									>
 								{/each}
 							</div>
 						{/if}
 					</div>
 
 					<!-- Hover Glow -->
-					<div class="absolute -bottom-1/2 -right-1/2 h-32 w-32 rounded-full bg-[var(--color-aurora-cyan)] opacity-0 blur-3xl transition-opacity group-hover:opacity-20"></div>
+					<div
+						class="absolute -right-1/2 -bottom-1/2 h-32 w-32 rounded-full bg-[var(--color-aurora-cyan)] opacity-0 blur-3xl transition-opacity group-hover:opacity-20"
+					></div>
 				</a>
 			{/each}
 		</div>

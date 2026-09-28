@@ -1,38 +1,28 @@
-# sv
+# AnnoBench web app
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+The SvelteKit frontend for AnnoBench. It provides dataset exploration, benchmark configuration, live run monitoring, manual and VLM judging, result analysis, and ReVISit import/export.
 
-## Creating a project
+## Development
 
-If you're seeing this, you've probably already done this step. Congrats!
+Requires Node.js 22+ and the pnpm version declared in `package.json`.
 
-```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-## Developing
+The development server uses `http://localhost:8000` for the API. Override it when needed:
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```bash
+VITE_API_BASE=https://bench.example.com/api pnpm dev
 ```
 
-## Building
+## Checks
 
-To create a production version of your app:
-
-```sh
-npm run build
+```bash
+pnpm check
+pnpm lint
+pnpm build
 ```
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+The production build uses `@sveltejs/adapter-node` and is written to `build/`.

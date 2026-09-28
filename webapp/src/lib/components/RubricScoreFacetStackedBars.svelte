@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import type { RubricScoreFacetModel } from '$lib/rubricScoreFacetData';
 	import { downloadChartSvg } from '$lib/d3/exportChartSvg';
 	import { buildFacetStackedBarSpec } from '$lib/rubricScoreFacetChart';
@@ -56,9 +56,11 @@
 				class="mb-3 text-center text-sm font-medium text-[var(--text-muted)]"
 				style="font-family: system-ui, sans-serif;"
 			>
-				Human band above, VLM-Judge below. Hue matches the facet heatmap ({heatmapColorBy === 'feature'
+				Human band above, VLM-Judge below. Hue matches the facet heatmap ({heatmapColorBy ===
+				'feature'
 					? `by ${dimensionTitle}`
-					: 'by rubric'}); within each bar, score bins use the same hue with a lightness ramp. Angled
+					: 'by rubric'}); within each bar, score bins use the same hue with a lightness ramp.
+				Angled
 				{dimensionTitle} labels under the bottom axis only.
 			</p>
 			{#if spec.legendScores.length > 0}
@@ -83,7 +85,7 @@
 				{#if showExport}
 					<button
 						type="button"
-						class="absolute right-1 top-1 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+						class="absolute top-1 right-1 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 						onclick={exportFacetSvg}
 						title="Download as SVG"
 						aria-label="Export stacked bar chart as SVG"

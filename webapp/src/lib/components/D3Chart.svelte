@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import type { ChartSpec } from '$lib/d3/chartTypes';
 	import { downloadChartSvg } from '$lib/d3/exportChartSvg';
 	import { mountChart } from '$lib/d3/renderChart';
@@ -57,7 +57,7 @@
 	{#if showExport}
 		<button
 			type="button"
-			class="pointer-events-auto absolute right-1 top-1 z-[30] flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+			class="pointer-events-auto absolute top-1 right-1 z-[30] flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 			onclick={exportSvg}
 			title="Download as SVG"
 			aria-label="Export chart as SVG"

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AlertTriangle, Loader2 } from 'lucide-svelte';
+	import { AlertTriangle, Loader2 } from '@lucide/svelte';
 	import { datasetApiBase } from '$lib/utils';
 	import { datasetsState } from '$lib/stores.svelte';
 
@@ -16,7 +16,9 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
-	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
+	let chartApiBase = $derived(
+		datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : ''
+	);
 
 	// Direct URL to the rendered chart raster (thumbnail / preview)
 	const rasterUrl = $derived(
@@ -34,35 +36,41 @@
 	}
 </script>
 
-<div class="chart-renderer relative rounded-lg overflow-hidden bg-[var(--bg-elevated)] {className}">
+<div class="chart-renderer relative overflow-hidden rounded-lg bg-[var(--bg-elevated)] {className}">
 	{#if !chartApiBase}
-		<div class="flex items-center justify-center h-[300px]">
-			<div class="flex flex-col items-center gap-3 text-[var(--text-muted)] max-w-md text-center px-4">
+		<div class="flex h-[300px] items-center justify-center">
+			<div
+				class="flex max-w-md flex-col items-center gap-3 px-4 text-center text-[var(--text-muted)]"
+			>
 				<AlertTriangle class="h-8 w-8 text-amber-400" />
 				<span class="text-sm">No dataset selected</span>
 			</div>
 		</div>
 	{:else if error}
-		<div class="flex items-center justify-center h-[300px]">
-			<div class="flex flex-col items-center gap-3 text-[var(--text-muted)] max-w-md text-center px-4">
+		<div class="flex h-[300px] items-center justify-center">
+			<div
+				class="flex max-w-md flex-col items-center gap-3 px-4 text-center text-[var(--text-muted)]"
+			>
 				<AlertTriangle class="h-8 w-8 text-amber-400" />
 				<span class="text-sm">{error}</span>
 			</div>
 		</div>
 	{:else}
 		{#if loading}
-			<div class="absolute inset-0 flex items-center justify-center z-10">
+			<div class="absolute inset-0 z-10 flex items-center justify-center">
 				<div class="flex flex-col items-center gap-3 text-[var(--text-muted)]">
 					<Loader2 class="h-8 w-8 animate-spin" />
 					<span class="text-sm">Rendering {format} chart...</span>
 				</div>
 			</div>
 		{/if}
-		<div class="flex items-center justify-center p-4 bg-[var(--bg-elevated)] rounded-lg min-h-[300px]">
+		<div
+			class="flex min-h-[300px] items-center justify-center rounded-lg bg-[var(--bg-elevated)] p-4"
+		>
 			<img
 				src={rasterUrl}
 				alt="{format} Chart - {chartId}"
-				class="max-w-full max-h-[500px] object-contain bg-white rounded"
+				class="max-h-[500px] max-w-full rounded bg-white object-contain"
 				class:opacity-0={loading}
 				onload={handleLoad}
 				onerror={handleError}

@@ -11,7 +11,7 @@
 		Eye,
 		Play,
 		MessageSquare
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface ErrorEntry {
 		dataset_id: string;
@@ -340,7 +340,8 @@
 	}
 
 	function errorTypeBg(type: string): string {
-		if (type.includes('429') || type.includes('Quota')) return 'bg-amber-500/10 border-amber-500/20';
+		if (type.includes('429') || type.includes('Quota'))
+			return 'bg-amber-500/10 border-amber-500/20';
 		if (type.includes('503') || type.includes('Unavailable'))
 			return 'bg-orange-500/10 border-orange-500/20';
 		if (type.includes('500') || type.includes('Internal')) return 'bg-red-500/10 border-red-500/20';
@@ -373,25 +374,38 @@
 	</div>
 
 	<!-- Tabs -->
-	<div class="flex gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+	<div
+		class="flex gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+	>
 		<button
 			onclick={() => (activeTab = 'task')}
-			class="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors {activeTab === 'task' ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}"
+			class="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors {activeTab ===
+			'task'
+				? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm'
+				: 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}"
 		>
 			<AlertTriangle class="h-4 w-4" />
 			Task Errors
 			{#if errors.length > 0}
-				<span class="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-semibold text-red-400">{errors.length}</span>
+				<span class="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-semibold text-red-400"
+					>{errors.length}</span
+				>
 			{/if}
 		</button>
 		<button
 			onclick={() => (activeTab = 'vlm')}
-			class="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors {activeTab === 'vlm' ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}"
+			class="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors {activeTab ===
+			'vlm'
+				? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm'
+				: 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}"
 		>
 			<Eye class="h-4 w-4" />
 			VLM Judge Errors
 			{#if vlmErrors.length > 0}
-				<span class="rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-semibold text-violet-400">{vlmErrors.length}</span>
+				<span
+					class="rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-semibold text-violet-400"
+					>{vlmErrors.length}</span
+				>
 			{/if}
 		</button>
 	</div>
@@ -406,8 +420,12 @@
 				</div>
 			</div>
 		{:else if errors.length === 0}
-			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
-				<div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
+			<div
+				class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center"
+			>
+				<div
+					class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10"
+				>
 					<CheckSquare class="h-8 w-8 text-emerald-500" />
 				</div>
 				<h2 class="text-lg font-semibold text-[var(--text-primary)]">No Task Errors Found</h2>
@@ -416,7 +434,9 @@
 		{:else}
 			<!-- Summary bar -->
 			<div class="flex flex-wrap items-center gap-3">
-				<div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2">
+				<div
+					class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2"
+				>
 					<span class="text-sm text-[var(--text-muted)]">Total errors:</span>
 					<span class="ml-1 font-semibold text-red-400">{errors.length}</span>
 				</div>
@@ -446,7 +466,9 @@
 				<div class="ml-auto flex items-center gap-3">
 					{#if removeResult}
 						<span class="text-sm {removeResult.failed > 0 ? 'text-amber-400' : 'text-emerald-400'}">
-							Removed {removeResult.removed}{removeResult.failed > 0 ? `, ${removeResult.failed} failed` : ''}
+							Removed {removeResult.removed}{removeResult.failed > 0
+								? `, ${removeResult.failed} failed`
+								: ''}
 						</span>
 					{/if}
 
@@ -466,7 +488,7 @@
 					<button
 						onclick={removeSelected}
 						disabled={selected.size === 0 || removing}
-						class="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+						class="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
 					>
 						{#if removing}
 							<RefreshCw class="h-4 w-4 animate-spin" />
@@ -485,7 +507,9 @@
 						<div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
 							<AlertTriangle class="h-5 w-5 {errorTypeColor(group.type)}" />
 							<span class="font-semibold {errorTypeColor(group.type)}">{group.type}</span>
-							<span class="rounded-full bg-[var(--bg-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+							<span
+								class="rounded-full bg-[var(--bg-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]"
+							>
 								{group.entries.length}
 							</span>
 						</div>
@@ -493,7 +517,9 @@
 						<div class="overflow-x-auto">
 							<table class="w-full text-sm">
 								<thead>
-									<tr class="border-b border-[var(--border-subtle)] text-left text-xs uppercase tracking-wider text-[var(--text-muted)]">
+									<tr
+										class="border-b border-[var(--border-subtle)] text-left text-xs tracking-wider text-[var(--text-muted)] uppercase"
+									>
 										<th class="w-10 px-5 py-2.5"></th>
 										<th class="px-3 py-2.5">Model</th>
 										<th class="px-3 py-2.5">Chart</th>
@@ -515,35 +541,54 @@
 										{@const rerunResult = rerunResults.get(rerunKey)}
 										{@const errorFeedResult = rerunResults.get(errorFeedKey)}
 										<tr
-											class="border-b border-[var(--border-subtle)]/50 transition-colors {isSelected ? 'bg-[var(--color-aurora-cyan)]/5' : 'hover:bg-[var(--bg-hover)]'}"
+											class="border-b border-[var(--border-subtle)]/50 transition-colors {isSelected
+												? 'bg-[var(--color-aurora-cyan)]/5'
+												: 'hover:bg-[var(--bg-hover)]'}"
 										>
-											<td class="px-5 py-2.5 cursor-pointer" onclick={() => toggleSelect(entry)}>
+											<td class="cursor-pointer px-5 py-2.5" onclick={() => toggleSelect(entry)}>
 												{#if isSelected}
 													<CheckSquare class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 												{:else}
 													<Square class="h-4 w-4 text-[var(--text-muted)]" />
 												{/if}
 											</td>
-											<td class="px-3 py-2.5 cursor-pointer" onclick={() => toggleSelect(entry)}>
-												<span class="font-mono text-xs text-[var(--text-secondary)]">{entry.model_name}</span>
+											<td class="cursor-pointer px-3 py-2.5" onclick={() => toggleSelect(entry)}>
+												<span class="font-mono text-xs text-[var(--text-secondary)]"
+													>{entry.model_name}</span
+												>
 											</td>
-											<td class="px-3 py-2.5 cursor-pointer" onclick={() => toggleSelect(entry)}>
-												<span class="font-mono text-xs text-[var(--text-muted)]">{entry.chart_id}</span>
+											<td class="cursor-pointer px-3 py-2.5" onclick={() => toggleSelect(entry)}>
+												<span class="font-mono text-xs text-[var(--text-muted)]"
+													>{entry.chart_id}</span
+												>
 											</td>
-											<td class="px-3 py-2.5 cursor-pointer" onclick={() => toggleSelect(entry)}>
-												<span class="font-mono text-xs text-[var(--text-muted)]">{entry.task_id}</span>
+											<td class="cursor-pointer px-3 py-2.5" onclick={() => toggleSelect(entry)}>
+												<span class="font-mono text-xs text-[var(--text-muted)]"
+													>{entry.task_id}</span
+												>
 											</td>
-											<td class="px-3 py-2.5 cursor-pointer" onclick={() => toggleSelect(entry)}>
-												<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+											<td class="cursor-pointer px-3 py-2.5" onclick={() => toggleSelect(entry)}>
+												<span
+													class="rounded bg-[var(--bg-input)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
+												>
 													{entry.input_types.join(',')} &rarr; {entry.output_type}
 												</span>
 											</td>
-											<td class="max-w-xs truncate px-3 py-2.5 cursor-pointer" onclick={() => toggleSelect(entry)}>
-												<span class="text-xs text-[var(--text-muted)]" title={entry.meta_error || entry.eval_error}>
+											<td
+												class="max-w-xs cursor-pointer truncate px-3 py-2.5"
+												onclick={() => toggleSelect(entry)}
+											>
+												<span
+													class="text-xs text-[var(--text-muted)]"
+													title={entry.meta_error || entry.eval_error}
+												>
 													{entry.meta_error || entry.eval_error}
 												</span>
 											</td>
-											<td class="px-3 py-2.5 text-right cursor-pointer" onclick={() => toggleSelect(entry)}>
+											<td
+												class="cursor-pointer px-3 py-2.5 text-right"
+												onclick={() => toggleSelect(entry)}
+											>
 												<span class="font-mono text-xs text-[var(--text-muted)]">
 													{entry.duration_seconds.toFixed(1)}s
 												</span>
@@ -551,9 +596,12 @@
 											<td class="px-3 py-2.5">
 												<div class="flex items-center justify-end gap-1.5">
 													<button
-														onclick={(e) => { e.stopPropagation(); rerunEntry(entry, false); }}
+														onclick={(e) => {
+															e.stopPropagation();
+															rerunEntry(entry, false);
+														}}
 														disabled={isRerunning}
-														class="flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-input)] disabled:opacity-40 disabled:cursor-not-allowed"
+														class="flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-input)] disabled:cursor-not-allowed disabled:opacity-40"
 														title="Rerun this task"
 													>
 														{#if isRerunning}
@@ -566,9 +614,12 @@
 														Rerun
 													</button>
 													<button
-														onclick={(e) => { e.stopPropagation(); rerunEntry(entry, true); }}
+														onclick={(e) => {
+															e.stopPropagation();
+															rerunEntry(entry, true);
+														}}
 														disabled={isErrorFeedRunning}
-														class="flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-400 transition-colors hover:bg-amber-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+														class="flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-400 transition-colors hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-40"
 														title="Rerun with previous output and error fed back to the model"
 													>
 														{#if isErrorFeedRunning}
@@ -582,12 +633,18 @@
 													</button>
 												</div>
 												{#if rerunResult && !rerunResult.ok}
-													<div class="mt-1 text-[10px] text-red-400 text-right" title={rerunResult.message}>
+													<div
+														class="mt-1 text-right text-[10px] text-red-400"
+														title={rerunResult.message}
+													>
 														{rerunResult.message.slice(0, 60)}
 													</div>
 												{/if}
 												{#if errorFeedResult && !errorFeedResult.ok}
-													<div class="mt-1 text-[10px] text-red-400 text-right" title={errorFeedResult.message}>
+													<div
+														class="mt-1 text-right text-[10px] text-red-400"
+														title={errorFeedResult.message}
+													>
 														{errorFeedResult.message.slice(0, 60)}
 													</div>
 												{/if}
@@ -613,8 +670,12 @@
 				</div>
 			</div>
 		{:else if vlmErrors.length === 0}
-			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
-				<div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
+			<div
+				class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center"
+			>
+				<div
+					class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10"
+				>
 					<CheckSquare class="h-8 w-8 text-emerald-500" />
 				</div>
 				<h2 class="text-lg font-semibold text-[var(--text-primary)]">No VLM Judge Errors Found</h2>
@@ -622,7 +683,9 @@
 			</div>
 		{:else}
 			<div class="flex flex-wrap items-center gap-3">
-				<div class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2">
+				<div
+					class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2"
+				>
 					<span class="text-sm text-[var(--text-muted)]">Total VLM errors:</span>
 					<span class="ml-1 font-semibold text-violet-400">{vlmErrors.length}</span>
 				</div>
@@ -651,8 +714,12 @@
 
 				<div class="ml-auto flex items-center gap-3">
 					{#if vlmRemoveResult}
-						<span class="text-sm {vlmRemoveResult.failed > 0 ? 'text-amber-400' : 'text-emerald-400'}">
-							Removed {vlmRemoveResult.removed}{vlmRemoveResult.failed > 0 ? `, ${vlmRemoveResult.failed} failed` : ''}
+						<span
+							class="text-sm {vlmRemoveResult.failed > 0 ? 'text-amber-400' : 'text-emerald-400'}"
+						>
+							Removed {vlmRemoveResult.removed}{vlmRemoveResult.failed > 0
+								? `, ${vlmRemoveResult.failed} failed`
+								: ''}
 						</span>
 					{/if}
 
@@ -672,7 +739,7 @@
 					<button
 						onclick={removeVlmSelected}
 						disabled={vlmSelected.size === 0 || vlmRemoving}
-						class="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+						class="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
 					>
 						{#if vlmRemoving}
 							<RefreshCw class="h-4 w-4 animate-spin" />
@@ -686,7 +753,8 @@
 			</div>
 
 			<p class="text-xs text-[var(--text-muted)]">
-				Removing a VLM judge error deletes only that specific judge evaluation, not the entire task result or other judge evaluations.
+				Removing a VLM judge error deletes only that specific judge evaluation, not the entire task
+				result or other judge evaluations.
 			</p>
 
 			<div class="space-y-4">
@@ -695,7 +763,9 @@
 						<div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
 							<Eye class="h-5 w-5 {errorTypeColor(group.type)}" />
 							<span class="font-semibold {errorTypeColor(group.type)}">{group.type}</span>
-							<span class="rounded-full bg-[var(--bg-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+							<span
+								class="rounded-full bg-[var(--bg-input)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]"
+							>
 								{group.entries.length}
 							</span>
 						</div>
@@ -703,7 +773,9 @@
 						<div class="overflow-x-auto">
 							<table class="w-full text-sm">
 								<thead>
-									<tr class="border-b border-[var(--border-subtle)] text-left text-xs uppercase tracking-wider text-[var(--text-muted)]">
+									<tr
+										class="border-b border-[var(--border-subtle)] text-left text-xs tracking-wider text-[var(--text-muted)] uppercase"
+									>
 										<th class="w-10 px-5 py-2.5"></th>
 										<th class="px-3 py-2.5">Model</th>
 										<th class="px-3 py-2.5">Judge</th>
@@ -718,7 +790,9 @@
 										{@const key = vlmEntryKey(entry)}
 										{@const isSelected = vlmSelected.has(key)}
 										<tr
-											class="border-b border-[var(--border-subtle)]/50 transition-colors {isSelected ? 'bg-[var(--color-aurora-cyan)]/5' : 'hover:bg-[var(--bg-hover)]'} cursor-pointer"
+											class="border-b border-[var(--border-subtle)]/50 transition-colors {isSelected
+												? 'bg-[var(--color-aurora-cyan)]/5'
+												: 'hover:bg-[var(--bg-hover)]'} cursor-pointer"
 											onclick={() => toggleVlmSelect(entry)}
 										>
 											<td class="px-5 py-2.5">
@@ -729,22 +803,34 @@
 												{/if}
 											</td>
 											<td class="px-3 py-2.5">
-												<span class="font-mono text-xs text-[var(--text-secondary)]">{entry.model_name}</span>
+												<span class="font-mono text-xs text-[var(--text-secondary)]"
+													>{entry.model_name}</span
+												>
 											</td>
 											<td class="px-3 py-2.5">
 												<div class="flex flex-col">
-													<span class="font-mono text-xs text-[var(--text-secondary)]">{entry.judge_model}</span>
-													<span class="font-mono text-[10px] text-[var(--text-muted)]">{entry.judge_provider}</span>
+													<span class="font-mono text-xs text-[var(--text-secondary)]"
+														>{entry.judge_model}</span
+													>
+													<span class="font-mono text-[10px] text-[var(--text-muted)]"
+														>{entry.judge_provider}</span
+													>
 												</div>
 											</td>
 											<td class="px-3 py-2.5">
-												<span class="font-mono text-xs text-[var(--text-muted)]">{entry.chart_id}</span>
+												<span class="font-mono text-xs text-[var(--text-muted)]"
+													>{entry.chart_id}</span
+												>
 											</td>
 											<td class="px-3 py-2.5">
-												<span class="font-mono text-xs text-[var(--text-muted)]">{entry.task_id}</span>
+												<span class="font-mono text-xs text-[var(--text-muted)]"
+													>{entry.task_id}</span
+												>
 											</td>
 											<td class="px-3 py-2.5">
-												<span class="rounded bg-[var(--bg-input)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+												<span
+													class="rounded bg-[var(--bg-input)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
+												>
 													{entry.input_types.join(',')} &rarr; {entry.output_type}
 												</span>
 											</td>

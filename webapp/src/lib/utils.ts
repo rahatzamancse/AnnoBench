@@ -6,18 +6,18 @@ let bpLoading: Promise<unknown> | null = null;
 
 async function getBiggerPicture() {
 	if (!browser) return null;
-	
+
 	// Return existing instance
 	if (bpInstance) {
 		return bpInstance as { open: (options: unknown) => void };
 	}
-	
+
 	// Wait for in-progress loading (prevents race condition)
 	if (bpLoading) {
 		await bpLoading;
 		return bpInstance as { open: (options: unknown) => void } | null;
 	}
-	
+
 	// Start loading - use vanilla JS version for Svelte 5 compatibility
 	bpLoading = (async () => {
 		const [module] = await Promise.all([
@@ -25,13 +25,13 @@ async function getBiggerPicture() {
 			// @ts-expect-error - CSS module has no types
 			import('bigger-picture/css')
 		]);
-		
+
 		const BiggerPicture = module.default;
 		bpInstance = BiggerPicture({
 			target: document.body
 		});
 	})();
-	
+
 	await bpLoading;
 	return bpInstance as { open: (options: unknown) => void } | null;
 }
@@ -116,7 +116,7 @@ const TAG_COLOR_PALETTE = [
 	'#9c755f', // brown
 	'#bab0ac', // gray
 	'#79706e', // dark gray
-	'#d4a574', // tan
+	'#d4a574' // tan
 ];
 
 /** Deterministic color from tag string using the shared qualitative palette. */
@@ -136,10 +136,15 @@ export function groupTagsByPrefix(tags: string[]): TagGroupEntry[] {
 		if (!byGroup.has(g)) byGroup.set(g, []);
 		byGroup.get(g)!.push(tag);
 	}
-	const order = [...byGroup.keys()].sort((a, b) => (a === 'other' ? 1 : b === 'other' ? -1 : a.localeCompare(b)));
+	const order = [...byGroup.keys()].sort((a, b) =>
+		a === 'other' ? 1 : b === 'other' ? -1 : a.localeCompare(b)
+	);
 	return order.map((group) => ({
 		group,
-		groupLabel: group === 'other' ? 'Other' : group.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+		groupLabel:
+			group === 'other'
+				? 'Other'
+				: group.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
 		tags: (byGroup.get(group) ?? []).sort()
 	}));
 }
@@ -160,7 +165,10 @@ export function formatSeconds(seconds: number | null | undefined): string {
 	return `${minutes}m ${secs.toFixed(0)}s`;
 }
 
-export function getCodeLanguage(format: string, formatMetadata?: Record<string, { code_language: string | null }>): string {
+export function getCodeLanguage(
+	format: string,
+	formatMetadata?: Record<string, { code_language: string | null }>
+): string {
 	if (formatMetadata) {
 		return formatMetadata[format]?.code_language ?? 'text';
 	}
@@ -168,16 +176,20 @@ export function getCodeLanguage(format: string, formatMetadata?: Record<string, 
 }
 
 export type TagDistributionSingle = { tag: string; count: number };
-export type TagDistributionPrefixGroup = { prefix: string; groupLabel: string; entries: TagDistributionSingle[] };
+export type TagDistributionPrefixGroup = {
+	prefix: string;
+	groupLabel: string;
+	entries: TagDistributionSingle[];
+};
 
 /**
  * Split tag_counts into: (1) single-word tags (no "-") for one bar per tag; (2) prefix groups for one stacked bar per group.
  * Denominator for all bars is totalTasks.
  */
-export function getTagDistributionGroups(
-	tagCounts: Record<string, number>,
-	totalTasks: number
-): { singleWord: TagDistributionSingle[]; prefixGroups: TagDistributionPrefixGroup[] } {
+export function getTagDistributionGroups(tagCounts: Record<string, number>): {
+	singleWord: TagDistributionSingle[];
+	prefixGroups: TagDistributionPrefixGroup[];
+} {
 	const singleWord: TagDistributionSingle[] = [];
 	const byPrefix = new Map<string, TagDistributionSingle[]>();
 	for (const [tag, count] of Object.entries(tagCounts)) {
@@ -191,13 +203,11 @@ export function getTagDistributionGroups(
 		}
 	}
 	singleWord.sort((a, b) => b.count - a.count);
-	const prefixGroups: TagDistributionPrefixGroup[] = [...byPrefix.keys()]
-		.sort()
-		.map((prefix) => ({
-			prefix,
-			groupLabel: prefix.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-			entries: (byPrefix.get(prefix) ?? []).sort((a, b) => b.count - a.count)
-		}));
+	const prefixGroups: TagDistributionPrefixGroup[] = [...byPrefix.keys()].sort().map((prefix) => ({
+		prefix,
+		groupLabel: prefix.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+		entries: (byPrefix.get(prefix) ?? []).sort((a, b) => b.count - a.count)
+	}));
 	return { singleWord, prefixGroups };
 }
 
@@ -290,4 +300,3 @@ export function benchmarkTaskRowUiKey(
 ): string {
 	return `${buildTaskConfigKey(modelInfo, benchmarkConfig)}::${chartId}::${taskId}`;
 }
-

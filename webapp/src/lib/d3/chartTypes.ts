@@ -116,8 +116,4 @@ export type HeatmapChartSpec = {
 };
 
 export type ChartSpec =
-	| EmptyChartSpec
-	| GroupedBarChartSpec
-	| ViolinChartSpec
-	| BoxplotChartSpec
-	| HeatmapChartSpec;
+	EmptyChartSpec | GroupedBarChartSpec | ViolinChartSpec | BoxplotChartSpec | HeatmapChartSpec;

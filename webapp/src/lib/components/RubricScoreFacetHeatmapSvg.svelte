@@ -19,9 +19,7 @@
 	} = $props();
 
 	const yMid = $derived((spec.plotY0 + spec.plotY1) / 2);
-	const cellPctOnlyFontSize = $derived(
-		Math.max(8, Math.round(spec.fontSizeCellMain * 0.88))
-	);
+	const cellPctOnlyFontSize = $derived(Math.max(8, Math.round(spec.fontSizeCellMain * 0.88)));
 
 	const stacked = $derived(
 		spec.stackedHumanVlm === true &&
@@ -78,8 +76,9 @@
 
 	{#each spec.dimBlocks as d, dimRowIdx (d.dimensionValue)}
 		{@const pi = spec.stackedHumanVlm ? (d.featurePaletteIndex ?? 0) : dimRowIdx}
-		{@const leftUsesPalette =
-			spec.transposed ? heatmapColorBy === 'rubric' : heatmapColorBy === 'feature'}
+		{@const leftUsesPalette = spec.transposed
+			? heatmapColorBy === 'rubric'
+			: heatmapColorBy === 'feature'}
 		<text
 			x={spec.dimLabelX}
 			y={d.yCenter}
@@ -147,8 +146,9 @@
 
 	{#each spec.rubricGroups as g (g.rubric)}
 		{@const cx = g.x0 + g.width / 2}
-		{@const topUsesPalette =
-			spec.transposed ? heatmapColorBy === 'feature' : heatmapColorBy === 'rubric'}
+		{@const topUsesPalette = spec.transposed
+			? heatmapColorBy === 'feature'
+			: heatmapColorBy === 'rubric'}
 		<text
 			x={cx}
 			y={spec.yRubricTitle}

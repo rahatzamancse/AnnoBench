@@ -1,5 +1,18 @@
 <script lang="ts">
-	import { X, Eye, EyeOff, Server, Key, Thermometer, Hash, Zap, Clock, Image, CheckCircle, Loader2 } from 'lucide-svelte';
+	import {
+		X,
+		Eye,
+		EyeOff,
+		Server,
+		Key,
+		Thermometer,
+		Hash,
+		Zap,
+		Clock,
+		Image,
+		CheckCircle,
+		Loader2
+	} from '@lucide/svelte';
 	import {
 		checkModelAvailability,
 		providersState,
@@ -34,7 +47,9 @@
 	);
 	const currentModels = $derived(currentProviderMeta?.models ?? []);
 	const currentRasterGenModels = $derived(currentProviderMeta?.raster_generation_models ?? []);
-	const providerHasRasterGen = $derived((currentProviderMeta?.raster_generation_models?.length ?? 0) > 0);
+	const providerHasRasterGen = $derived(
+		(currentProviderMeta?.raster_generation_models?.length ?? 0) > 0
+	);
 
 	function handleProviderChange(e: Event) {
 		const prov = (e.target as HTMLSelectElement).value;
@@ -88,10 +103,14 @@
 	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
 	role="dialog"
 >
-	<div class="glass mx-4 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl">
+	<div
+		class="glass mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] p-6 shadow-2xl"
+	>
 		<div class="mb-6 flex items-center justify-between">
 			<div class="flex items-center gap-3">
-				<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
+				<div
+					class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20"
+				>
 					<Server class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 				</div>
 				<div>
@@ -117,12 +136,14 @@
 			<div class="space-y-5">
 				<!-- Provider -->
 				<div>
-					<label for="mcm-provider" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">Provider</label>
+					<label for="mcm-provider" class="mb-1 block text-sm font-medium text-[var(--text-muted)]"
+						>Provider</label
+					>
 					<select
 						id="mcm-provider"
 						value={draft.provider}
 						onchange={handleProviderChange}
-						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
 					>
 						{#each providersState.providers as p}
 							<option value={p.id}>{p.label}</option>
@@ -132,12 +153,14 @@
 
 				<!-- Model -->
 				<div>
-					<label for="mcm-model" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">Model</label>
+					<label for="mcm-model" class="mb-1 block text-sm font-medium text-[var(--text-muted)]"
+						>Model</label
+					>
 					<select
 						id="mcm-model"
 						value={draft.model_name}
 						onchange={handleModelChange}
-						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-cyan)]"
+						class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
 					>
 						{#each currentModels as model}
 							<option value={model.value}>
@@ -149,7 +172,11 @@
 
 				<!-- Vision indicator -->
 				<div class="flex items-center gap-3 rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
-					<div class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_vision ? 'bg-green-500/20' : 'bg-red-500/20'}">
+					<div
+						class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_vision
+							? 'bg-green-500/20'
+							: 'bg-red-500/20'}"
+					>
 						<Zap class="h-3.5 w-3.5 {draft.supports_vision ? 'text-green-400' : 'text-red-400'}" />
 					</div>
 					<p class="text-sm text-[var(--text-primary)]">
@@ -160,21 +187,37 @@
 				<!-- Image generation toggle -->
 				<div class="flex items-center justify-between rounded-lg bg-[var(--bg-input)] px-4 py-2.5">
 					<div class="flex items-center gap-3">
-						<div class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_raster_generation ? 'bg-purple-500/20' : 'bg-[var(--bg-hover)]'}">
-							<Image class="h-3.5 w-3.5 {draft.supports_raster_generation ? 'text-purple-400' : 'text-[var(--text-muted)]'}" />
+						<div
+							class="flex h-7 w-7 items-center justify-center rounded-lg {draft.supports_raster_generation
+								? 'bg-purple-500/20'
+								: 'bg-[var(--bg-hover)]'}"
+						>
+							<Image
+								class="h-3.5 w-3.5 {draft.supports_raster_generation
+									? 'text-purple-400'
+									: 'text-[var(--text-muted)]'}"
+							/>
 						</div>
 						<p class="text-sm text-[var(--text-primary)]">Image generation</p>
 					</div>
 					<label class="relative inline-flex cursor-pointer items-center">
-						<input type="checkbox" bind:checked={draft.supports_raster_generation} class="peer sr-only" />
-						<div class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-purple-500/50 peer-checked:after:translate-x-full peer-checked:after:bg-purple-400 peer-focus:outline-none"></div>
+						<input
+							type="checkbox"
+							bind:checked={draft.supports_raster_generation}
+							class="peer sr-only"
+						/>
+						<div
+							class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-purple-500/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-purple-400"
+						></div>
 					</label>
 				</div>
 
 				{#if draft.supports_raster_generation && providerHasRasterGen && currentRasterGenModels.length > 0}
 					<div class="grid grid-cols-2 gap-3">
 						<div>
-							<label for="mcm-raster-model" class="mb-1 block text-xs text-[var(--text-muted)]">Image gen model</label>
+							<label for="mcm-raster-model" class="mb-1 block text-xs text-[var(--text-muted)]"
+								>Image gen model</label
+							>
 							<select
 								id="mcm-raster-model"
 								bind:value={draft.raster_generation_model}
@@ -186,7 +229,9 @@
 							</select>
 						</div>
 						<div>
-							<label for="mcm-raster-quality" class="mb-1 block text-xs text-[var(--text-muted)]">Quality</label>
+							<label for="mcm-raster-quality" class="mb-1 block text-xs text-[var(--text-muted)]"
+								>Quality</label
+							>
 							<select
 								id="mcm-raster-quality"
 								bind:value={draft.raster_generation_quality}
@@ -203,8 +248,11 @@
 				<!-- Authentication -->
 				{#if currentProviderMeta?.api_key_env}
 					<div>
-						<label for="mcm-api-key" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">
-							<Key class="inline h-3.5 w-3.5 mr-1" />API Key
+						<label
+							for="mcm-api-key"
+							class="mb-1 block text-sm font-medium text-[var(--text-muted)]"
+						>
+							<Key class="mr-1 inline h-3.5 w-3.5" />API Key
 						</label>
 						<div class="relative">
 							<input
@@ -217,19 +265,23 @@
 							<button
 								type="button"
 								onclick={() => (showApiKey = !showApiKey)}
-								class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+								class="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
 							>
 								{#if showApiKey}<EyeOff class="h-4 w-4" />{:else}<Eye class="h-4 w-4" />{/if}
 							</button>
 						</div>
 						<p class="mt-1 text-xs text-[var(--text-muted)]">
-							Leave empty to use <code class="rounded bg-[var(--bg-hover)] px-1">{apiKeyEnvName(currentProviderMeta)}</code> env variable.
+							Leave empty to use <code class="rounded bg-[var(--bg-hover)] px-1"
+								>{apiKeyEnvName(currentProviderMeta)}</code
+							> env variable.
 						</p>
 					</div>
 				{/if}
 
 				<div>
-					<label for="mcm-base-url" class="mb-1 block text-sm font-medium text-[var(--text-muted)]">Base URL <span class="text-[var(--text-muted)]">(optional)</span></label>
+					<label for="mcm-base-url" class="mb-1 block text-sm font-medium text-[var(--text-muted)]"
+						>Base URL <span class="text-[var(--text-muted)]">(optional)</span></label
+					>
 					<input
 						id="mcm-base-url"
 						type="url"
@@ -242,9 +294,14 @@
 				<!-- Parameters -->
 				<div class="grid grid-cols-3 gap-3">
 					<div>
-						<label for="mcm-temp" class="mb-1 flex items-center justify-between text-xs text-[var(--text-muted)]">
-							<span><Thermometer class="inline h-3 w-3 mr-0.5" />Temperature</span>
-							<span class="font-mono text-[var(--color-aurora-cyan)]">{draft.temperature.toFixed(1)}</span>
+						<label
+							for="mcm-temp"
+							class="mb-1 flex items-center justify-between text-xs text-[var(--text-muted)]"
+						>
+							<span><Thermometer class="mr-0.5 inline h-3 w-3" />Temperature</span>
+							<span class="font-mono text-[var(--color-aurora-cyan)]"
+								>{draft.temperature.toFixed(1)}</span
+							>
 						</label>
 						<input
 							id="mcm-temp"
@@ -258,7 +315,7 @@
 					</div>
 					<div>
 						<label for="mcm-tokens" class="mb-1 block text-xs text-[var(--text-muted)]">
-							<Hash class="inline h-3 w-3 mr-0.5" />Max Tokens
+							<Hash class="mr-0.5 inline h-3 w-3" />Max Tokens
 						</label>
 						<input
 							id="mcm-tokens"
@@ -272,7 +329,7 @@
 					</div>
 					<div>
 						<label for="mcm-timeout" class="mb-1 block text-xs text-[var(--text-muted)]">
-							<Clock class="inline h-3 w-3 mr-0.5" />Timeout (s)
+							<Clock class="mr-0.5 inline h-3 w-3" />Timeout (s)
 						</label>
 						<input
 							id="mcm-timeout"
@@ -288,9 +345,13 @@
 
 				<!-- Check Availability -->
 				{#if checkResult}
-					<div class="rounded-lg px-4 py-2.5 text-sm {checkResult.available ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}">
+					<div
+						class="rounded-lg px-4 py-2.5 text-sm {checkResult.available
+							? 'bg-green-500/10 text-green-400'
+							: 'bg-red-500/10 text-red-400'}"
+					>
 						{#if checkResult.available}
-							<CheckCircle class="inline h-4 w-4 mr-1" />Model available
+							<CheckCircle class="mr-1 inline h-4 w-4" />Model available
 						{:else}
 							{checkResult.error ?? 'Model not reachable'}
 						{/if}

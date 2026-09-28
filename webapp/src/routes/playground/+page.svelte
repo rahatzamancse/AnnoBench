@@ -13,7 +13,7 @@
 		Check,
 		ChevronDown,
 		ChevronRight
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import {
 		API_BASE,
 		benchmarkTaskRowUiKey,
@@ -92,7 +92,9 @@
 
 	let rerunningTaskKey = $state<string | null>(null);
 	let rerunningErrorFeedTaskKey = $state<string | null>(null);
-	let rerunApiKeyModal = $state<{ result: TaskResult; mode: 'standard' | 'errorFeed' } | null>(null);
+	let rerunApiKeyModal = $state<{ result: TaskResult; mode: 'standard' | 'errorFeed' } | null>(
+		null
+	);
 	let rerunApiKeyValue = $state('');
 	let rerunApiKeyError = $state('');
 
@@ -220,7 +222,8 @@
 					llm_configs: playgroundModels,
 					input_types: inputTypes,
 					output_type: outputType,
-					chart_description_levels: chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
+					chart_description_levels:
+						chartDescriptionLevels.length > 0 ? chartDescriptionLevels : null
 				})
 			});
 			if (!response.ok) {
@@ -429,8 +432,8 @@
 		<div>
 			<h1 class="text-2xl font-bold text-[var(--text-primary)]">Playground</h1>
 			<p class="mt-1 text-[var(--text-muted)]">
-				Compare multiple models on one chart. Your prompt is the task instruction. Runs are ephemeral: nothing is
-				written to benchmark results on disk.
+				Compare multiple models on one chart. Your prompt is the task instruction. Runs are
+				ephemeral: nothing is written to benchmark results on disk.
 			</p>
 		</div>
 		{#if playgroundResults.length > 0}
@@ -468,25 +471,31 @@
 				>
 					<Zap class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 				</div>
-				<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">Models</h2>
+				<h2 class="text-sm font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+					Models
+				</h2>
 			</div>
 			<button
 				type="button"
 				onclick={openAddModel}
-				class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)]/20 to-[var(--color-aurora-purple)]/20 px-3 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] ring-1 ring-inset ring-[var(--color-aurora-cyan)]/25 transition hover:scale-[1.02]"
+				class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)]/20 to-[var(--color-aurora-purple)]/20 px-3 py-2 text-sm font-medium text-[var(--color-aurora-cyan)] ring-1 ring-[var(--color-aurora-cyan)]/25 transition ring-inset hover:scale-[1.02]"
 			>
 				<Plus class="h-4 w-4" />
 				Add model
 			</button>
 		</div>
 		{#if playgroundModels.length === 0}
-			<p class="rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-input)]/50 py-8 text-center text-sm text-[var(--text-muted)]">
+			<p
+				class="rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-input)]/50 py-8 text-center text-sm text-[var(--text-muted)]"
+			>
 				No models yet. Add at least one to run the playground.
 			</p>
 		{:else}
 			<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{#each playgroundModels as model, i}
-					<div class="flex min-h-full gap-2 rounded-lg bg-[var(--bg-input)] p-3 ring-1 ring-[var(--border-subtle)]">
+					<div
+						class="flex min-h-full gap-2 rounded-lg bg-[var(--bg-input)] p-3 ring-1 ring-[var(--border-subtle)]"
+					>
 						<div class="flex min-w-0 flex-1 items-start gap-3">
 							<div
 								class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-aurora-purple)]/20"
@@ -494,7 +503,9 @@
 								<Zap class="h-4 w-4 text-[var(--color-aurora-purple)]" />
 							</div>
 							<div class="min-w-0 pt-0.5">
-								<p class="truncate text-sm font-medium text-[var(--text-primary)]">{model.model_name}</p>
+								<p class="truncate text-sm font-medium text-[var(--text-primary)]">
+									{model.model_name}
+								</p>
 								<p class="text-xs text-[var(--text-muted)]">
 									{model.provider}
 									&middot;
@@ -527,14 +538,20 @@
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<!-- Target -->
-		<div class="glass rounded-xl p-6 space-y-5">
-			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">Target</h2>
+		<div class="glass space-y-5 rounded-xl p-6">
+			<h2 class="text-sm font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+				Target
+			</h2>
 			<div>
 				<p class="mb-2 text-xs font-medium text-[var(--text-muted)]">Dataset</p>
 				{#if datasetsState.loading}
-					<div class="flex justify-center py-4"><Loader2 class="h-5 w-5 animate-spin text-[var(--text-muted)]" /></div>
+					<div class="flex justify-center py-4">
+						<Loader2 class="h-5 w-5 animate-spin text-[var(--text-muted)]" />
+					</div>
 				{:else}
-					<div class="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-1">
+					<div
+						class="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-1"
+					>
 						{#each datasetsState.datasets as ds}
 							<button
 								type="button"
@@ -588,7 +605,9 @@
 							}}
 						/>
 					{/key}
-					<p class="border-t border-[var(--border-subtle)] px-3 py-2 text-center text-[10px] text-[var(--text-muted)]">
+					<p
+						class="border-t border-[var(--border-subtle)] px-3 py-2 text-center text-[10px] text-[var(--text-muted)]"
+					>
 						Click image to enlarge
 					</p>
 				</div>
@@ -596,8 +615,10 @@
 		</div>
 
 		<!-- I/O + description -->
-		<div class="glass rounded-xl p-6 space-y-5">
-			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">Inputs &amp; description</h2>
+		<div class="glass space-y-5 rounded-xl p-6">
+			<h2 class="text-sm font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+				Inputs &amp; description
+			</h2>
 			<div>
 				<p class="mb-2 text-xs text-[var(--text-muted)]">Input types</p>
 				<div class="flex flex-wrap gap-2">
@@ -644,31 +665,37 @@
 				/>
 				<div class="mt-2 flex text-[10px] text-[var(--text-muted)]">
 					<span class="flex-1 text-center">None</span>
-					{#each DESCRIPTION_LEVELS as dl}<span class="flex-1 text-center whitespace-nowrap">{dl.name}</span>{/each}
+					{#each DESCRIPTION_LEVELS as dl}<span class="flex-1 text-center whitespace-nowrap"
+							>{dl.name}</span
+						>{/each}
 				</div>
 			</div>
 		</div>
 	</div>
 
 	<!-- Prompt + run -->
-	<div class="glass rounded-xl p-6 space-y-4">
-		<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">Task prompt</h2>
+	<div class="glass space-y-4 rounded-xl p-6">
+		<h2 class="text-sm font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+			Task prompt
+		</h2>
 		<p class="text-xs text-[var(--text-muted)]">
-			This is the only task instruction sent to the model (the task line in the composed prompt). Chart inputs and
-			optional descriptions are added like in the benchmark runner. Dataset task definitions for this chart are not
-			used.
+			This is the only task instruction sent to the model (the task line in the composed prompt).
+			Chart inputs and optional descriptions are added like in the benchmark runner. Dataset task
+			definitions for this chart are not used.
 		</p>
 		<textarea
 			bind:value={userPrompt}
 			rows={6}
 			placeholder="Describe what the model should do with the chart..."
-			class="w-full resize-y rounded-xl border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--color-aurora-cyan)]/40 focus:outline-none focus:ring-2 focus:ring-[var(--color-aurora-cyan)]/20"
+			class="w-full resize-y rounded-xl border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--color-aurora-cyan)]/40 focus:ring-2 focus:ring-[var(--color-aurora-cyan)]/20 focus:outline-none"
 		></textarea>
 		{#if runError}
 			<p class="text-sm text-red-400">{runError}</p>
 		{/if}
 		{#if runErrors.length > 0}
-			<div class="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-amber-200/90">
+			<div
+				class="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-amber-200/90"
+			>
 				<p class="mb-1 font-medium">Some models failed:</p>
 				<ul class="list-inside list-disc space-y-1 text-xs">
 					{#each runErrors as e}
@@ -681,7 +708,7 @@
 			type="button"
 			onclick={runPlayground}
 			disabled={running}
-			class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] py-3 text-sm font-semibold text-[var(--text-primary)] shadow-lg shadow-[var(--color-aurora-cyan)]/10 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:px-10"
+			class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] py-3 text-sm font-semibold text-[var(--text-primary)] shadow-[var(--color-aurora-cyan)]/10 shadow-lg transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:px-10"
 		>
 			{#if running}
 				<Loader2 class="h-4 w-4 animate-spin" />
@@ -695,7 +722,9 @@
 
 	{#if playgroundResults.length > 0}
 		<div>
-			<h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">Results</h2>
+			<h2 class="mb-4 text-sm font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+				Results
+			</h2>
 			<div class="grid gap-4 {resultsGridClass}">
 				{#each playgroundResults as result (buildTaskConfigKey(result.model_info, result.benchmark_config))}
 					{@const vlmRowKey = benchmarkTaskRowUiKey(
@@ -717,8 +746,6 @@
 						</div>
 						<TaskResultRow
 							{result}
-							runId={PLAYGROUND_RUN_ID}
-							chartApiBase={datasetApiBase(selectedDatasetId)}
 							showChartId={true}
 							expandByDefault={true}
 							onOpenFullPrompt={openFullPromptModal}
@@ -726,7 +753,9 @@
 							onRerunWithErrorFeed={handlePlaygroundRerunWithErrorFeed}
 							isRerunning={rerunningTaskKey === rerunRowKey}
 							isRerunningWithErrorFeed={rerunningErrorFeedTaskKey === rerunRowKey}
-							selectedVlmModel={vlmJudgeSelectionsState[vlmRowKey] ?? globalVlmJudgeState.model ?? undefined}
+							selectedVlmModel={vlmJudgeSelectionsState[vlmRowKey] ??
+								globalVlmJudgeState.model ??
+								undefined}
 							globalVlmModel={globalVlmJudgeState.model}
 							onSelectVlmModel={(modelName) =>
 								setVlmJudgeSelection(

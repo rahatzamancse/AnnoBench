@@ -1,4 +1,5 @@
-export type DimensionKey = 'input_types' | 'output_type' | 'input_output' | 'prompt_level' | 'description_level';
+export type DimensionKey =
+	'input_types' | 'output_type' | 'input_output' | 'prompt_level' | 'description_level';
 
 /** "none" → 0, "level N" → N; unknown labels sort last. */
 export function compareChartDescriptionLevelKey(a: string, b: string): number {

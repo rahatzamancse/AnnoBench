@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X, ScrollText } from 'lucide-svelte';
+	import { X, ScrollText } from '@lucide/svelte';
 	import { marked } from 'marked';
 	import { themeState, type TaskResult } from '$lib/stores.svelte';
 
@@ -10,14 +10,24 @@
 
 	let { task, onClose }: Props = $props();
 
-	const renderedPrompt = $derived(marked.parse(task.full_prompt || task.prompt || '', { gfm: true, breaks: true }));
+	const renderedPrompt = $derived(
+		marked.parse(task.full_prompt || task.prompt || '', { gfm: true, breaks: true })
+	);
 </script>
 
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
-	<div class="glass mx-4 flex max-h-[85vh] w-full max-w-4xl flex-col rounded-2xl border border-[var(--border-strong)] shadow-2xl">
+<div
+	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+	role="dialog"
+	aria-modal="true"
+>
+	<div
+		class="glass mx-4 flex max-h-[85vh] w-full max-w-4xl flex-col rounded-2xl border border-[var(--border-strong)] shadow-2xl"
+	>
 		<div class="flex items-center justify-between border-b border-[var(--border-strong)] p-6">
 			<div class="flex items-center gap-3">
-				<div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20">
+				<div
+					class="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/20"
+				>
 					<ScrollText class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
 				</div>
 				<div>
@@ -37,7 +47,8 @@
 
 		<div class="overflow-y-auto p-6">
 			<div
-				class="prose max-w-none prose-pre:max-h-none prose-pre:overflow-x-auto prose-code:text-[var(--text-secondary)] prose-p:text-[var(--text-secondary)] prose-li:text-[var(--text-secondary)] prose-strong:text-[var(--text-primary)] prose-headings:text-[var(--text-primary)] {themeState.value === 'dark'
+				class="prose max-w-none prose-headings:text-[var(--text-primary)] prose-p:text-[var(--text-secondary)] prose-strong:text-[var(--text-primary)] prose-code:text-[var(--text-secondary)] prose-pre:max-h-none prose-pre:overflow-x-auto prose-li:text-[var(--text-secondary)] {themeState.value ===
+				'dark'
 					? 'prose-invert'
 					: ''}"
 			>

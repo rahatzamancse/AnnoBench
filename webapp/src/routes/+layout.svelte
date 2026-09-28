@@ -18,10 +18,18 @@
 		ChevronRight,
 		ChevronsLeft,
 		Bug
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
 	import { goto } from '$app/navigation';
-	import { datasetsState, loadDatasets, selectDataset, themeState, setTheme, toggleTheme, type Theme } from '$lib/stores.svelte';
+	import {
+		datasetsState,
+		loadDatasets,
+		selectDataset,
+		themeState,
+		setTheme,
+		toggleTheme,
+		type Theme
+	} from '$lib/stores.svelte';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
@@ -29,9 +37,7 @@
 	let sidebarCollapsed = $state(false);
 
 	const chartsHref = $derived(
-		datasetsState.selectedDatasetId
-			? `/charts/${datasetsState.selectedDatasetId}`
-			: '/charts'
+		datasetsState.selectedDatasetId ? `/charts/${datasetsState.selectedDatasetId}` : '/charts'
 	);
 
 	const navItems = $derived([
@@ -74,7 +80,9 @@
 <div class="flex min-h-screen bg-[var(--bg-page)]">
 	<!-- Sidebar -->
 	<aside
-		class="layout-sidebar fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] {sidebarCollapsed ? 'w-16' : 'w-50'}"
+		class="layout-sidebar fixed top-0 left-0 z-40 flex h-screen flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] {sidebarCollapsed
+			? 'w-16'
+			: 'w-50'}"
 		data-collapsed={sidebarCollapsed ? 'true' : 'false'}
 	>
 		<!-- Logo -->
@@ -104,8 +112,8 @@
 		<nav class="layout-sidebar-nav flex-1 space-y-1 {sidebarCollapsed ? 'p-2' : 'p-4'}">
 			{#each navItems as item, i}
 				{@const isActive = item.href.startsWith('/charts')
-					? (currentPath === '/charts' || currentPath.startsWith('/charts/'))
-					: (currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)))}
+					? currentPath === '/charts' || currentPath.startsWith('/charts/')
+					: currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href))}
 				<a
 					href={item.href}
 					title={sidebarCollapsed ? item.label : undefined}
@@ -136,7 +144,11 @@
 		</nav>
 
 		<!-- Footer -->
-		<div class="layout-sidebar-footer border-t border-[var(--border-subtle)] {sidebarCollapsed ? 'p-2' : 'p-4'}">
+		<div
+			class="layout-sidebar-footer border-t border-[var(--border-subtle)] {sidebarCollapsed
+				? 'p-2'
+				: 'p-4'}"
+		>
 			<button
 				type="button"
 				onclick={toggleTheme}
@@ -231,17 +243,17 @@
 						<span class="text-xs text-[var(--text-muted)] opacity-70">No datasets found</span>
 					{:else}
 						<select
-							class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--color-aurora-cyan)]/50"
+							class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--text-primary)] transition-colors outline-none focus:border-[var(--color-aurora-cyan)]/50"
 							value={datasetsState.selectedDatasetId ?? ''}
-						onchange={(e) => {
-							const target = e.target as HTMLSelectElement;
-							if (target.value) {
-								selectDataset(target.value);
-								if (currentPath.startsWith('/charts')) {
-									goto(`/charts/${target.value}`, { replaceState: true });
+							onchange={(e) => {
+								const target = e.target as HTMLSelectElement;
+								if (target.value) {
+									selectDataset(target.value);
+									if (currentPath.startsWith('/charts')) {
+										goto(`/charts/${target.value}`, { replaceState: true });
+									}
 								}
-							}
-						}}
+							}}
 						>
 							{#each datasetsState.datasets as ds}
 								<option value={ds.dataset_id}>{ds.name}</option>
@@ -262,9 +274,9 @@
 <!-- Background gradient effects -->
 <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
 	<div
-		class="absolute -left-1/4 -top-1/4 h-[600px] w-[600px] rounded-full bg-[var(--color-aurora-cyan)]/5 blur-[120px]"
+		class="absolute -top-1/4 -left-1/4 h-[600px] w-[600px] rounded-full bg-[var(--color-aurora-cyan)]/5 blur-[120px]"
 	></div>
 	<div
-		class="absolute -bottom-1/4 -right-1/4 h-[600px] w-[600px] rounded-full bg-[var(--color-aurora-purple)]/5 blur-[120px]"
+		class="absolute -right-1/4 -bottom-1/4 h-[600px] w-[600px] rounded-full bg-[var(--color-aurora-purple)]/5 blur-[120px]"
 	></div>
 </div>

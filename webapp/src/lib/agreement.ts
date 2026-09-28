@@ -27,10 +27,7 @@ type RatingsMap = Record<string, Record<string, Record<string, number>>>;
  * @param data - matrix[items][coders], null for missing values
  * @param values - sorted array of all possible ordinal values
  */
-export function krippendorffsAlphaOrdinal(
-	data: (number | null)[][],
-	values: number[]
-): number {
+export function krippendorffsAlphaOrdinal(data: (number | null)[][], values: number[]): number {
 	const V = values.length;
 	const valIdx = new Map<number, number>();
 	for (let i = 0; i < V; i++) valIdx.set(values[i], i);
@@ -66,7 +63,10 @@ export function krippendorffsAlphaOrdinal(
 	if (n < 2) return NaN;
 
 	// Ordinal distance: delta_sq(c, k) = (sum_{g=min(c,k)}^{max(c,k)} n_g - (n_c + n_k)/2)^2
-	const delta_sq: number[][] = Array.from({ length: V }, () => new Float64Array(V) as unknown as number[]);
+	const delta_sq: number[][] = Array.from(
+		{ length: V },
+		() => new Float64Array(V) as unknown as number[]
+	);
 	for (let c = 0; c < V; c++) {
 		for (let k = c; k < V; k++) {
 			let cumSum = 0;
@@ -146,7 +146,7 @@ export function cohensKappaQuadraticWeighted(
 		for (let j = 0; j < V; j++) {
 			const w = (values[i] - values[j]) ** 2 / rangeSq;
 			wO += w * O[i][j];
-			wE += w * (rowSum[i] * colSum[j]) / N;
+			wE += (w * (rowSum[i] * colSum[j])) / N;
 		}
 	}
 
@@ -157,10 +157,7 @@ export function cohensKappaQuadraticWeighted(
 /**
  * Mean Absolute Difference between two aligned rating vectors.
  */
-export function meanAbsoluteDifference(
-	ratings1: number[],
-	ratings2: number[]
-): number {
+export function meanAbsoluteDifference(ratings1: number[], ratings2: number[]): number {
 	const N = Math.min(ratings1.length, ratings2.length);
 	if (N === 0) return NaN;
 	let sum = 0;
@@ -304,8 +301,7 @@ export function buildVlmJudgeRatingsFromResults(
 	judgeAllowlist?: string[]
 ): Record<string, Record<string, Record<string, number>>> {
 	const ratings: Record<string, Record<string, Record<string, number>>> = {};
-	const allow =
-		judgeAllowlist && judgeAllowlist.length > 0 ? new Set(judgeAllowlist) : null;
+	const allow = judgeAllowlist && judgeAllowlist.length > 0 ? new Set(judgeAllowlist) : null;
 	for (const r of results) {
 		const evs = (r.vlm_evaluations ?? []).filter(
 			(e) => !allow || allow.has(e.judge_model.model_name)

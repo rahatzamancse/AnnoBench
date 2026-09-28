@@ -24,6 +24,7 @@ from PIL import Image
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
+from annobench import __version__
 from annobench.run_manager import RunManager, _resolve_api_key, process_task_result_after_run
 from annobench.runners import LLMRunner
 
@@ -60,15 +61,24 @@ from annobench.task_executor import (
 from annobench.renderers import RendererFactory, RendererError
 from annobench.revisit_exporter import export_revisit_study, RevisitExportError, RevisitStudyMetadata, TaskEntry as RevisitTaskEntry
 
+
+def _cors_origins() -> list[str]:
+    """Return explicitly allowed browser origins for local or hosted frontends."""
+    configured = os.environ.get("ANNOBENCH_CORS_ORIGINS")
+    if configured:
+        return [origin.strip() for origin in configured.split(",") if origin.strip()]
+    return ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+
 app = FastAPI(
     title="AnnoBench API",
     description="API for chart annotation benchmark visualization",
-    version="1.0.0",
+    version=__version__,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -625,7 +635,13 @@ def _playground_run_one_model(
 
 @router.get("/")
 async def root():
-    return {"message": "AnnoBench API", "version": "1.0.0"}
+    return {"message": "AnnoBench API", "version": __version__}
+
+
+@router.get("/health")
+async def health():
+    """Lightweight liveness endpoint for containers and deployment platforms."""
+    return {"status": "ok"}
 
 
 @router.get("/datasets")

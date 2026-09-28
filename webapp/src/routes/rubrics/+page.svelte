@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ClipboardList, Info, Loader2, AlertCircle } from 'lucide-svelte';
+	import { ClipboardList, Info, Loader2, AlertCircle } from '@lucide/svelte';
 	import { API_BASE } from '$lib/utils';
 
 	type RubricEntry = {
@@ -27,7 +27,6 @@
 			loading = false;
 		}
 	});
-
 </script>
 
 <div class="rubrics-page">
@@ -61,7 +60,9 @@
 						{taskType === 'annotation' ? 'Annotation Tasks' : 'Q&A Tasks'}
 					</h2>
 					<div class="section-meta">
-						<span class="meta-badge">{entries.length} dimension{entries.length !== 1 ? 's' : ''}</span>
+						<span class="meta-badge"
+							>{entries.length} dimension{entries.length !== 1 ? 's' : ''}</span
+						>
 					</div>
 				</div>
 
@@ -70,8 +71,9 @@
 						<Info class="h-4 w-4 shrink-0" />
 						<p>
 							Each annotation is scored on {entries.length} independent dimensions. Every dimension uses
-							a <strong>0–{entries[0].total_score}</strong> integer scale where each level has a precise meaning.
-							A score of <strong>0</strong> always means not applicable, missing, or syntax error.
+							a <strong>0–{entries[0].total_score}</strong> integer scale where each level has a
+							precise meaning. A score of <strong>0</strong> always means not applicable, missing, or
+							syntax error.
 						</p>
 					</div>
 				{/if}
@@ -195,8 +197,6 @@
 		color: var(--text-muted);
 		border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
 	}
-
-
 
 	.info-banner {
 		display: flex;

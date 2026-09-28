@@ -25,7 +25,7 @@ function hideTooltip(el: HTMLDivElement) {
 	el.innerHTML = '';
 }
 
-function 	showTooltip(
+function showTooltip(
 	el: HTMLDivElement,
 	html: string,
 	pageClientX: number,
@@ -77,7 +77,12 @@ function roundedTopBarPath(x: number, yTop: number, w: number, yBottom: number, 
 	return `M${x},${yTop + rr}Q${x},${yTop} ${x + rr},${yTop}H${x + w - rr}Q${x + w},${yTop} ${x + w},${yTop + rr}V${yBottom}H${x}Z`;
 }
 
-function renderEmpty(svg: d3.Selection<SVGSVGElement, unknown, null, undefined>, spec: EmptyChartSpec, w: number, h: number) {
+function renderEmpty(
+	svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
+	spec: EmptyChartSpec,
+	w: number,
+	h: number
+) {
 	const { message, theme } = spec;
 	svg
 		.append('text')
@@ -100,7 +105,17 @@ function renderGroupedBar(
 	h: number
 ) {
 	const M = { top: 60, right: 30, bottom: 80, left: 65 };
-	const { categories, series, xAxisName, yMax, yAxisLabel, theme, rotateX, labelRotate, tooltipShowN = true } = spec;
+	const {
+		categories,
+		series,
+		xAxisName,
+		yMax,
+		yAxisLabel,
+		theme,
+		rotateX,
+		labelRotate,
+		tooltipShowN = true
+	} = spec;
 	const xRot = labelRotate ?? (rotateX ? 30 : 0);
 	const innerW = Math.max(0, w - M.left - M.right);
 	const innerH = Math.max(0, h - M.top - M.bottom);
@@ -138,11 +153,7 @@ function renderGroupedBar(
 		.text(xAxisName);
 
 	const yAxisG = g.append('g').attr('class', 'y-axis');
-	const ya = d3
-		.axisLeft(y)
-		.tickSize(-innerW)
-		.tickSizeOuter(0)
-		.ticks(6);
+	const ya = d3.axisLeft(y).tickSize(-innerW).tickSizeOuter(0).ticks(6);
 	yAxisG.call(ya);
 	yAxisG.select('.domain').remove();
 	yAxisG.selectAll('line').attr('stroke', theme.gridLine).attr('stroke-dasharray', '4,4');
@@ -163,8 +174,17 @@ function renderGroupedBar(
 	let lx = 0;
 	for (let si = 0; si < nSer; si++) {
 		const s = series[si]!;
-		const lg = legend.append('g').attr('transform', `translate(${lx},0)`).attr('class', 'gbar-legend-item').attr('data-si', String(si));
-		lg.append('rect').attr('width', 14).attr('height', 10).attr('fill', s.color).attr('opacity', 0.85).attr('rx', 2);
+		const lg = legend
+			.append('g')
+			.attr('transform', `translate(${lx},0)`)
+			.attr('class', 'gbar-legend-item')
+			.attr('data-si', String(si));
+		lg.append('rect')
+			.attr('width', 14)
+			.attr('height', 10)
+			.attr('fill', s.color)
+			.attr('opacity', 0.85)
+			.attr('rx', 2);
 		const t = lg
 			.append('text')
 			.attr('x', 20)
@@ -213,7 +233,11 @@ function renderGroupedBar(
 			const hy = y(high);
 			const ly = y(low);
 
-			const cell = cellsLayer.append('g').attr('class', 'gbar-cell').attr('data-si', String(si)).attr('data-di', String(di));
+			const cell = cellsLayer
+				.append('g')
+				.attr('class', 'gbar-cell')
+				.attr('data-si', String(si))
+				.attr('data-di', String(di));
 			cell
 				.append('path')
 				.attr('fill', s.color)
@@ -273,7 +297,9 @@ function renderGroupedBar(
 					const val = s.values[di] ?? 0;
 					const n = s.counts[di] ?? 0;
 					const marker = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:4px;vertical-align:middle;"></span>`;
-					const nSuffix = tooltipShowN ? ` <span style="color:${theme.textMuted}">(n=${n})</span>` : '';
+					const nSuffix = tooltipShowN
+						? ` <span style="color:${theme.textMuted}">(n=${n})</span>`
+						: '';
 					const html = `<strong style="color:${theme.textPrimary}">${catLabel}</strong><br/>${marker}<span style="color:${theme.textSecondary}">${s.name}:</span> <strong style="color:${theme.textPrimary}">${val.toFixed(2)}</strong>${nSuffix}`;
 					showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
 				})
@@ -305,7 +331,17 @@ function renderViolin(
 	h: number
 ) {
 	const M = { top: 60, right: 30, bottom: 80, left: 65 };
-	const { xCats, seriesLabels, seriesColors, xAxisName, yMax, yAxisLabel, theme, rotateX, labelRotate } = spec;
+	const {
+		xCats,
+		seriesLabels,
+		seriesColors,
+		xAxisName,
+		yMax,
+		yAxisLabel,
+		theme,
+		rotateX,
+		labelRotate
+	} = spec;
 	const xRot = labelRotate ?? (rotateX ? 30 : 0);
 	const innerW = Math.max(0, w - M.left - M.right);
 	const innerH = Math.max(0, h - M.top - M.bottom);
@@ -343,13 +379,7 @@ function renderViolin(
 		.text(xAxisName);
 
 	const yAxisG = g.append('g');
-	yAxisG.call(
-		d3
-			.axisLeft(y)
-			.tickSize(-innerW)
-			.tickSizeOuter(0)
-			.ticks(6)
-	);
+	yAxisG.call(d3.axisLeft(y).tickSize(-innerW).tickSizeOuter(0).ticks(6));
 	yAxisG.select('.domain').remove();
 	yAxisG.selectAll('line').attr('stroke', theme.gridLine).attr('stroke-dasharray', '4,4');
 	yAxisG.selectAll('text').attr('fill', theme.textMuted).attr('font-size', 11);
@@ -366,8 +396,17 @@ function renderViolin(
 	const legend = svg.append('g').attr('transform', `translate(${M.left},8)`);
 	let lx = 0;
 	for (let si = 0; si < nSer; si++) {
-		const lg = legend.append('g').attr('transform', `translate(${lx},0)`).attr('class', 'vio-legend-item').attr('data-si', String(si));
-		lg.append('rect').attr('width', 14).attr('height', 10).attr('fill', seriesColors[si]!).attr('opacity', 0.85).attr('rx', 2);
+		const lg = legend
+			.append('g')
+			.attr('transform', `translate(${lx},0)`)
+			.attr('class', 'vio-legend-item')
+			.attr('data-si', String(si));
+		lg.append('rect')
+			.attr('width', 14)
+			.attr('height', 10)
+			.attr('fill', seriesColors[si]!)
+			.attr('opacity', 0.85)
+			.attr('rx', 2);
 		const t = lg
 			.append('text')
 			.attr('x', 20)
@@ -407,11 +446,21 @@ function renderViolin(
 			const cx = cx0 + si * slotW + slotW / 2;
 			const halfW = slotW * 0.42;
 			if (!profile || profile.n === 0) continue;
-			const cell = vPlot.append('g').attr('class', 'vcell').attr('data-si', String(si)).attr('data-xi', String(xi));
+			const cell = vPlot
+				.append('g')
+				.attr('class', 'vcell')
+				.attr('data-si', String(si))
+				.attr('data-xi', String(xi));
 			if (profile.kde.length === 0) {
 				if (profile.n === 1) {
 					const py = y(profile.avg);
-					cell.append('circle').attr('cx', cx).attr('cy', py).attr('r', 3).attr('fill', color).attr('opacity', 0.85);
+					cell
+						.append('circle')
+						.attr('cx', cx)
+						.attr('cy', py)
+						.attr('r', 3)
+						.attr('fill', color)
+						.attr('opacity', 0.85);
 				}
 				continue;
 			}
@@ -426,7 +475,13 @@ function renderViolin(
 			}
 			const line = d3.line()(pts) ?? '';
 			cell.append('path').attr('d', line).attr('fill', color).attr('opacity', 0.3);
-			cell.append('path').attr('d', line).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.8);
+			cell
+				.append('path')
+				.attr('d', line)
+				.attr('fill', 'none')
+				.attr('stroke', color)
+				.attr('stroke-width', 1.5)
+				.attr('opacity', 0.8);
 			const medY = y(profile.med);
 			const avgY = y(profile.avg);
 			cell
@@ -490,7 +545,11 @@ function renderViolin(
 	}
 }
 
-function boxCell(spec: BoxplotChartSpec, xi: number, si: number): BoxplotChartSpec['cells'][number] | undefined {
+function boxCell(
+	spec: BoxplotChartSpec,
+	xi: number,
+	si: number
+): BoxplotChartSpec['cells'][number] | undefined {
 	return spec.cells.find((c) => c.xi === xi && c.si === si);
 }
 
@@ -503,7 +562,17 @@ function renderBoxplot(
 	h: number
 ) {
 	const M = { top: 60, right: 30, bottom: 80, left: 65 };
-	const { xCats, seriesLabels, seriesColors, xAxisName, yMax, yAxisLabel, theme, rotateX, labelRotate } = spec;
+	const {
+		xCats,
+		seriesLabels,
+		seriesColors,
+		xAxisName,
+		yMax,
+		yAxisLabel,
+		theme,
+		rotateX,
+		labelRotate
+	} = spec;
 	const xRot = labelRotate ?? (rotateX ? 30 : 0);
 	const innerW = Math.max(0, w - M.left - M.right);
 	const innerH = Math.max(0, h - M.top - M.bottom);
@@ -541,13 +610,7 @@ function renderBoxplot(
 		.text(xAxisName);
 
 	const yAxisG = g.append('g');
-	yAxisG.call(
-		d3
-			.axisLeft(y)
-			.tickSize(-innerW)
-			.tickSizeOuter(0)
-			.ticks(6)
-	);
+	yAxisG.call(d3.axisLeft(y).tickSize(-innerW).tickSizeOuter(0).ticks(6));
 	yAxisG.select('.domain').remove();
 	yAxisG.selectAll('line').attr('stroke', theme.gridLine).attr('stroke-dasharray', '4,4');
 	yAxisG.selectAll('text').attr('fill', theme.textMuted).attr('font-size', 11);
@@ -564,8 +627,17 @@ function renderBoxplot(
 	const legend = svg.append('g').attr('transform', `translate(${M.left},8)`);
 	let lx = 0;
 	for (let si = 0; si < nSer; si++) {
-		const lg = legend.append('g').attr('transform', `translate(${lx},0)`).attr('class', 'box-legend-item').attr('data-si', String(si));
-		lg.append('rect').attr('width', 14).attr('height', 10).attr('fill', seriesColors[si]!).attr('opacity', 0.85).attr('rx', 2);
+		const lg = legend
+			.append('g')
+			.attr('transform', `translate(${lx},0)`)
+			.attr('class', 'box-legend-item')
+			.attr('data-si', String(si));
+		lg.append('rect')
+			.attr('width', 14)
+			.attr('height', 10)
+			.attr('fill', seriesColors[si]!)
+			.attr('opacity', 0.85)
+			.attr('rx', 2);
 		const t = lg
 			.append('text')
 			.attr('x', 20)
@@ -605,10 +677,20 @@ function renderBoxplot(
 			const cx = cx0 + si * slotW + slotW / 2;
 			const halfW = slotW * 0.35;
 			if (!stat || stat.n === 0) continue;
-			const cell = bPlot.append('g').attr('class', 'bcell').attr('data-si', String(si)).attr('data-xi', String(xi));
+			const cell = bPlot
+				.append('g')
+				.attr('class', 'bcell')
+				.attr('data-si', String(si))
+				.attr('data-xi', String(xi));
 			if (stat.n === 1) {
 				const py = y(stat.avg);
-				cell.append('circle').attr('cx', cx).attr('cy', py).attr('r', 3).attr('fill', color).attr('opacity', 0.85);
+				cell
+					.append('circle')
+					.attr('cx', cx)
+					.attr('cy', py)
+					.attr('r', 3)
+					.attr('fill', color)
+					.attr('opacity', 0.85);
 				continue;
 			}
 			const q1Y = y(stat.q1);
@@ -616,8 +698,24 @@ function renderBoxplot(
 			const q3Y = y(stat.q3);
 			const wLoY = y(stat.wLo);
 			const wHiY = y(stat.wHi);
-			cell.append('line').attr('x1', cx).attr('x2', cx).attr('y1', wLoY).attr('y2', q1Y).attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.7);
-			cell.append('line').attr('x1', cx).attr('x2', cx).attr('y1', q3Y).attr('y2', wHiY).attr('stroke', color).attr('stroke-width', 1.5).attr('opacity', 0.7);
+			cell
+				.append('line')
+				.attr('x1', cx)
+				.attr('x2', cx)
+				.attr('y1', wLoY)
+				.attr('y2', q1Y)
+				.attr('stroke', color)
+				.attr('stroke-width', 1.5)
+				.attr('opacity', 0.7);
+			cell
+				.append('line')
+				.attr('x1', cx)
+				.attr('x2', cx)
+				.attr('y1', q3Y)
+				.attr('y2', wHiY)
+				.attr('stroke', color)
+				.attr('stroke-width', 1.5)
+				.attr('opacity', 0.7);
 			cell
 				.append('line')
 				.attr('x1', cx - halfW * 0.5)
@@ -719,7 +817,10 @@ function heatmapColorScale(colors: readonly string[], t: d3.ScaleLinear<number, 
 		let i = 0;
 		while (i < domain.length - 1 && x > domain[i + 1]!) i++;
 		const t2 = (x - domain[i]!) / (domain[i + 1]! - domain[i]! + 1e-9);
-		return d3.interpolateRgb(colors[i]!, colors[Math.min(i + 1, colors.length - 1)]!)(Math.min(1, Math.max(0, t2)));
+		return d3.interpolateRgb(
+			colors[i]!,
+			colors[Math.min(i + 1, colors.length - 1)]!
+		)(Math.min(1, Math.max(0, t2)));
 	};
 }
 
@@ -731,8 +832,20 @@ function renderHeatmap(
 	w: number,
 	h: number
 ) {
-	const { rowLabels, colLabels, matrix, valueMax, colors, theme, margins, axisLabelFontSize, cellLabelFontSize, visualMapFontSize, rowIds, colIds } =
-		spec;
+	const {
+		rowLabels,
+		colLabels,
+		matrix,
+		valueMax,
+		colors,
+		theme,
+		margins,
+		axisLabelFontSize,
+		cellLabelFontSize,
+		visualMapFontSize,
+		rowIds,
+		colIds
+	} = spec;
 	const innerW = Math.max(0, w - margins.left - margins.right);
 	const innerH = Math.max(0, h - margins.top - margins.bottom);
 	if (innerW < 10 || innerH < 10) return;
@@ -742,10 +855,23 @@ function renderHeatmap(
 	const vmH = 24;
 	const plotBottom = innerH - vmH - 8;
 
-	const xBand = d3.scaleBand().domain(d3.range(nC).map(String)).range([0, innerW]).paddingInner(0.02).paddingOuter(0);
-	const yBand = d3.scaleBand().domain(d3.range(nR).map(String)).range([0, plotBottom]).paddingInner(0.02).paddingOuter(0);
+	const xBand = d3
+		.scaleBand()
+		.domain(d3.range(nC).map(String))
+		.range([0, innerW])
+		.paddingInner(0.02)
+		.paddingOuter(0);
+	const yBand = d3
+		.scaleBand()
+		.domain(d3.range(nR).map(String))
+		.range([0, plotBottom])
+		.paddingInner(0.02)
+		.paddingOuter(0);
 
-	const t = d3.scaleLinear().domain([0, Math.max(valueMax, 0.5)]).range([0, 1]);
+	const t = d3
+		.scaleLinear()
+		.domain([0, Math.max(valueMax, 0.5)])
+		.range([0, 1]);
 	const colorAt = heatmapColorScale(colors, t);
 
 	const g = svg.append('g').attr('transform', `translate(${margins.left},${margins.top})`);
@@ -816,7 +942,9 @@ function renderHeatmap(
 					showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
 					cell.attr('filter', 'drop-shadow(0 0 6px rgba(0,0,0,0.45))');
 				})
-				.on('mousemove', (evt) => showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme))
+				.on('mousemove', (evt) =>
+					showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme)
+				)
 				.on('mouseleave', () => {
 					hideTooltip(tooltipEl);
 					cell.attr('filter', null);
@@ -831,9 +959,17 @@ function renderHeatmap(
 	const defs = svg.append('defs');
 	const lg = defs.append('linearGradient').attr('id', gradId).attr('x1', '0%').attr('x2', '100%');
 	colors.forEach((c, i) => {
-		lg.append('stop').attr('offset', `${(100 * i) / (colors.length - 1)}%`).attr('stop-color', c);
+		lg.append('stop')
+			.attr('offset', `${(100 * i) / (colors.length - 1)}%`)
+			.attr('stop-color', c);
 	});
-	g.append('rect').attr('x', gradX).attr('y', gradY).attr('width', gradW).attr('height', 10).attr('fill', `url(#${gradId})`).attr('rx', 2);
+	g.append('rect')
+		.attr('x', gradX)
+		.attr('y', gradY)
+		.attr('width', gradW)
+		.attr('height', 10)
+		.attr('fill', `url(#${gradId})`)
+		.attr('rx', 2);
 	g.append('text')
 		.attr('x', gradX)
 		.attr('y', gradY + 24)

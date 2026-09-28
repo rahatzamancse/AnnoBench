@@ -83,7 +83,8 @@ export function calculateCost(
 	rasterInputTokensPerRaster: number,
 	rasterGenPricePerRaster: number
 ): CostBreakdown {
-	const totalInputTokens = estimatedPromptTokens + tasksWithRasterInput * rasterInputTokensPerRaster;
+	const totalInputTokens =
+		estimatedPromptTokens + tasksWithRasterInput * rasterInputTokensPerRaster;
 	const textInputCost = (totalInputTokens / 1_000_000) * inputPer1M;
 	const textOutputCost = (estimatedCompletionTokens / 1_000_000) * outputPer1M;
 	const rasterGenCost = tasksWithRasterOutput * rasterGenPricePerRaster;

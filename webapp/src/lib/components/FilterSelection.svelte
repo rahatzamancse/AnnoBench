@@ -9,7 +9,7 @@
 		ChevronDown,
 		ChevronRight,
 		Activity
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import type { AnalysisResult, RunSummary } from '$lib/stores.svelte';
 	import { taskResultKey, taskResultKeyFromResult } from '$lib/utils';
 
@@ -105,15 +105,9 @@
 	const allOutputTypes = $derived(
 		[...new Set(results.map((r) => r.output_type).filter(Boolean))].sort()
 	);
-	const allIoPairs = $derived(
-		[...new Set(results.map((r) => ioPairKeyFromResult(r)))].sort()
-	);
+	const allIoPairs = $derived([...new Set(results.map((r) => ioPairKeyFromResult(r)))].sort());
 	const allPromptLevels = $derived(
-		[
-			...new Set(
-				results.map((r) => r.prompt_level).filter(Boolean) as string[]
-			)
-		].sort()
+		[...new Set(results.map((r) => r.prompt_level).filter(Boolean) as string[])].sort()
 	);
 	const allDescLevels = $derived.by(() => {
 		const levels = new Set<string>();
@@ -137,14 +131,11 @@
 			if (filterModels.length > 0 && !filterModels.includes(r.model_name)) return false;
 			if (filterDatasets.length > 0 && !filterDatasets.includes(r.dataset_id)) return false;
 			if (!rowMatchesInputTypeFilter(r)) return false;
-			if (filterOutputTypes.length > 0 && !filterOutputTypes.includes(r.output_type))
-				return false;
-			if (filterIoPairs.length > 0 && !filterIoPairs.includes(ioPairKeyFromResult(r)))
-				return false;
+			if (filterOutputTypes.length > 0 && !filterOutputTypes.includes(r.output_type)) return false;
+			if (filterIoPairs.length > 0 && !filterIoPairs.includes(ioPairKeyFromResult(r))) return false;
 			if (filterPromptLevels.length > 0 && !filterPromptLevels.includes(r.prompt_level ?? ''))
 				return false;
-			if (filterDescLevels.length > 0 && !filterDescLevels.includes(descLevelKey(r)))
-				return false;
+			if (filterDescLevels.length > 0 && !filterDescLevels.includes(descLevelKey(r))) return false;
 			return true;
 		});
 	});
@@ -361,7 +352,7 @@
 			<!-- Models Filter -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Models
 					</h3>
 					<div class="flex gap-2">
@@ -395,7 +386,7 @@
 			<!-- Dataset Filter -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Datasets
 					</h3>
 					<div class="flex gap-2">
@@ -429,7 +420,7 @@
 			<!-- Input Types Filter -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Input Types
 					</h3>
 					<button
@@ -457,7 +448,7 @@
 			<!-- Output Type Filter -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Output Type
 					</h3>
 					<button
@@ -485,7 +476,7 @@
 			<!-- Input → Output pair (matches analysis "Input → Output" dimension) -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Input → Output
 					</h3>
 					<div class="flex gap-2">
@@ -520,7 +511,7 @@
 			<!-- Prompt Level Filter -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Prompt Level
 					</h3>
 					<button
@@ -533,8 +524,7 @@
 					{#each allPromptLevels as level}
 						{@const active = filterPromptLevels.includes(level)}
 						<button
-							onclick={() =>
-								(filterPromptLevels = toggleFilter(filterPromptLevels, level))}
+							onclick={() => (filterPromptLevels = toggleFilter(filterPromptLevels, level))}
 							class="rounded-md border px-2.5 py-1 text-xs transition-all
 								{active
 								? 'border-[var(--color-aurora-amber)]/50 bg-[var(--color-aurora-amber)]/10 text-[var(--color-aurora-amber)]'
@@ -549,7 +539,7 @@
 			<!-- Description Level Filter -->
 			<div>
 				<div class="mb-2 flex items-center justify-between">
-					<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+					<h3 class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase">
 						Chart Description Level
 					</h3>
 					<button
@@ -603,7 +593,8 @@
 							</button>
 						</div>
 						<span class="text-xs text-[var(--text-muted)]">
-							{_selectedResults.length} of {_filteredResults.length} results{selectionMode === 'manual' && selectedRunIds.size > 0
+							{_selectedResults.length} of {_filteredResults.length} results{selectionMode ===
+								'manual' && selectedRunIds.size > 0
 								? ` · ${selectedRunIds.size} run${selectedRunIds.size !== 1 ? 's' : ''} → ${_runFilteredResults.length} matching`
 								: ''}
 						</span>
@@ -641,7 +632,7 @@
 							<button
 								type="button"
 								onclick={() => (runsHistoryExpanded = !runsHistoryExpanded)}
-								class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left transition-colors hover:bg-[var(--bg-hover)]/80 -m-1 p-1"
+								class="-m-1 flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 text-left transition-colors hover:bg-[var(--bg-hover)]/80"
 							>
 								<span
 									class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/12 text-[var(--color-aurora-cyan)] ring-1 ring-[var(--color-aurora-cyan)]/20"
@@ -654,7 +645,7 @@
 											Benchmark runs
 										</span>
 										<span
-											class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-px text-[10px] font-medium tabular-nums text-[var(--text-muted)]"
+											class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-1.5 py-px text-[10px] font-medium text-[var(--text-muted)] tabular-nums"
 										>
 											{runsVisibleInFilters.length}
 										</span>
@@ -698,11 +689,11 @@
 
 						<div class="space-y-3 p-3">
 							<p
-								class="rounded-lg border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--color-aurora-cyan)]/60 bg-[var(--bg-input)]/50 px-3 py-2 text-[10px] leading-relaxed text-[var(--text-muted)]"
+								class="rounded-lg border border-l-[3px] border-[var(--border-subtle)] border-l-[var(--color-aurora-cyan)]/60 bg-[var(--bg-input)]/50 px-3 py-2 text-[10px] leading-relaxed text-[var(--text-muted)]"
 							>
-								Selected runs restrict the Results List to rows whose task configuration
-								matches that run (models, inputs, output, prompt, description level). You
-								can still narrow further with the list below.
+								Selected runs restrict the Results List to rows whose task configuration matches
+								that run (models, inputs, output, prompt, description level). You can still narrow
+								further with the list below.
 							</p>
 							{#if runsError}
 								<p
@@ -716,7 +707,9 @@
 									<div
 										class="flex items-center gap-3 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-input)]/30 px-4 py-5 text-xs text-[var(--text-muted)]"
 									>
-										<Loader2 class="h-4 w-4 shrink-0 animate-spin text-[var(--color-aurora-cyan)]" />
+										<Loader2
+											class="h-4 w-4 shrink-0 animate-spin text-[var(--color-aurora-cyan)]"
+										/>
 										<span>Loading benchmark runs…</span>
 									</div>
 								{:else if runs.length === 0}
@@ -732,9 +725,7 @@
 										No runs match the current filters. Relax filters above to see more runs.
 									</p>
 								{:else}
-									<div
-										class="max-h-80 space-y-2 overflow-y-auto pr-0.5 [scrollbar-gutter:stable]"
-									>
+									<div class="max-h-80 [scrollbar-gutter:stable] space-y-2 overflow-y-auto pr-0.5">
 										{#each runsVisibleInFilters as run (run.run_id)}
 											{@const active = selectedRunIds.has(run.run_id)}
 											{@const poolN = countFilteredResultsForRun(run)}
@@ -742,14 +733,14 @@
 												type="button"
 												aria-pressed={active}
 												onclick={() => toggleRunFilter(run.run_id)}
-												class="group/run relative flex w-full items-stretch gap-3 rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-aurora-cyan)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]
+												class="group/run relative flex w-full items-stretch gap-3 rounded-xl border p-3 text-left transition-all focus-visible:ring-2 focus-visible:ring-[var(--color-aurora-cyan)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)] focus-visible:outline-none
 													{active
 													? 'border-[var(--color-aurora-cyan)]/35 bg-gradient-to-br from-[var(--color-aurora-cyan)]/8 to-transparent shadow-[0_0_0_1px_rgba(0,212,255,0.06)]'
 													: 'border-[var(--border-subtle)] bg-[var(--bg-input)]/35 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]/40'}"
 											>
 												{#if active}
 													<span
-														class="pointer-events-none absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-[var(--color-aurora-cyan)] opacity-90"
+														class="pointer-events-none absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-[var(--color-aurora-cyan)] opacity-90"
 														aria-hidden="true"
 													></span>
 												{/if}
@@ -765,7 +756,7 @@
 												</div>
 												<div class="min-w-0 flex-1">
 													<div class="flex flex-wrap items-center gap-1">
-														{#each (run.model_names ?? [run.model_name]) as name}
+														{#each run.model_names ?? [run.model_name] as name}
 															<span
 																class="inline-flex max-w-full items-center truncate rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors
 																	{active
@@ -822,15 +813,13 @@
 													class="flex shrink-0 flex-col items-end justify-center gap-0.5 border-l border-[var(--border-subtle)] pl-3 text-right"
 												>
 													<span
-														class="text-lg font-bold tabular-nums leading-none
-															{active
-															? 'text-[var(--color-aurora-cyan)]'
-															: 'text-[var(--text-secondary)]'}"
+														class="text-lg leading-none font-bold tabular-nums
+															{active ? 'text-[var(--color-aurora-cyan)]' : 'text-[var(--text-secondary)]'}"
 													>
 														{poolN}
 													</span>
 													<span
-														class="text-[9px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+														class="text-[9px] font-medium tracking-wider text-[var(--text-muted)] uppercase"
 													>
 														rows
 													</span>
@@ -844,8 +833,8 @@
 								<p
 									class="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2.5 text-[10px] leading-relaxed text-amber-200/90"
 								>
-									No task results match the selected runs with the current filters. Widen
-									filters or choose different runs.
+									No task results match the selected runs with the current filters. Widen filters or
+									choose different runs.
 								</p>
 							{/if}
 						</div>
@@ -910,60 +899,56 @@
 											: 'border-[var(--border-strong)]'}"
 									>
 										{#if isSelected}
-											<Check
-												class="h-2.5 w-2.5 text-[var(--color-aurora-cyan)]"
-											/>
+											<Check class="h-2.5 w-2.5 text-[var(--color-aurora-cyan)]" />
 										{/if}
 									</div>
 									<div class="min-w-0 flex-1">
 										<div class="flex items-center gap-1.5">
-											<span
-												class="truncate text-xs font-medium text-[var(--text-primary)]"
-											>
+											<span class="truncate text-xs font-medium text-[var(--text-primary)]">
 												{r.chart_id}/{r.task_id}
 											</span>
 										</div>
 										<div class="mt-1 flex flex-wrap gap-1">
 											<span
-												class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-blue-500/15 text-blue-400 ring-1 ring-inset ring-blue-500/25"
+												class="inline-flex items-center rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-medium text-blue-400 ring-1 ring-blue-500/25 ring-inset"
 											>
 												{r.model_name}
 											</span>
 											{#if r.run_id != null && String(r.run_id).length > 0}
 												<span
-													class="inline-flex max-w-[min(100%,12rem)] items-center truncate rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-slate-500/15 text-slate-300 ring-1 ring-inset ring-slate-500/25"
+													class="inline-flex max-w-[min(100%,12rem)] items-center truncate rounded-md bg-slate-500/15 px-1.5 py-0.5 text-[9px] font-medium text-slate-300 ring-1 ring-slate-500/25 ring-inset"
 													title={String(r.run_id)}
 												>
 													run:{String(r.run_id)}
 												</span>
 											{/if}
 											<span
-												class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-purple)]/15 text-[var(--color-aurora-purple)] ring-1 ring-inset ring-[var(--color-aurora-purple)]/25"
+												class="inline-flex items-center rounded-md bg-[var(--color-aurora-purple)]/15 px-1.5 py-0.5 text-[9px] font-medium text-[var(--color-aurora-purple)] ring-1 ring-[var(--color-aurora-purple)]/25 ring-inset"
 											>
 												in:{inputsLabel(r)}
 											</span>
 											{#if r.output_type}
 												<span
-													class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-green)]/15 text-[var(--color-aurora-green)] ring-1 ring-inset ring-[var(--color-aurora-green)]/25"
+													class="inline-flex items-center rounded-md bg-[var(--color-aurora-green)]/15 px-1.5 py-0.5 text-[9px] font-medium text-[var(--color-aurora-green)] ring-1 ring-[var(--color-aurora-green)]/25 ring-inset"
 												>
 													out:{r.output_type}
 												</span>
 											{/if}
 											{#if r.prompt_level}
 												<span
-													class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-amber)]/15 text-[var(--color-aurora-amber)] ring-1 ring-inset ring-[var(--color-aurora-amber)]/25"
+													class="inline-flex items-center rounded-md bg-[var(--color-aurora-amber)]/15 px-1.5 py-0.5 text-[9px] font-medium text-[var(--color-aurora-amber)] ring-1 ring-[var(--color-aurora-amber)]/25 ring-inset"
 												>
 													prompt:{r.prompt_level}
 												</span>
 											{/if}
 											<span
-												class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-[var(--color-aurora-pink)]/15 text-[var(--color-aurora-pink)] ring-1 ring-inset ring-[var(--color-aurora-pink)]/25"
+												class="inline-flex items-center rounded-md bg-[var(--color-aurora-pink)]/15 px-1.5 py-0.5 text-[9px] font-medium text-[var(--color-aurora-pink)] ring-1 ring-[var(--color-aurora-pink)]/25 ring-inset"
 											>
 												{descLevelKey(r)}
 											</span>
 											{#each vlmJudgeModelsForResult(r) as judge}
 												<span
-													class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[9px] font-medium bg-indigo-500/15 text-indigo-400 ring-1 ring-inset ring-indigo-500/25"
+													class="inline-flex items-center rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-medium text-indigo-400 ring-1 ring-indigo-500/25 ring-inset"
 												>
 													vlm:{judge}
 												</span>

@@ -9,7 +9,10 @@ export interface EvaluatorScoreContext {
 	sampleMode: EvaluatorSampleMode;
 }
 
-function kwByIdForTaskType(catalog: ScoringRubrics | null, taskType: string): Record<string, string> {
+function kwByIdForTaskType(
+	catalog: ScoringRubrics | null,
+	taskType: string
+): Record<string, string> {
 	const kwById: Record<string, string> = {};
 	const rubric = catalog?.[taskType];
 	if (rubric) {
@@ -96,7 +99,11 @@ export function manualRubricSamples(
 }
 
 /** Samples for one rubric on one result (VLM), after judge filter and mean/all mode. */
-export function vlmRubricSamples(r: AnalysisResult, rubric: string, ctx: EvaluatorScoreContext): number[] {
+export function vlmRubricSamples(
+	r: AnalysisResult,
+	rubric: string,
+	ctx: EvaluatorScoreContext
+): number[] {
 	const evs = effectiveVlmEvaluations(r, ctx.filterVlmJudges);
 	const vals: number[] = [];
 	for (const ev of evs) {
@@ -131,11 +138,19 @@ export function vlmRubricMeanForJudge(
 	return meanSafe(vals);
 }
 
-export function resultHasManualRubricSample(r: AnalysisResult, rubric: string, ctx: EvaluatorScoreContext): boolean {
+export function resultHasManualRubricSample(
+	r: AnalysisResult,
+	rubric: string,
+	ctx: EvaluatorScoreContext
+): boolean {
 	return manualRubricSamples(r, rubric, ctx).length > 0;
 }
 
-export function resultHasVlmRubricSample(r: AnalysisResult, rubric: string, ctx: EvaluatorScoreContext): boolean {
+export function resultHasVlmRubricSample(
+	r: AnalysisResult,
+	rubric: string,
+	ctx: EvaluatorScoreContext
+): boolean {
 	return vlmRubricSamples(r, rubric, ctx).length > 0;
 }
 

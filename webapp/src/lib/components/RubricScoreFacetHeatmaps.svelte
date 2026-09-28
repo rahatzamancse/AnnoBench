@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download } from 'lucide-svelte';
+	import { Download } from '@lucide/svelte';
 	import type { RubricScoreFacetModel } from '$lib/rubricScoreFacetData';
 	import { downloadChartSvg } from '$lib/d3/exportChartSvg';
 	import { buildFacetChartSpec } from '$lib/rubricScoreFacetChart';
@@ -63,13 +63,17 @@
 				class="mb-3 text-center text-sm font-medium text-[var(--text-muted)]"
 				style="font-family: system-ui, sans-serif;"
 			>
-				Score distribution (Human vs VLM-Judge). Facet transpose swaps rubrics vs features; heatmap transpose flips each facet cell to score rows and Human/VLM columns. Group Human/VLM stacks two matrices in one facet: shared rubric header, rubric-sized vertical gap, then VLM cells; Human and VLM-Judge labels sit beside each row (rotated), with no extra gaps between rows inside each band.
+				Score distribution (Human vs VLM-Judge). Facet transpose swaps rubrics vs features; heatmap
+				transpose flips each facet cell to score rows and Human/VLM columns. Group Human/VLM stacks
+				two matrices in one facet: shared rubric header, rubric-sized vertical gap, then VLM cells;
+				Human and VLM-Judge labels sit beside each row (rotated), with no extra gaps between rows
+				inside each band.
 			</p>
 			<div class="relative mx-auto w-fit max-w-full">
 				{#if showExport}
 					<button
 						type="button"
-						class="absolute right-1 top-1 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+						class="absolute top-1 right-1 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 text-[var(--text-muted)] shadow-sm backdrop-blur-sm transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
 						onclick={exportFacetSvg}
 						title="Download as SVG"
 						aria-label="Export heatmap as SVG"
@@ -82,17 +86,17 @@
 					{spec}
 					{rubricColors}
 					{heatmapColorBy}
-					humanVlmCellHue={humanVlmCellHue}
+					{humanVlmCellHue}
 					{cellLabelMode}
 				/>
 			</div>
 		</div>
 		<div
-			class="sticky top-2 flex w-[10.5rem] shrink-0 flex-col items-stretch gap-4 border-l border-[var(--border-subtle)] pl-4 pt-6 sm:pt-10"
+			class="sticky top-2 flex w-[10.5rem] shrink-0 flex-col items-stretch gap-4 border-l border-[var(--border-subtle)] pt-6 pl-4 sm:pt-10"
 		>
 			<div class="flex flex-col items-center gap-1.5">
 				<span
-					class="text-center text-[11px] font-medium leading-tight text-[var(--text-muted)]"
+					class="text-center text-[11px] leading-tight font-medium text-[var(--text-muted)]"
 					style="font-family: system-ui, sans-serif;"
 				>
 					Group Human / VLM
@@ -105,13 +109,13 @@
 						aria-label="Stack Human matrix above VLM in one facet with shared rubric header"
 					/>
 					<div
-						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)] peer-focus:outline-none"
+						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)]"
 					></div>
 				</label>
 			</div>
 			<div class="flex flex-col items-center gap-1.5">
 				<span
-					class="text-center text-[11px] font-medium leading-tight text-[var(--text-muted)]"
+					class="text-center text-[11px] leading-tight font-medium text-[var(--text-muted)]"
 					style="font-family: system-ui, sans-serif;"
 				>
 					Facet transpose
@@ -124,13 +128,13 @@
 						aria-label="Transpose facet: rows become rubrics, columns become features"
 					/>
 					<div
-						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)] peer-focus:outline-none"
+						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)]"
 					></div>
 				</label>
 			</div>
 			<div class="flex flex-col items-center gap-1.5">
 				<span
-					class="text-center text-[11px] font-medium leading-tight text-[var(--text-muted)]"
+					class="text-center text-[11px] leading-tight font-medium text-[var(--text-muted)]"
 					style="font-family: system-ui, sans-serif;"
 				>
 					Heatmap transpose
@@ -143,13 +147,13 @@
 						aria-label="Transpose each facet cell: score rows, Human and VLM columns"
 					/>
 					<div
-						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)] peer-focus:outline-none"
+						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)]"
 					></div>
 				</label>
 			</div>
 			<div class="flex flex-col items-center gap-1.5">
 				<span
-					class="text-center text-[11px] font-medium leading-tight text-[var(--text-muted)]"
+					class="text-center text-[11px] leading-tight font-medium text-[var(--text-muted)]"
 					style="font-family: system-ui, sans-serif;"
 				>
 					Human / VLM hue
@@ -162,13 +166,13 @@
 						aria-label="Color all Human cells emerald and all VLM cells indigo"
 					/>
 					<div
-						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)] peer-focus:outline-none"
+						class="peer h-6 w-11 rounded-full bg-[var(--bg-hover)] peer-checked:bg-[var(--color-aurora-purple)]/50 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white/60 after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:bg-[var(--color-aurora-purple)]"
 					></div>
 				</label>
 			</div>
 			<div class="flex flex-col items-stretch gap-1.5" role="group" aria-label="Cell label mode">
 				<span
-					class="text-center text-[11px] font-medium leading-tight text-[var(--text-muted)]"
+					class="text-center text-[11px] leading-tight font-medium text-[var(--text-muted)]"
 					style="font-family: system-ui, sans-serif;"
 				>
 					Cell labels

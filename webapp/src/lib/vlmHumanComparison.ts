@@ -100,9 +100,7 @@ export function compareVlmManualRows(
 	return Math.abs(a.bias) - Math.abs(b.bias);
 }
 
-export function rankVlmManualRows(
-	rows: Omit<VlmManualMetricRow, 'rank'>[]
-): VlmManualMetricRow[] {
+export function rankVlmManualRows(rows: Omit<VlmManualMetricRow, 'rank'>[]): VlmManualMetricRow[] {
 	const sorted = [...rows].sort(compareVlmManualRows);
 	return sorted.map((row, i) => ({ ...row, rank: i + 1 }));
 }

@@ -1,0 +1,29 @@
+services:
+  annobench:
+    build: { context: . }
+    restart: unless-stopped
+    environment:
+      # Some deployment platforms use a variable like this as a "magic"
+      # variable: they detect it, generate a domain, and wire their reverse
+      # proxy (HTTPS + WebSocket upgrade) to container port 3000. Locally
+      # it's an unused env var, so `docker compose up` is unaffected.
+      SERVICE_FQDN_ANNOBENCH_3000: ""
+      # Provider keys are optional. Enter them here or later in Settings.
+      # Empty values stay unset from the app's point of view.
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      # Only needed when a browser calls FastAPI directly. Traffic through
+      # the included nginx proxy is same-origin.
+      ANNOBENCH_CORS_ORIGINS: "${ANNOBENCH_CORS_ORIGINS:-}"
+    # No host `ports:` — a managed proxy owns 80/443 and reaches the container
+    # over the internal network via the FQDN variable above. `expose`
+    # documents the internal port for the proxy and for the local override.
+    expose:
+      - "3000"
+    volumes:
+      - annobench-results:/app/results
+
+volumes:
+  annobench-results:

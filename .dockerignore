@@ -37,8 +37,21 @@ tests/
 .coverage
 htmlcov
 
-# Documentation (but keep README.md for pyproject.toml)
+# Documentation (keep README.md; the image build copies it for package metadata)
 docs/
+*.md
+!README.md
+
+# Secrets. Examples stay available; real env files do not.
+.env
+.env.*
+!.env.example
+
+# Compose files are deployment config, not image content.
+docker-compose*.yaml
+
+# Helper scripts
+scripts/
 
 # Results (mount as volume instead)
 results/

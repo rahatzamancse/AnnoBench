@@ -11,7 +11,7 @@
 		Download,
 		Layers,
 		Users
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import FilterSelection from '$lib/components/FilterSelection.svelte';
 	import { taskKey, taskResultKeyFromResult } from '$lib/utils';
 	import { goto } from '$app/navigation';
@@ -23,7 +23,6 @@
 		loadTasksPreview,
 		loadRunsList,
 		runsState,
-		datasetsState,
 		setAnalysisTaskTransfer,
 		themeState,
 		type AnalysisResult,
@@ -50,7 +49,11 @@
 	} from '$lib/agreement';
 	import AgreementMetricsSection from '$lib/components/AgreementMetricsSection.svelte';
 	import VlmJudgeVsManualSection from '$lib/components/VlmJudgeVsManualSection.svelte';
-	import { metricsForPairs, rankVlmManualRows, type VlmManualMetricRow } from '$lib/vlmHumanComparison';
+	import {
+		metricsForPairs,
+		rankVlmManualRows,
+		type VlmManualMetricRow
+	} from '$lib/vlmHumanComparison';
 	import { buildRubricScoreFacetData } from '$lib/rubricScoreFacetData';
 	import RubricScoreFacetHeatmaps from '$lib/components/RubricScoreFacetHeatmaps.svelte';
 	import RubricScoreFacetStackedBars from '$lib/components/RubricScoreFacetStackedBars.svelte';
@@ -122,7 +125,9 @@
 	let selectEvaluatorsExpanded = $state(true);
 
 	// ── Unique evaluator values from results (analysis-specific) ──────
-	const allDatasetIds = $derived([...new Set(analysisState.results.map((r) => r.dataset_id))].sort());
+	const allDatasetIds = $derived(
+		[...new Set(analysisState.results.map((r) => r.dataset_id))].sort()
+	);
 
 	const allEvaluatorIds = $derived.by(() => {
 		const ids = new Set<string>();
@@ -166,10 +171,7 @@
 	// ── Split selected results into four sections ───────────────────
 	const manualVlmResults = $derived(
 		selectedResults.filter(
-			(r) =>
-				r.score_source === 'manual' &&
-				r.vlm_evaluations &&
-				r.vlm_evaluations.length > 0
+			(r) => r.score_source === 'manual' && r.vlm_evaluations && r.vlm_evaluations.length > 0
 		)
 	);
 	const manualResults = $derived(selectedResults.filter((r) => r.score_source === 'manual'));
@@ -196,7 +198,8 @@
 
 	const tasksWithResults = $derived.by(() => {
 		const seen = new Set<string>();
-		const tasks: { dataset_id: string; chart_id: string; task_id: string; resultCount: number }[] = [];
+		const tasks: { dataset_id: string; chart_id: string; task_id: string; resultCount: number }[] =
+			[];
 		for (const r of selectedResults) {
 			const k = taskKey(r.dataset_id, r.chart_id, r.task_id);
 			if (!seen.has(k)) {
@@ -206,7 +209,8 @@
 					chart_id: r.chart_id,
 					task_id: r.task_id,
 					resultCount: selectedResults.filter(
-						(s) => s.dataset_id === r.dataset_id && s.chart_id === r.chart_id && s.task_id === r.task_id
+						(s) =>
+							s.dataset_id === r.dataset_id && s.chart_id === r.chart_id && s.task_id === r.task_id
 					).length
 				});
 			}
@@ -247,8 +251,17 @@
 
 	// ── Grouping: tasks with/without results → dataset → chart ───────
 	type TaskItem = { dataset_id: string; chart_id: string; task_id: string; resultCount?: number };
-	interface TaskChartGroup { chart_id: string; tasks: TaskItem[]; resultCount: number }
-	interface TaskDatasetGroup { dataset_id: string; charts: TaskChartGroup[]; taskCount: number; resultCount: number }
+	interface TaskChartGroup {
+		chart_id: string;
+		tasks: TaskItem[];
+		resultCount: number;
+	}
+	interface TaskDatasetGroup {
+		dataset_id: string;
+		charts: TaskChartGroup[];
+		taskCount: number;
+		resultCount: number;
+	}
 
 	function groupTasksByDatasetChart(items: TaskItem[]): TaskDatasetGroup[] {
 		const dsMap = new Map<string, Map<string, TaskItem[]>>();
@@ -265,7 +278,11 @@
 					.sort(([a], [b]) => a.localeCompare(b))
 					.map(([cid, tasks]) => {
 						const sorted = tasks.sort((a, b) => a.task_id.localeCompare(b.task_id));
-						return { chart_id: cid, tasks: sorted, resultCount: sorted.reduce((s, t) => s + (t.resultCount ?? 0), 0) };
+						return {
+							chart_id: cid,
+							tasks: sorted,
+							resultCount: sorted.reduce((s, t) => s + (t.resultCount ?? 0), 0)
+						};
 					});
 				return {
 					dataset_id: dsId,
@@ -277,14 +294,31 @@
 	}
 
 	const tasksWithResultsGrouped = $derived(groupTasksByDatasetChart(tasksWithResults));
-	const tasksWithoutResultsGrouped = $derived(groupTasksByDatasetChart(
-		tasksWithoutResults.map((t) => ({ dataset_id: t.dataset_id, chart_id: t.chart_id, task_id: t.task_id }))
-	));
+	const tasksWithoutResultsGrouped = $derived(
+		groupTasksByDatasetChart(
+			tasksWithoutResults.map((t) => ({
+				dataset_id: t.dataset_id,
+				chart_id: t.chart_id,
+				task_id: t.task_id
+			}))
+		)
+	);
 
 	// ── Grouping: results → dataset → chart → task ───────────────────
-	interface ResultTaskGroup { task_id: string; results: AnalysisResult[] }
-	interface ResultChartGroup { chart_id: string; tasks: ResultTaskGroup[]; resultCount: number }
-	interface ResultDatasetGroup { dataset_id: string; charts: ResultChartGroup[]; resultCount: number }
+	interface ResultTaskGroup {
+		task_id: string;
+		results: AnalysisResult[];
+	}
+	interface ResultChartGroup {
+		chart_id: string;
+		tasks: ResultTaskGroup[];
+		resultCount: number;
+	}
+	interface ResultDatasetGroup {
+		dataset_id: string;
+		charts: ResultChartGroup[];
+		resultCount: number;
+	}
 
 	function groupResultsByDatasetChartTask(results: AnalysisResult[]): ResultDatasetGroup[] {
 		const dsMap = new Map<string, Map<string, Map<string, AnalysisResult[]>>>();
@@ -317,7 +351,11 @@
 	const otherGrouped = $derived(groupResultsByDatasetChartTask(otherResults));
 
 	// ── Grouping: VLM results → judge model → dataset → chart → task ─
-	interface VlmJudgeGroup { model: string; datasets: ResultDatasetGroup[]; resultCount: number }
+	interface VlmJudgeGroup {
+		model: string;
+		datasets: ResultDatasetGroup[];
+		resultCount: number;
+	}
 
 	const vlmGrouped = $derived.by((): VlmJudgeGroup[] => {
 		const modelMap = new Map<string, AnalysisResult[]>();
@@ -429,7 +467,7 @@
 		const taperZone = range * 0.08;
 		const result: { y: number; d: number }[] = [];
 		for (let i = 0; i <= nSamples; i++) {
-			const y = lo + range * i / nSamples;
+			const y = lo + (range * i) / nSamples;
 			let sum = 0;
 			for (const v of values) {
 				const u = (y - v) / h;
@@ -439,16 +477,26 @@
 			if (taperZone > 0) {
 				const distFromLo = y - lo;
 				const distFromHi = hi - y;
-				if (distFromLo < taperZone) d *= 0.5 * (1 - Math.cos(Math.PI * distFromLo / taperZone));
-				if (distFromHi < taperZone) d *= 0.5 * (1 - Math.cos(Math.PI * distFromHi / taperZone));
+				if (distFromLo < taperZone) d *= 0.5 * (1 - Math.cos((Math.PI * distFromLo) / taperZone));
+				if (distFromHi < taperZone) d *= 0.5 * (1 - Math.cos((Math.PI * distFromHi) / taperZone));
 			}
 			result.push({ y, d });
 		}
 		return result;
 	}
 
-	function quartiles(values: number[]): { q1: number; q2: number; q3: number; min: number; max: number; wLo: number; wHi: number; outliers: number[] } {
-		if (values.length === 0) return { q1: 0, q2: 0, q3: 0, min: 0, max: 0, wLo: 0, wHi: 0, outliers: [] };
+	function quartiles(values: number[]): {
+		q1: number;
+		q2: number;
+		q3: number;
+		min: number;
+		max: number;
+		wLo: number;
+		wHi: number;
+		outliers: number[];
+	} {
+		if (values.length === 0)
+			return { q1: 0, q2: 0, q3: 0, min: 0, max: 0, wLo: 0, wHi: 0, outliers: [] };
 		const sorted = [...values].sort((a, b) => a - b);
 		const n = sorted.length;
 		const q = (p: number) => {
@@ -482,7 +530,6 @@
 				return descLevelKey(r);
 		}
 	}
-
 
 	// Observable / d3-scale-chromatic style — shared categorical palette (rubrics, features, heatmap)
 	const CHART_SERIES_COLORS = [
@@ -521,7 +568,9 @@
 		);
 		if (scorableResults.length === 0) return emptyChartSpec(emptyMsg);
 
-		const dimRaw = [...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))];
+		const dimRaw = [
+			...new Set(scorableResults.map((r) => getDimensionValue(r, selectedDimension)))
+		];
 		const dimValues = [...dimRaw].sort(dimensionCategoryCompare);
 		if (dimValues.length === 0) return emptyChartSpec('No dimension values found');
 
@@ -786,8 +835,9 @@
 		const seriesLabels = Array.from({ length: nSeries }, (_, si) =>
 			featureOnX ? categories[si]! : rubrics[si]!
 		);
-		const seriesColors = Array.from({ length: nSeries }, (_, si) =>
-			CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length]
+		const seriesColors = Array.from(
+			{ length: nSeries },
+			(_, si) => CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length]
 		);
 
 		const rotateX = xCats.some((v) => v.length > 12);
@@ -874,8 +924,9 @@
 		const seriesLabels = Array.from({ length: nSeries }, (_, si) =>
 			featureOnX ? categories[si]! : rubrics[si]!
 		);
-		const seriesColors = Array.from({ length: nSeries }, (_, si) =>
-			CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length]
+		const seriesColors = Array.from(
+			{ length: nSeries },
+			(_, si) => CHART_SERIES_COLORS[si % CHART_SERIES_COLORS.length]
 		);
 
 		const rotateX = xCats.some((v) => v.length > 12);
@@ -1177,7 +1228,9 @@
 		goto('/benchmark');
 	}
 
-	function loadTasksInBenchmark(tasks: { dataset_id: string; chart_id: string; task_id: string }[]) {
+	function loadTasksInBenchmark(
+		tasks: { dataset_id: string; chart_id: string; task_id: string }[]
+	) {
 		if (tasks.length === 0) return;
 		const datasetIds = [...new Set(tasks.map((t) => t.dataset_id))];
 		const keys = new Set(tasks.map((t) => taskKey(t.dataset_id, t.chart_id, t.task_id)));
@@ -1210,14 +1263,21 @@
 
 		const fixedHeaders = [
 			'run_id',
-			'model_name', 'dataset_id', 'chart_id', 'task_id', 'task_type',
-			'inputs_used', 'output_type', 'prompt_level', 'description_level', 'score_source', 'status'
+			'model_name',
+			'dataset_id',
+			'chart_id',
+			'task_id',
+			'task_type',
+			'inputs_used',
+			'output_type',
+			'prompt_level',
+			'description_level',
+			'score_source',
+			'status'
 		];
 
 		const manualPidsUnion = [
-			...new Set(
-				aggregationResults.flatMap((r) => effectiveManualPids(r, filterEvaluators))
-			)
+			...new Set(aggregationResults.flatMap((r) => effectiveManualPids(r, filterEvaluators)))
 		].sort();
 		const vlmJudgesUnion = [
 			...new Set(
@@ -1317,7 +1377,7 @@
 	<!-- Header -->
 	<div class="flex items-center justify-between gap-4">
 		<div class="min-w-0">
-			<h1 class="text-2xl font-bold leading-tight text-[var(--text-primary)]">Analysis</h1>
+			<h1 class="text-2xl leading-tight font-bold text-[var(--text-primary)]">Analysis</h1>
 			<p class="mt-0.5 text-sm leading-snug text-[var(--text-muted)]">
 				Visualize model performance across all benchmark results
 			</p>
@@ -1325,7 +1385,9 @@
 		{#if analysisState.loading}
 			<div class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
 				<Loader2 class="h-4 w-4 animate-spin" />
-				Loading results{runsState.runs.length > 0 ? ` from ${runsState.runs.length} run${runsState.runs.length !== 1 ? 's' : ''}` : ''}...
+				Loading results{runsState.runs.length > 0
+					? ` from ${runsState.runs.length} run${runsState.runs.length !== 1 ? 's' : ''}`
+					: ''}...
 			</div>
 		{:else}
 			<div class="text-sm text-[var(--text-muted)]">
@@ -1342,20 +1404,31 @@
 
 	{#if analysisState.loading}
 		<!-- ═══ Full-page loading skeleton ═══ -->
-		<div class="space-y-4 animate-in">
+		<div class="animate-in space-y-4">
 			<!-- Loading hero -->
-			<div class="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-8 py-16 text-center">
-				<div class="absolute inset-0 bg-gradient-to-r from-transparent via-[var(--color-aurora-cyan)]/[0.03] to-transparent skeleton-shimmer"></div>
+			<div
+				class="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-8 py-16 text-center"
+			>
+				<div
+					class="skeleton-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-[var(--color-aurora-cyan)]/[0.03] to-transparent"
+				></div>
 				<div class="relative">
-					<div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-aurora-cyan)]/10 ring-1 ring-[var(--color-aurora-cyan)]/20">
+					<div
+						class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-aurora-cyan)]/10 ring-1 ring-[var(--color-aurora-cyan)]/20"
+					>
 						<Loader2 class="h-8 w-8 animate-spin text-[var(--color-aurora-cyan)]" />
 					</div>
 					<h2 class="text-lg font-semibold text-[var(--text-primary)]">Loading Analysis Data</h2>
 					<p class="mx-auto mt-2 max-w-md text-sm text-[var(--text-muted)]">
 						{#if runsState.runs.length > 0}
-							Processing <span class="font-medium text-[var(--color-aurora-cyan)]">{runsState.runs.length}</span> benchmark run{runsState.runs.length !== 1 ? 's' : ''}
-							with <span class="font-medium text-[var(--color-aurora-cyan)]">{runsState.runs.reduce((s, r) => s + r.total_tasks, 0)}</span> total tasks.
-							This may take a moment for large result sets.
+							Processing <span class="font-medium text-[var(--color-aurora-cyan)]"
+								>{runsState.runs.length}</span
+							>
+							benchmark run{runsState.runs.length !== 1 ? 's' : ''}
+							with
+							<span class="font-medium text-[var(--color-aurora-cyan)]"
+								>{runsState.runs.reduce((s, r) => s + r.total_tasks, 0)}</span
+							> total tasks. This may take a moment for large result sets.
 						{:else}
 							Fetching benchmark runs and aggregating results across all tasks...
 						{/if}
@@ -1364,14 +1437,18 @@
 						<div class="mx-auto mt-5 flex max-w-xs flex-wrap justify-center gap-1.5">
 							{#each runsState.runs.slice(0, 6) as run, i}
 								<span
-									class="inline-flex items-center rounded-md px-2 py-1 text-[10px] font-medium ring-1 ring-inset opacity-0"
-									style="background: var(--color-aurora-cyan)08; color: var(--color-aurora-cyan); ring-color: var(--color-aurora-cyan)25; animation: fadeInUp 0.4s ease-out {0.2 + i * 0.1}s forwards;"
+									class="inline-flex items-center rounded-md px-2 py-1 text-[10px] font-medium opacity-0 ring-1 ring-inset"
+									style="background: var(--color-aurora-cyan)08; color: var(--color-aurora-cyan); ring-color: var(--color-aurora-cyan)25; animation: fadeInUp 0.4s ease-out {0.2 +
+										i * 0.1}s forwards;"
 								>
 									{run.model_name}
 								</span>
 							{/each}
 							{#if runsState.runs.length > 6}
-								<span class="inline-flex items-center rounded-md px-2 py-1 text-[10px] text-[var(--text-muted)] opacity-0" style="animation: fadeInUp 0.4s ease-out 0.8s forwards;">
+								<span
+									class="inline-flex items-center rounded-md px-2 py-1 text-[10px] text-[var(--text-muted)] opacity-0"
+									style="animation: fadeInUp 0.4s ease-out 0.8s forwards;"
+								>
 									+{runsState.runs.length - 6} more
 								</span>
 							{/if}
@@ -1382,20 +1459,25 @@
 
 			<!-- Skeleton: Filters section -->
 			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-				<div class="flex items-center gap-3 mb-5">
-					<div class="h-4 w-4 rounded bg-[var(--text-muted)]/10 skeleton-pulse"></div>
-					<div class="h-4 w-28 rounded bg-[var(--text-muted)]/10 skeleton-pulse"></div>
-					<div class="h-5 w-16 rounded-full bg-[var(--text-muted)]/8 skeleton-pulse"></div>
+				<div class="mb-5 flex items-center gap-3">
+					<div class="skeleton-pulse h-4 w-4 rounded bg-[var(--text-muted)]/10"></div>
+					<div class="skeleton-pulse h-4 w-28 rounded bg-[var(--text-muted)]/10"></div>
+					<div class="skeleton-pulse h-5 w-16 rounded-full bg-[var(--text-muted)]/8"></div>
 				</div>
 				<div class="space-y-4">
 					{#each [1, 2, 3] as _, row}
 						<div>
-							<div class="mb-2 h-3 w-20 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="animation-delay: {row * 150}ms"></div>
+							<div
+								class="skeleton-pulse mb-2 h-3 w-20 rounded bg-[var(--text-muted)]/8"
+								style="animation-delay: {row * 150}ms"
+							></div>
 							<div class="flex flex-wrap gap-1.5">
 								{#each Array(4 + row * 2) as _, j}
 									<div
-										class="h-7 rounded-md bg-[var(--text-muted)]/6 skeleton-pulse"
-										style="width: {48 + Math.sin(row * 3 + j * 7) * 24}px; animation-delay: {row * 150 + j * 50}ms"
+										class="skeleton-pulse h-7 rounded-md bg-[var(--text-muted)]/6"
+										style="width: {48 + Math.sin(row * 3 + j * 7) * 24}px; animation-delay: {row *
+											150 +
+											j * 50}ms"
 									></div>
 								{/each}
 							</div>
@@ -1409,18 +1491,35 @@
 				{#each [1, 2] as box}
 					<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 						<div class="mb-3 flex items-center gap-2">
-							<div class="h-7 w-7 rounded-lg bg-[var(--text-muted)]/10 skeleton-pulse"></div>
+							<div class="skeleton-pulse h-7 w-7 rounded-lg bg-[var(--text-muted)]/10"></div>
 							<div class="flex-1 space-y-1.5">
-								<div class="h-4 w-32 rounded bg-[var(--text-muted)]/10 skeleton-pulse" style="animation-delay: {box * 100}ms"></div>
-								<div class="h-3 w-48 rounded bg-[var(--text-muted)]/6 skeleton-pulse" style="animation-delay: {box * 100 + 50}ms"></div>
+								<div
+									class="skeleton-pulse h-4 w-32 rounded bg-[var(--text-muted)]/10"
+									style="animation-delay: {box * 100}ms"
+								></div>
+								<div
+									class="skeleton-pulse h-3 w-48 rounded bg-[var(--text-muted)]/6"
+									style="animation-delay: {box * 100 + 50}ms"
+								></div>
 							</div>
 						</div>
-						<div class="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+						<div
+							class="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2"
+						>
 							{#each [1, 2, 3] as line}
 								<div class="flex items-center gap-2 px-2 py-1.5">
-									<div class="h-3 w-3 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="animation-delay: {box * 100 + line * 80}ms"></div>
-									<div class="h-3 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="width: {60 + line * 20}px; animation-delay: {box * 100 + line * 80}ms"></div>
-									<div class="ml-auto h-3 w-20 rounded bg-[var(--text-muted)]/6 skeleton-pulse" style="animation-delay: {box * 100 + line * 80 + 30}ms"></div>
+									<div
+										class="skeleton-pulse h-3 w-3 rounded bg-[var(--text-muted)]/8"
+										style="animation-delay: {box * 100 + line * 80}ms"
+									></div>
+									<div
+										class="skeleton-pulse h-3 rounded bg-[var(--text-muted)]/8"
+										style="width: {60 + line * 20}px; animation-delay: {box * 100 + line * 80}ms"
+									></div>
+									<div
+										class="skeleton-pulse ml-auto h-3 w-20 rounded bg-[var(--text-muted)]/6"
+										style="animation-delay: {box * 100 + line * 80 + 30}ms"
+									></div>
 								</div>
 							{/each}
 						</div>
@@ -1431,16 +1530,29 @@
 			<!-- Skeleton: Charts area -->
 			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
 				<div class="mb-4 space-y-2">
-					<div class="h-5 w-40 rounded bg-[var(--text-muted)]/10 skeleton-pulse"></div>
-					<div class="h-3 w-72 rounded bg-[var(--text-muted)]/6 skeleton-pulse" style="animation-delay: 100ms"></div>
+					<div class="skeleton-pulse h-5 w-40 rounded bg-[var(--text-muted)]/10"></div>
+					<div
+						class="skeleton-pulse h-3 w-72 rounded bg-[var(--text-muted)]/6"
+						style="animation-delay: 100ms"
+					></div>
 				</div>
 				<div class="grid gap-4 md:grid-cols-2">
 					{#each [1, 2] as chart}
 						<div class="space-y-2">
-							<div class="mx-auto h-3 w-28 rounded bg-[var(--text-muted)]/8 skeleton-pulse" style="animation-delay: {chart * 120}ms"></div>
-							<div class="flex h-[320px] items-end gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+							<div
+								class="skeleton-pulse mx-auto h-3 w-28 rounded bg-[var(--text-muted)]/8"
+								style="animation-delay: {chart * 120}ms"
+							></div>
+							<div
+								class="flex h-[320px] items-end gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6"
+							>
 								{#each Array(7) as _, bar}
-									<div class="flex-1 rounded-t bg-[var(--text-muted)]/6 skeleton-pulse" style="height: {20 + Math.sin(chart * 5 + bar * 2.5) * 30 + 30}%; animation-delay: {chart * 120 + bar * 60}ms"></div>
+									<div
+										class="skeleton-pulse flex-1 rounded-t bg-[var(--text-muted)]/6"
+										style="height: {20 +
+											Math.sin(chart * 5 + bar * 2.5) * 30 +
+											30}%; animation-delay: {chart * 120 + bar * 60}ms"
+									></div>
 								{/each}
 							</div>
 						</div>
@@ -1471,12 +1583,16 @@
 			<!-- Tasks with results -->
 			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 				<div class="mb-3 flex items-center gap-2">
-					<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-aurora-green)]/15">
+					<div
+						class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-aurora-green)]/15"
+					>
 						<Check class="h-4 w-4 text-[var(--color-aurora-green)]" />
 					</div>
 					<div class="flex-1">
 						<h3 class="text-sm font-semibold text-[var(--text-primary)]">Tasks with Results</h3>
-						<p class="text-xs text-[var(--text-muted)]">{tasksWithResults.length} unique tasks across {tasksWithResultsGrouped.length} dataset(s)</p>
+						<p class="text-xs text-[var(--text-muted)]">
+							{tasksWithResults.length} unique tasks across {tasksWithResultsGrouped.length} dataset(s)
+						</p>
 					</div>
 					{#if tasksWithResults.length > 0}
 						<button
@@ -1489,29 +1605,55 @@
 					{/if}
 				</div>
 				{#if tasksWithResultsGrouped.length > 0}
-					<div class="max-h-64 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+					<div
+						class="max-h-64 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5"
+					>
 						{#each tasksWithResultsGrouped as dsGroup}
 							{@const dsKey = `twr:${dsGroup.dataset_id}`}
-							<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
-								{#if expandedGroups.has(dsKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
-								<span class="font-medium text-[var(--color-aurora-green)]">{dsGroup.dataset_id}</span>
-								<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.taskCount} tasks · {dsGroup.charts.length} charts · {dsGroup.resultCount} results</span>
+							<button
+								onclick={() => toggleGroup(dsKey)}
+								class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+							>
+								{#if expandedGroups.has(dsKey)}<ChevronDown
+										class="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+									/>{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+								<span class="font-medium text-[var(--color-aurora-green)]"
+									>{dsGroup.dataset_id}</span
+								>
+								<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+									>{dsGroup.taskCount} tasks · {dsGroup.charts.length} charts · {dsGroup.resultCount}
+									results</span
+								>
 							</button>
 							{#if expandedGroups.has(dsKey)}
 								<div class="ml-4 space-y-0.5">
 									{#each dsGroup.charts as chartGroup}
 										{@const cKey = `twr:${dsGroup.dataset_id}:${chartGroup.chart_id}`}
-										<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
-											{#if expandedGroups.has(cKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+										<button
+											onclick={() => toggleGroup(cKey)}
+											class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]"
+										>
+											{#if expandedGroups.has(cKey)}<ChevronDown
+													class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+												/>{:else}<ChevronRight
+													class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+												/>{/if}
 											<span class="text-[var(--text-primary)]">{chartGroup.chart_id}</span>
-											<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{chartGroup.tasks.length} tasks · {chartGroup.resultCount} results</span>
+											<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+												>{chartGroup.tasks.length} tasks · {chartGroup.resultCount} results</span
+											>
 										</button>
 										{#if expandedGroups.has(cKey)}
 											<div class="ml-6 space-y-0.5">
 												{#each chartGroup.tasks as t}
-													<div class="flex items-center justify-between rounded px-2 py-0.5 text-[11px]">
+													<div
+														class="flex items-center justify-between rounded px-2 py-0.5 text-[11px]"
+													>
 														<span class="text-[var(--text-secondary)]">{t.task_id}</span>
-														<span class="rounded-full bg-[var(--color-aurora-green)]/10 px-1.5 py-0.5 text-[9px] text-[var(--color-aurora-green)]">{t.resultCount} result{(t.resultCount ?? 0) !== 1 ? 's' : ''}</span>
+														<span
+															class="rounded-full bg-[var(--color-aurora-green)]/10 px-1.5 py-0.5 text-[9px] text-[var(--color-aurora-green)]"
+															>{t.resultCount} result{(t.resultCount ?? 0) !== 1 ? 's' : ''}</span
+														>
 													</div>
 												{/each}
 											</div>
@@ -1522,20 +1664,25 @@
 						{/each}
 					</div>
 				{:else}
-					<p class="text-xs text-[var(--text-muted)] italic">No tasks with results in current selection</p>
+					<p class="text-xs text-[var(--text-muted)] italic">
+						No tasks with results in current selection
+					</p>
 				{/if}
 			</div>
 
 			<!-- Tasks without results -->
 			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 				<div class="mb-3 flex items-center gap-2">
-					<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--text-muted)]/10">
+					<div
+						class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--text-muted)]/10"
+					>
 						<BarChart3 class="h-4 w-4 text-[var(--text-muted)]" />
 					</div>
 					<div class="flex-1">
 						<h3 class="text-sm font-semibold text-[var(--text-primary)]">Tasks without Results</h3>
 						<p class="text-xs text-[var(--text-muted)]">
-							{#if allTasksLoading}Loading...{:else}{tasksWithoutResults.length} tasks across {tasksWithoutResultsGrouped.length} dataset(s){/if}
+							{#if allTasksLoading}Loading...{:else}{tasksWithoutResults.length} tasks across {tasksWithoutResultsGrouped.length}
+								dataset(s){/if}
 						</p>
 					</div>
 					{#if tasksWithoutResults.length > 0}
@@ -1549,29 +1696,51 @@
 					{/if}
 				</div>
 				{#if allTasksLoading}
-					<div class="flex items-center justify-center py-4"><Loader2 class="h-4 w-4 animate-spin text-[var(--text-muted)]" /></div>
+					<div class="flex items-center justify-center py-4">
+						<Loader2 class="h-4 w-4 animate-spin text-[var(--text-muted)]" />
+					</div>
 				{:else if tasksWithoutResultsGrouped.length > 0}
-					<div class="max-h-64 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+					<div
+						class="max-h-64 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5"
+					>
 						{#each tasksWithoutResultsGrouped as dsGroup}
 							{@const dsKey = `twor:${dsGroup.dataset_id}`}
-							<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
-								{#if expandedGroups.has(dsKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+							<button
+								onclick={() => toggleGroup(dsKey)}
+								class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+							>
+								{#if expandedGroups.has(dsKey)}<ChevronDown
+										class="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+									/>{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
 								<span class="font-medium text-[var(--text-muted)]">{dsGroup.dataset_id}</span>
-								<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.taskCount} tasks · {dsGroup.charts.length} charts</span>
+								<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+									>{dsGroup.taskCount} tasks · {dsGroup.charts.length} charts</span
+								>
 							</button>
 							{#if expandedGroups.has(dsKey)}
 								<div class="ml-4 space-y-0.5">
 									{#each dsGroup.charts as chartGroup}
 										{@const cKey = `twor:${dsGroup.dataset_id}:${chartGroup.chart_id}`}
-										<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
-											{#if expandedGroups.has(cKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+										<button
+											onclick={() => toggleGroup(cKey)}
+											class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]"
+										>
+											{#if expandedGroups.has(cKey)}<ChevronDown
+													class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+												/>{:else}<ChevronRight
+													class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+												/>{/if}
 											<span class="text-[var(--text-primary)]">{chartGroup.chart_id}</span>
-											<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{chartGroup.tasks.length} tasks</span>
+											<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+												>{chartGroup.tasks.length} tasks</span
+											>
 										</button>
 										{#if expandedGroups.has(cKey)}
 											<div class="ml-6 space-y-0.5">
 												{#each chartGroup.tasks as t}
-													<div class="rounded px-2 py-0.5 text-[11px] text-[var(--text-muted)]">{t.task_id}</div>
+													<div class="rounded px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+														{t.task_id}
+													</div>
 												{/each}
 											</div>
 										{/if}
@@ -1592,9 +1761,13 @@
 		{#if selectedResults.length > 0}
 			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 				<!-- ── Manual + VLM-Judge (dataset → chart → task) ────────── -->
-				<div class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+				<div
+					class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+				>
 					<div class="mb-3 flex items-center gap-2">
-						<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/15">
+						<div
+							class="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/15"
+						>
 							<Layers class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 						</div>
 						<div class="flex-1">
@@ -1612,22 +1785,42 @@
 						{/if}
 					</div>
 					{#if manualVlmGrouped.length > 0}
-						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+						<div
+							class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5"
+						>
 							{#each manualVlmGrouped as dsGroup}
 								{@const dsKey = `mv:${dsGroup.dataset_id}`}
-								<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
-									{#if expandedGroups.has(dsKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
-									<span class="font-medium text-[var(--color-aurora-cyan)]">{dsGroup.dataset_id}</span>
-									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span>
+								<button
+									onclick={() => toggleGroup(dsKey)}
+									class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+								>
+									{#if expandedGroups.has(dsKey)}<ChevronDown
+											class="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+										/>{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+									<span class="font-medium text-[var(--color-aurora-cyan)]"
+										>{dsGroup.dataset_id}</span
+									>
+									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+										>{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span
+									>
 								</button>
 								{#if expandedGroups.has(dsKey)}
 									<div class="ml-4 space-y-0.5">
 										{#each dsGroup.charts as cGroup}
 											{@const cKey = `mv:${dsGroup.dataset_id}:${cGroup.chart_id}`}
-											<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
-												{#if expandedGroups.has(cKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+											<button
+												onclick={() => toggleGroup(cKey)}
+												class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]"
+											>
+												{#if expandedGroups.has(cKey)}<ChevronDown
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{:else}<ChevronRight
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{/if}
 												<span class="text-[var(--text-primary)]">{cGroup.chart_id}</span>
-												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span>
+												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+													>{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span
+												>
 											</button>
 											{#if expandedGroups.has(cKey)}
 												<div class="ml-5 space-y-0.5">
@@ -1635,10 +1828,16 @@
 														<div class="rounded px-2 py-0.5 text-[11px]">
 															<div class="flex items-center justify-between">
 																<span class="text-[var(--text-secondary)]">{tGroup.task_id}</span>
-																<span class="text-[9px] text-[var(--text-muted)]">{tGroup.results.length} result{tGroup.results.length !== 1 ? 's' : ''}</span>
+																<span class="text-[9px] text-[var(--text-muted)]"
+																	>{tGroup.results.length} result{tGroup.results.length !== 1
+																		? 's'
+																		: ''}</span
+																>
 															</div>
 															{#each tGroup.results as r}
-																<div class="ml-2 mt-0.5 text-[10px] text-[var(--text-muted)]">{r.model_name}</div>
+																<div class="mt-0.5 ml-2 text-[10px] text-[var(--text-muted)]">
+																	{r.model_name}
+																</div>
 															{/each}
 														</div>
 													{/each}
@@ -1650,12 +1849,16 @@
 							{/each}
 						</div>
 					{:else}
-						<p class="text-xs text-[var(--text-muted)] italic">No results with both manual and VLM-Judge scores</p>
+						<p class="text-xs text-[var(--text-muted)] italic">
+							No results with both manual and VLM-Judge scores
+						</p>
 					{/if}
 				</div>
 
 				<!-- ── Manual Evaluation (dataset → chart → task) ────────── -->
-				<div class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+				<div
+					class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+				>
 					<div class="mb-3 flex items-center gap-2">
 						<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15">
 							<Check class="h-4 w-4 text-emerald-400" />
@@ -1675,22 +1878,40 @@
 						{/if}
 					</div>
 					{#if manualGrouped.length > 0}
-						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+						<div
+							class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5"
+						>
 							{#each manualGrouped as dsGroup}
 								{@const dsKey = `man:${dsGroup.dataset_id}`}
-								<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
-									{#if expandedGroups.has(dsKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+								<button
+									onclick={() => toggleGroup(dsKey)}
+									class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+								>
+									{#if expandedGroups.has(dsKey)}<ChevronDown
+											class="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+										/>{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
 									<span class="font-medium text-emerald-400">{dsGroup.dataset_id}</span>
-									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span>
+									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+										>{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span
+									>
 								</button>
 								{#if expandedGroups.has(dsKey)}
 									<div class="ml-4 space-y-0.5">
 										{#each dsGroup.charts as cGroup}
 											{@const cKey = `man:${dsGroup.dataset_id}:${cGroup.chart_id}`}
-											<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
-												{#if expandedGroups.has(cKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+											<button
+												onclick={() => toggleGroup(cKey)}
+												class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]"
+											>
+												{#if expandedGroups.has(cKey)}<ChevronDown
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{:else}<ChevronRight
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{/if}
 												<span class="text-[var(--text-primary)]">{cGroup.chart_id}</span>
-												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span>
+												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+													>{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span
+												>
 											</button>
 											{#if expandedGroups.has(cKey)}
 												<div class="ml-5 space-y-0.5">
@@ -1698,10 +1919,16 @@
 														<div class="rounded px-2 py-0.5 text-[11px]">
 															<div class="flex items-center justify-between">
 																<span class="text-[var(--text-secondary)]">{tGroup.task_id}</span>
-																<span class="text-[9px] text-[var(--text-muted)]">{tGroup.results.length} result{tGroup.results.length !== 1 ? 's' : ''}</span>
+																<span class="text-[9px] text-[var(--text-muted)]"
+																	>{tGroup.results.length} result{tGroup.results.length !== 1
+																		? 's'
+																		: ''}</span
+																>
 															</div>
 															{#each tGroup.results as r}
-																<div class="ml-2 mt-0.5 text-[10px] text-[var(--text-muted)]">{r.model_name}</div>
+																<div class="mt-0.5 ml-2 text-[10px] text-[var(--text-muted)]">
+																	{r.model_name}
+																</div>
 															{/each}
 														</div>
 													{/each}
@@ -1718,14 +1945,18 @@
 				</div>
 
 				<!-- ── VLM-Judge (judge model → dataset → chart → task) ──── -->
-				<div class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+				<div
+					class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+				>
 					<div class="mb-3 flex items-center gap-2">
 						<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/15">
 							<Eye class="h-4 w-4 text-indigo-400" />
 						</div>
 						<div class="flex-1">
 							<h3 class="text-sm font-semibold text-[var(--text-primary)]">VLM-Judge</h3>
-							<p class="text-xs text-[var(--text-muted)]">{vlmResults.length} results · {availableVlmJudges.length} judge(s)</p>
+							<p class="text-xs text-[var(--text-muted)]">
+								{vlmResults.length} results · {availableVlmJudges.length} judge(s)
+							</p>
 						</div>
 						{#if vlmResults.length > 0}
 							<button
@@ -1738,43 +1969,78 @@
 						{/if}
 					</div>
 					{#if vlmGrouped.length > 0}
-						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+						<div
+							class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5"
+						>
 							{#each vlmGrouped as judgeGroup}
 								{@const mKey = `vlm:${judgeGroup.model}`}
-								<button onclick={() => toggleGroup(mKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
-									{#if expandedGroups.has(mKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+								<button
+									onclick={() => toggleGroup(mKey)}
+									class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+								>
+									{#if expandedGroups.has(mKey)}<ChevronDown
+											class="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+										/>{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
 									<span class="font-medium text-indigo-400">{judgeGroup.model}</span>
-									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{judgeGroup.datasets.length} datasets · {judgeGroup.resultCount} results</span>
+									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+										>{judgeGroup.datasets.length} datasets · {judgeGroup.resultCount} results</span
+									>
 								</button>
 								{#if expandedGroups.has(mKey)}
 									<div class="ml-4 space-y-0.5">
 										{#each judgeGroup.datasets as dsGroup}
 											{@const dsKey = `vlm:${judgeGroup.model}:${dsGroup.dataset_id}`}
-											<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
-												{#if expandedGroups.has(dsKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+											<button
+												onclick={() => toggleGroup(dsKey)}
+												class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]"
+											>
+												{#if expandedGroups.has(dsKey)}<ChevronDown
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{:else}<ChevronRight
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{/if}
 												<span class="text-[var(--text-primary)]">{dsGroup.dataset_id}</span>
-												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span>
+												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+													>{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span
+												>
 											</button>
 											{#if expandedGroups.has(dsKey)}
 												<div class="ml-4 space-y-0.5">
 													{#each dsGroup.charts as cGroup}
 														{@const cKey = `vlm:${judgeGroup.model}:${dsGroup.dataset_id}:${cGroup.chart_id}`}
-														<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-0.5 text-left text-[11px] hover:bg-[var(--bg-hover)]">
-															{#if expandedGroups.has(cKey)}<ChevronDown class="h-2 w-2 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2 w-2 shrink-0 text-[var(--text-muted)]" />{/if}
+														<button
+															onclick={() => toggleGroup(cKey)}
+															class="flex w-full items-center gap-1.5 rounded-md px-2 py-0.5 text-left text-[11px] hover:bg-[var(--bg-hover)]"
+														>
+															{#if expandedGroups.has(cKey)}<ChevronDown
+																	class="h-2 w-2 shrink-0 text-[var(--text-muted)]"
+																/>{:else}<ChevronRight
+																	class="h-2 w-2 shrink-0 text-[var(--text-muted)]"
+																/>{/if}
 															<span class="text-[var(--text-secondary)]">{cGroup.chart_id}</span>
-															<span class="ml-auto shrink-0 text-[9px] text-[var(--text-muted)]">{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span>
+															<span class="ml-auto shrink-0 text-[9px] text-[var(--text-muted)]"
+																>{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span
+															>
 														</button>
 														{#if expandedGroups.has(cKey)}
 															<div class="ml-5 space-y-0.5">
 																{#each cGroup.tasks as tGroup}
-																	<div class="flex items-center justify-between rounded px-2 py-0.5 text-[10px]">
+																	<div
+																		class="flex items-center justify-between rounded px-2 py-0.5 text-[10px]"
+																	>
 																		<div>
-																			<span class="text-[var(--text-secondary)]">{tGroup.task_id}</span>
+																			<span class="text-[var(--text-secondary)]"
+																				>{tGroup.task_id}</span
+																			>
 																			{#each tGroup.results as r}
-																				<span class="ml-1 text-[var(--text-muted)]">({r.model_name})</span>
+																				<span class="ml-1 text-[var(--text-muted)]"
+																					>({r.model_name})</span
+																				>
 																			{/each}
 																		</div>
-																		<span class="shrink-0 text-[9px] text-[var(--text-muted)]">{tGroup.results.length}</span>
+																		<span class="shrink-0 text-[9px] text-[var(--text-muted)]"
+																			>{tGroup.results.length}</span
+																		>
 																	</div>
 																{/each}
 															</div>
@@ -1793,7 +2059,9 @@
 				</div>
 
 				<!-- ── No Score Present (dataset → chart → task) ─────────── -->
-				<div class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+				<div
+					class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+				>
 					<div class="mb-3 flex items-center gap-2">
 						<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15">
 							<BarChart3 class="h-4 w-4 text-amber-400" />
@@ -1813,22 +2081,40 @@
 						{/if}
 					</div>
 					{#if otherGrouped.length > 0}
-						<div class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5">
+						<div
+							class="max-h-56 flex-1 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5"
+						>
 							{#each otherGrouped as dsGroup}
 								{@const dsKey = `ns:${dsGroup.dataset_id}`}
-								<button onclick={() => toggleGroup(dsKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
-									{#if expandedGroups.has(dsKey)}<ChevronDown class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
+								<button
+									onclick={() => toggleGroup(dsKey)}
+									class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]"
+								>
+									{#if expandedGroups.has(dsKey)}<ChevronDown
+											class="h-3 w-3 shrink-0 text-[var(--text-muted)]"
+										/>{:else}<ChevronRight class="h-3 w-3 shrink-0 text-[var(--text-muted)]" />{/if}
 									<span class="font-medium text-amber-400">{dsGroup.dataset_id}</span>
-									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span>
+									<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+										>{dsGroup.charts.length} charts · {dsGroup.resultCount} results</span
+									>
 								</button>
 								{#if expandedGroups.has(dsKey)}
 									<div class="ml-4 space-y-0.5">
 										{#each dsGroup.charts as cGroup}
 											{@const cKey = `ns:${dsGroup.dataset_id}:${cGroup.chart_id}`}
-											<button onclick={() => toggleGroup(cKey)} class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]">
-												{#if expandedGroups.has(cKey)}<ChevronDown class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{:else}<ChevronRight class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]" />{/if}
+											<button
+												onclick={() => toggleGroup(cKey)}
+												class="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-[var(--bg-hover)]"
+											>
+												{#if expandedGroups.has(cKey)}<ChevronDown
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{:else}<ChevronRight
+														class="h-2.5 w-2.5 shrink-0 text-[var(--text-muted)]"
+													/>{/if}
 												<span class="text-[var(--text-primary)]">{cGroup.chart_id}</span>
-												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]">{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span>
+												<span class="ml-auto shrink-0 text-[10px] text-[var(--text-muted)]"
+													>{cGroup.tasks.length} tasks · {cGroup.resultCount} results</span
+												>
 											</button>
 											{#if expandedGroups.has(cKey)}
 												<div class="ml-5 space-y-0.5">
@@ -1836,10 +2122,16 @@
 														<div class="rounded px-2 py-0.5 text-[11px]">
 															<div class="flex items-center justify-between">
 																<span class="text-[var(--text-secondary)]">{tGroup.task_id}</span>
-																<span class="text-[9px] text-[var(--text-muted)]">{tGroup.results.length} result{tGroup.results.length !== 1 ? 's' : ''}</span>
+																<span class="text-[9px] text-[var(--text-muted)]"
+																	>{tGroup.results.length} result{tGroup.results.length !== 1
+																		? 's'
+																		: ''}</span
+																>
 															</div>
 															{#each tGroup.results as r}
-																<div class="ml-2 mt-0.5 text-[10px] text-[var(--text-muted)]">{r.model_name}</div>
+																<div class="mt-0.5 ml-2 text-[10px] text-[var(--text-muted)]">
+																	{r.model_name}
+																</div>
 															{/each}
 														</div>
 													{/each}
@@ -1864,15 +2156,24 @@
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 					<div class="flex items-center justify-between">
 						<div class="flex items-center gap-3">
-							<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/15">
+							<div
+								class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-aurora-cyan)]/15"
+							>
 								<Download class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
 							</div>
 							<div>
-								<h2 class="text-sm font-semibold text-[var(--text-primary)]">Export Results as CSV</h2>
+								<h2 class="text-sm font-semibold text-[var(--text-primary)]">
+									Export Results as CSV
+								</h2>
 								<p class="text-xs text-[var(--text-muted)]">
-									{aggregationResults.length} row{aggregationResults.length !== 1 ? 's' : ''} (same set as score charts
+									{aggregationResults.length} row{aggregationResults.length !== 1 ? 's' : ''} (same set
+									as score charts
 									{#if !includeRenderErrors && selectedResults.length !== aggregationResults.length}
-										; {selectedResults.length - aggregationResults.length} render-error row{selectedResults.length - aggregationResults.length !== 1 ? 's' : ''} excluded
+										; {selectedResults.length - aggregationResults.length} render-error row{selectedResults.length -
+											aggregationResults.length !==
+										1
+											? 's'
+											: ''} excluded
 									{/if})
 								</p>
 							</div>
@@ -1909,17 +2210,21 @@
 						<div class="space-y-5 border-t border-[var(--border-subtle)] px-6 py-5">
 							<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 								<div class="min-w-0 flex-1">
-									<p class="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+									<p
+										class="text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase"
+									>
 										Manual &amp; VLM sample mode
 									</p>
 									<p class="mt-1 text-xs text-[var(--text-muted)]">
-										<span class="font-medium text-[var(--text-secondary)]">Mean per result</span> collapses
-										selected manual evaluators and VLM judges to one scalar per rubric per row.
+										<span class="font-medium text-[var(--text-secondary)]">Mean per result</span>
+										collapses selected manual evaluators and VLM judges to one scalar per rubric per row.
 										<span class="font-medium text-[var(--text-secondary)]">All scores</span> uses every
 										included evaluation as its own sample.
 									</p>
 								</div>
-								<div class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+								<div
+									class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5"
+								>
 									<button
 										type="button"
 										onclick={() => (evaluatorSampleMode = 'mean')}
@@ -1946,7 +2251,9 @@
 							{#if allEvaluatorIds.length > 0}
 								<div>
 									<div class="mb-2 flex items-center justify-between">
-										<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+										<h3
+											class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase"
+										>
 											Manual evaluators
 										</h3>
 										<div class="flex gap-2">
@@ -1987,7 +2294,9 @@
 							{#if availableVlmJudges.length > 0}
 								<div>
 									<div class="mb-2 flex items-center justify-between">
-										<h3 class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+										<h3
+											class="text-xs font-medium tracking-wider text-[var(--text-muted)] uppercase"
+										>
 											VLM-Judge models
 										</h3>
 										<div class="flex gap-2">
@@ -2033,7 +2342,7 @@
 					<AgreementMetricsSection
 						title="Inter-Rater Agreement"
 						agreement={manualAgreement}
-						chartTheme={chartTheme}
+						{chartTheme}
 						heatmapExportFilename="inter-rater-agreement-heatmap"
 					/>
 				{/if}
@@ -2041,7 +2350,7 @@
 					<AgreementMetricsSection
 						title="Inter-VLM Agreement"
 						agreement={vlmAgreement}
-						chartTheme={chartTheme}
+						{chartTheme}
 						raterPlural="VLM judges"
 						heatmapExportFilename="inter-vlm-agreement-heatmap"
 					/>
@@ -2058,14 +2367,18 @@
 					<h3 class="text-sm font-semibold text-[var(--text-primary)]">Score Aggregation</h3>
 					<div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
 						<div class="min-w-0 flex-1">
-							<p class="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">How scores combine</p>
+							<p class="text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
+								How scores combine
+							</p>
 							<p class="mt-1 text-xs text-[var(--text-muted)]">
 								{aggregateByModel
 									? 'Per-model means: scores are averaged within each model first, then distributions are over model-level means'
 									: 'Raw scores: every individual (task \u00D7 model \u00D7 config) score is used directly'}
 							</p>
 						</div>
-						<div class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+						<div
+							class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5"
+						>
 							<button
 								onclick={() => (aggregateByModel = true)}
 								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
@@ -2086,16 +2399,22 @@
 							</button>
 						</div>
 					</div>
-					<div class="mt-4 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-4 lg:flex-row lg:items-start lg:justify-between">
+					<div
+						class="mt-4 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-4 lg:flex-row lg:items-start lg:justify-between"
+					>
 						<div class="min-w-0 flex-1">
-							<p class="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Rendering errors</p>
+							<p class="text-[11px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
+								Rendering errors
+							</p>
 							<p class="mt-1 text-xs text-[var(--text-muted)]">
 								{includeRenderErrors
 									? 'Rows with output or input render failures stay in charts, agreement, VLM vs manual, and CSV.'
 									: 'Rows with a non-empty output_render_error or any input_render_errors entry are dropped from charts, agreement, VLM vs manual, and CSV.'}
 							</p>
 						</div>
-						<div class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5">
+						<div
+							class="flex shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5"
+						>
 							<button
 								onclick={() => (includeRenderErrors = true)}
 								class="rounded-md px-3 py-1.5 text-xs font-medium transition-all
@@ -2140,7 +2459,7 @@
 									onclick={() => (dimensionImpactColorBy = 'rubric')}
 									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
 										{dimensionImpactColorBy === 'rubric'
-										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-[var(--color-aurora-cyan)]/10 shadow-sm'
 										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
 								>
 									Rubric
@@ -2150,7 +2469,7 @@
 									onclick={() => (dimensionImpactColorBy = 'feature')}
 									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
 										{dimensionImpactColorBy === 'feature'
-										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-[var(--color-aurora-cyan)]/10 shadow-sm'
 										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
 								>
 									Feature
@@ -2164,7 +2483,7 @@
 									onclick={() => (selectedDimension = key as DimensionKey)}
 									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
 										{active
-										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-[var(--color-aurora-cyan)]/10 shadow-sm'
 										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
 								>
 									{label}
@@ -2174,34 +2493,74 @@
 					</div>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<D3Chart spec={dimImpactManualSpec} height="420px" exportFilename="dimension-impact-manual" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">
+								Manual Evaluation
+							</h3>
+							<D3Chart
+								spec={dimImpactManualSpec}
+								height="420px"
+								exportFilename="dimension-impact-manual"
+							/>
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<D3Chart spec={dimImpactVlmSpec} height="420px" exportFilename="dimension-impact-vlm" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">
+								VLM-Judge · {vlmChartSubtitle}
+							</h3>
+							<D3Chart
+								spec={dimImpactVlmSpec}
+								height="420px"
+								exportFilename="dimension-impact-vlm"
+							/>
 						</div>
 					</div>
-					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Violin)</h3>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">
+						Score Distribution (Violin)
+					</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<D3Chart spec={dimImpactManualViolinSpec} height="420px" exportFilename="dimension-impact-manual-violin" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">
+								Manual Evaluation
+							</h3>
+							<D3Chart
+								spec={dimImpactManualViolinSpec}
+								height="420px"
+								exportFilename="dimension-impact-manual-violin"
+							/>
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<D3Chart spec={dimImpactVlmViolinSpec} height="420px" exportFilename="dimension-impact-vlm-violin" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">
+								VLM-Judge · {vlmChartSubtitle}
+							</h3>
+							<D3Chart
+								spec={dimImpactVlmViolinSpec}
+								height="420px"
+								exportFilename="dimension-impact-vlm-violin"
+							/>
 						</div>
 					</div>
-					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Box Plot)</h3>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">
+						Score Distribution (Box Plot)
+					</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<D3Chart spec={dimImpactManualBoxplotSpec} height="420px" exportFilename="dimension-impact-manual-boxplot" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">
+								Manual Evaluation
+							</h3>
+							<D3Chart
+								spec={dimImpactManualBoxplotSpec}
+								height="420px"
+								exportFilename="dimension-impact-manual-boxplot"
+							/>
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<D3Chart spec={dimImpactVlmBoxplotSpec} height="420px" exportFilename="dimension-impact-vlm-boxplot" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">
+								VLM-Judge · {vlmChartSubtitle}
+							</h3>
+							<D3Chart
+								spec={dimImpactVlmBoxplotSpec}
+								height="420px"
+								exportFilename="dimension-impact-vlm-boxplot"
+							/>
 						</div>
 					</div>
 					<div class="mt-8 flex justify-center border-t border-[var(--border-subtle)] pt-8">
@@ -2209,7 +2568,7 @@
 							model={rubricScoreFacetModel}
 							rubricColors={CHART_SERIES_COLORS}
 							heatmapColorBy={dimensionImpactColorBy}
-							isDark={isDark}
+							{isDark}
 							dimensionTitle={DIMENSION_LABELS[selectedDimension]}
 							exportFilename={`rubric-facet-heatmap-${selectedDimension}`}
 						/>
@@ -2222,7 +2581,7 @@
 							model={rubricScoreFacetModel}
 							rubricColors={CHART_SERIES_COLORS}
 							heatmapColorBy={dimensionImpactColorBy}
-							isDark={isDark}
+							{isDark}
 							dimensionTitle={DIMENSION_LABELS[selectedDimension]}
 							exportFilename={`rubric-facet-stacked-${selectedDimension}`}
 							vlmBandTitle={`VLM-Judge · ${vlmChartSubtitle}`}
@@ -2233,7 +2592,9 @@
 				<!-- Chart 2: Model Comparison -->
 				<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
 					<div class="mb-4">
-						<h2 class="text-base font-semibold text-[var(--text-primary)]">Model Performance Comparison</h2>
+						<h2 class="text-base font-semibold text-[var(--text-primary)]">
+							Model Performance Comparison
+						</h2>
 						<p class="text-xs text-[var(--text-muted)]">
 							Per-model rubric scores with 95% CI across tasks
 							{#if !includeRenderErrors}
@@ -2243,34 +2604,74 @@
 					</div>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<D3Chart spec={modelCompManualSpec} height="420px" exportFilename="model-comparison-manual" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">
+								Manual Evaluation
+							</h3>
+							<D3Chart
+								spec={modelCompManualSpec}
+								height="420px"
+								exportFilename="model-comparison-manual"
+							/>
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<D3Chart spec={modelCompVlmSpec} height="420px" exportFilename="model-comparison-vlm" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">
+								VLM-Judge · {vlmChartSubtitle}
+							</h3>
+							<D3Chart
+								spec={modelCompVlmSpec}
+								height="420px"
+								exportFilename="model-comparison-vlm"
+							/>
 						</div>
 					</div>
-					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Violin)</h3>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">
+						Score Distribution (Violin)
+					</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<D3Chart spec={modelCompManualViolinSpec} height="420px" exportFilename="model-comparison-manual-violin" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">
+								Manual Evaluation
+							</h3>
+							<D3Chart
+								spec={modelCompManualViolinSpec}
+								height="420px"
+								exportFilename="model-comparison-manual-violin"
+							/>
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<D3Chart spec={modelCompVlmViolinSpec} height="420px" exportFilename="model-comparison-vlm-violin" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">
+								VLM-Judge · {vlmChartSubtitle}
+							</h3>
+							<D3Chart
+								spec={modelCompVlmViolinSpec}
+								height="420px"
+								exportFilename="model-comparison-vlm-violin"
+							/>
 						</div>
 					</div>
-					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">Score Distribution (Box Plot)</h3>
+					<h3 class="mt-6 mb-2 text-center text-xs font-medium text-[var(--text-muted)]">
+						Score Distribution (Box Plot)
+					</h3>
 					<div class="grid gap-4 md:grid-cols-2">
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">Manual Evaluation</h3>
-							<D3Chart spec={modelCompManualBoxplotSpec} height="420px" exportFilename="model-comparison-manual-boxplot" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-emerald-400">
+								Manual Evaluation
+							</h3>
+							<D3Chart
+								spec={modelCompManualBoxplotSpec}
+								height="420px"
+								exportFilename="model-comparison-manual-boxplot"
+							/>
 						</div>
 						<div>
-							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">VLM-Judge · {vlmChartSubtitle}</h3>
-							<D3Chart spec={modelCompVlmBoxplotSpec} height="420px" exportFilename="model-comparison-vlm-boxplot" />
+							<h3 class="mb-2 text-center text-xs font-semibold text-indigo-400">
+								VLM-Judge · {vlmChartSubtitle}
+							</h3>
+							<D3Chart
+								spec={modelCompVlmBoxplotSpec}
+								height="420px"
+								exportFilename="model-comparison-vlm-boxplot"
+							/>
 						</div>
 					</div>
 					<div class="mt-8 border-t border-[var(--border-subtle)] pt-8">
@@ -2287,7 +2688,7 @@
 									onclick={() => (modelCompHeatmapColorBy = 'rubric')}
 									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
 										{modelCompHeatmapColorBy === 'rubric'
-										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-[var(--color-aurora-cyan)]/10 shadow-sm'
 										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
 								>
 									Rubric
@@ -2297,7 +2698,7 @@
 									onclick={() => (modelCompHeatmapColorBy = 'feature')}
 									class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-all
 										{modelCompHeatmapColorBy === 'feature'
-										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-sm shadow-[var(--color-aurora-cyan)]/10'
+										? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10 text-[var(--color-aurora-cyan)] shadow-[var(--color-aurora-cyan)]/10 shadow-sm'
 										: 'border-[var(--border-strong)] bg-[var(--bg-input)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'}"
 								>
 									Feature
@@ -2309,7 +2710,7 @@
 								model={modelScoreFacetModel}
 								rubricColors={CHART_SERIES_COLORS}
 								heatmapColorBy={modelCompHeatmapColorBy}
-								isDark={isDark}
+								{isDark}
 								dimensionTitle="Model"
 								exportFilename="model-performance-rubric-facet-heatmap"
 							/>
@@ -2323,7 +2724,7 @@
 							model={modelScoreFacetModel}
 							rubricColors={CHART_SERIES_COLORS}
 							heatmapColorBy={modelCompHeatmapColorBy}
-							isDark={isDark}
+							{isDark}
 							dimensionTitle="Model"
 							exportFilename="model-performance-rubric-facet-stacked"
 							vlmBandTitle={`VLM-Judge · ${vlmChartSubtitle}`}
@@ -2332,15 +2733,23 @@
 				</div>
 			</div>
 		{:else if !analysisState.loading}
-			<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
+			<div
+				class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center"
+			>
 				<BarChart3 class="mx-auto h-10 w-10 text-[var(--text-muted)] opacity-40" />
-				<p class="mt-3 text-sm text-[var(--text-muted)]">No results selected. Adjust filters or switch to manual selection.</p>
+				<p class="mt-3 text-sm text-[var(--text-muted)]">
+					No results selected. Adjust filters or switch to manual selection.
+				</p>
 			</div>
 		{/if}
 	{:else if !analysisState.loading && analysisState.results.length === 0}
-		<div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
+		<div
+			class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center"
+		>
 			<BarChart3 class="mx-auto h-10 w-10 text-[var(--text-muted)] opacity-40" />
-			<p class="mt-3 text-sm text-[var(--text-muted)]">No benchmark results found. Run some benchmarks first.</p>
+			<p class="mt-3 text-sm text-[var(--text-muted)]">
+				No benchmark results found. Run some benchmarks first.
+			</p>
 		</div>
 	{/if}
 </div>

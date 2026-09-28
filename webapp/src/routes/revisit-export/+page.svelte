@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Package, Download, Loader2, X } from 'lucide-svelte';
+	import { Package, Download, Loader2, X } from '@lucide/svelte';
 	import {
 		analysisState,
 		loadAnalysisResults,
@@ -32,7 +32,6 @@
 	let chartsPerStudy = $state(20);
 
 	// ── Helpers ──────────────────────────────────────────────────────
-
 
 	function formatDuration(totalSec: number): string {
 		const h = Math.floor(totalSec / 3600);
@@ -75,9 +74,7 @@
 	});
 
 	const totalMergedTasks = $derived(mergedTasks.size);
-	const mergedConfigCount = $derived(
-		new Set([...mergedTasks.values()].map((t) => t.cfgKey)).size
-	);
+	const mergedConfigCount = $derived(new Set([...mergedTasks.values()].map((t) => t.cfgKey)).size);
 
 	const estimatedTotalSeconds = $derived(120 + totalMergedTasks * timePerTrial);
 	const numChunkedStudies = $derived(
@@ -179,9 +176,7 @@
 			if (!response.ok) {
 				const err = await response.json().catch(() => ({ detail: 'Download failed' }));
 				const msg =
-					typeof err.detail === 'string'
-						? err.detail
-						: err.detail?.message || 'Download failed';
+					typeof err.detail === 'string' ? err.detail : err.detail?.message || 'Download failed';
 				error = msg;
 				return;
 			}
@@ -231,15 +226,11 @@
 				<div
 					class="rounded-xl border border-[var(--color-aurora-purple)]/20 bg-[var(--color-aurora-purple)]/5 p-4"
 				>
-					<div class="mb-3 text-sm font-medium text-[var(--text-primary)]">
-						Selection Summary
-					</div>
+					<div class="mb-3 text-sm font-medium text-[var(--text-primary)]">Selection Summary</div>
 
 					<div class="space-y-1 text-xs text-[var(--text-primary)]/60">
 						<p>
-							<span class="text-[var(--color-aurora-cyan)]"
-								>{selectedResults.length}</span
-							>
+							<span class="text-[var(--color-aurora-cyan)]">{selectedResults.length}</span>
 							result{selectedResults.length !== 1 ? 's' : ''} selected
 						</p>
 						<div class="mt-2 border-t border-[var(--color-aurora-purple)]/15 pt-2">
@@ -296,9 +287,7 @@
 						</label>
 						{#if chunkStudies}
 							<div class="mt-2 flex items-center gap-2">
-								<label
-									for="charts-per-study"
-									class="text-xs text-[var(--text-primary)]/50"
+								<label for="charts-per-study" class="text-xs text-[var(--text-primary)]/50"
 									>Charts per study</label
 								>
 								<input
@@ -312,9 +301,7 @@
 							</div>
 							{#if numChunkedStudies > 0}
 								<p class="mt-2 text-xs text-[var(--text-primary)]/60">
-									{numChunkedStudies} study config{numChunkedStudies !== 1
-										? 's'
-										: ''}:
+									{numChunkedStudies} study config{numChunkedStudies !== 1 ? 's' : ''}:
 									config-1.json … config-{numChunkedStudies}.json
 								</p>
 								<ul
@@ -351,7 +338,7 @@
 							type="text"
 							required
 							bind:value={form.studyName}
-							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 focus:outline-none"
 						/>
 						<p class="mt-1 text-[10px] text-[var(--text-muted)]">
 							Used as the directory name in the ZIP
@@ -370,7 +357,7 @@
 							type="text"
 							required
 							bind:value={form.title}
-							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 focus:outline-none"
 						/>
 					</div>
 
@@ -387,7 +374,7 @@
 								type="text"
 								required
 								bind:value={form.authors}
-								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 focus:outline-none"
 							/>
 							<p class="mt-1 text-[10px] text-[var(--text-muted)]">Comma-separated</p>
 						</div>
@@ -403,7 +390,7 @@
 								type="text"
 								required
 								bind:value={form.organizations}
-								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+								class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 focus:outline-none"
 							/>
 							<p class="mt-1 text-[10px] text-[var(--text-muted)]">Comma-separated</p>
 						</div>
@@ -421,7 +408,7 @@
 							rows="2"
 							required
 							bind:value={form.description}
-							class="w-full resize-none rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full resize-none rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 focus:outline-none"
 						></textarea>
 					</div>
 
@@ -437,7 +424,7 @@
 							type="email"
 							required
 							bind:value={form.contactEmail}
-							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50"
+							class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-purple)]/50 focus:ring-1 focus:ring-[var(--color-aurora-purple)]/50 focus:outline-none"
 						/>
 					</div>
 				</div>

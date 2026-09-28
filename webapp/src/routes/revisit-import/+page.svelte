@@ -11,7 +11,7 @@
 		User,
 		SkipForward,
 		BarChart3
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { API_BASE, GOD_MODE } from '$lib/utils';
 	import { scoringRubricsState, loadScoringRubrics } from '$lib/stores.svelte';
@@ -218,7 +218,7 @@
 	const activeHeatmapDim = $derived(
 		selectedHeatmapDim && agreementStats?.dimensions.includes(selectedHeatmapDim)
 			? selectedHeatmapDim
-			: agreementStats?.dimensions[0] ?? null
+			: (agreementStats?.dimensions[0] ?? null)
 	);
 
 	const heatmapSpec = $derived(
@@ -387,7 +387,9 @@
 						/>
 					</div>
 				{:else}
-					<div class="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3">
+					<div
+						class="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3"
+					>
 						<FileUp class="h-5 w-5 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
 						<div class="min-w-0 flex-1">
 							<p class="truncate text-sm font-medium text-[var(--text-primary)]">{fileName}</p>
@@ -471,93 +473,103 @@
 					{/if}
 				</div>
 
-			<!-- Inter-Rater Agreement -->
-			{#if agreementStats}
-				<div class="glass rounded-xl p-6">
-					<h2 class="mb-1 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]">
-						<BarChart3 class="h-5 w-5 text-[var(--color-aurora-purple)]" />
-						Inter-Rater Agreement
-					</h2>
-					<p class="mb-4 text-xs text-[var(--text-primary)]/40">
-						{agreementStats.numRaters} raters &middot; {agreementStats.commonItems} common items &middot;
-						{agreementStats.perDimension[agreementStats.dimensions[0]]?.coefficientName ?? ''}
-					</p>
+				<!-- Inter-Rater Agreement -->
+				{#if agreementStats}
+					<div class="glass rounded-xl p-6">
+						<h2
+							class="mb-1 flex items-center gap-2 text-lg font-semibold text-[var(--text-primary)]"
+						>
+							<BarChart3 class="h-5 w-5 text-[var(--color-aurora-purple)]" />
+							Inter-Rater Agreement
+						</h2>
+						<p class="mb-4 text-xs text-[var(--text-primary)]/40">
+							{agreementStats.numRaters} raters &middot; {agreementStats.commonItems} common items &middot;
+							{agreementStats.perDimension[agreementStats.dimensions[0]]?.coefficientName ?? ''}
+						</p>
 
-					<!-- Stats Table -->
-					<div class="overflow-x-auto">
-						<table class="w-full text-sm">
-							<thead>
-								<tr class="border-b border-white/10 text-left text-xs text-[var(--text-primary)]/50">
-									<th class="pb-2 pr-4 font-medium">Dimension</th>
-									<th class="pb-2 pr-4 font-medium">
-										{agreementStats.numRaters === 2 ? "Cohen's \u03BA" : "Krippendorff's \u03B1"}
-									</th>
-									<th class="pb-2 font-medium">MAD</th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each agreementStats.dimensions as dim}
-									{@const d = agreementStats.perDimension[dim]}
-									<tr class="border-b border-white/5">
-										<td class="py-2 pr-4 font-medium text-[var(--text-primary)]">{dim}</td>
-										<td class="py-2 pr-4 font-mono {coefficientColor(d.coefficient)}">
-											{isNaN(d.coefficient) ? 'N/A' : d.coefficient.toFixed(3)}
-										</td>
-										<td class="py-2 font-mono {madColor(d.mad)}">
-											{isNaN(d.mad) ? 'N/A' : d.mad.toFixed(3)}
-										</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-
-					<!-- Interpretation legend -->
-					<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[var(--text-primary)]/40">
-						<span>
-							<span class="inline-block h-1.5 w-1.5 rounded-full bg-green-400"></span>
-							{agreementStats.numRaters === 2 ? '\u03BA' : '\u03B1'} &ge; 0.8 good
-						</span>
-						<span>
-							<span class="inline-block h-1.5 w-1.5 rounded-full bg-yellow-400"></span>
-							0.667&ndash;0.8 tentative
-						</span>
-						<span>
-							<span class="inline-block h-1.5 w-1.5 rounded-full bg-red-400"></span>
-							&lt; 0.667 poor
-						</span>
-					</div>
-
-					<!-- Pairwise MAD Heatmap (>2 raters) -->
-					{#if agreementStats.numRaters > 2 && heatmapSpec}
-						<div class="mt-6 border-t border-white/5 pt-4">
-							<h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">
-								Pairwise MAD Heatmap
-							</h3>
-							<div class="mb-3 flex flex-wrap gap-1.5">
-								{#each agreementStats.dimensions as dim}
-									<button
-										type="button"
-										class="rounded px-2 py-1 text-xs transition-colors {activeHeatmapDim === dim
-											? 'bg-[var(--color-aurora-purple)]/20 text-[var(--color-aurora-purple)]'
-											: 'bg-white/[0.03] text-[var(--text-primary)]/50 hover:bg-white/[0.06]'}"
-										onclick={() => (selectedHeatmapDim = dim)}
+						<!-- Stats Table -->
+						<div class="overflow-x-auto">
+							<table class="w-full text-sm">
+								<thead>
+									<tr
+										class="border-b border-white/10 text-left text-xs text-[var(--text-primary)]/50"
 									>
-										{dim}
-									</button>
-								{/each}
-							</div>
-							<div style="aspect-ratio:1;max-width:500px;">
-								<D3Chart spec={heatmapSpec} height="100%" exportFilename="revisit-pairwise-mad-heatmap" />
-							</div>
+										<th class="pr-4 pb-2 font-medium">Dimension</th>
+										<th class="pr-4 pb-2 font-medium">
+											{agreementStats.numRaters === 2 ? "Cohen's \u03BA" : "Krippendorff's \u03B1"}
+										</th>
+										<th class="pb-2 font-medium">MAD</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each agreementStats.dimensions as dim}
+										{@const d = agreementStats.perDimension[dim]}
+										<tr class="border-b border-white/5">
+											<td class="py-2 pr-4 font-medium text-[var(--text-primary)]">{dim}</td>
+											<td class="py-2 pr-4 font-mono {coefficientColor(d.coefficient)}">
+												{isNaN(d.coefficient) ? 'N/A' : d.coefficient.toFixed(3)}
+											</td>
+											<td class="py-2 font-mono {madColor(d.mad)}">
+												{isNaN(d.mad) ? 'N/A' : d.mad.toFixed(3)}
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
 						</div>
-					{/if}
-				</div>
-			{/if}
 
-			<!-- Participants detail -->
-			<div class="glass rounded-xl p-6">
-				<h2 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">Participants</h2>
+						<!-- Interpretation legend -->
+						<div
+							class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[var(--text-primary)]/40"
+						>
+							<span>
+								<span class="inline-block h-1.5 w-1.5 rounded-full bg-green-400"></span>
+								{agreementStats.numRaters === 2 ? '\u03BA' : '\u03B1'} &ge; 0.8 good
+							</span>
+							<span>
+								<span class="inline-block h-1.5 w-1.5 rounded-full bg-yellow-400"></span>
+								0.667&ndash;0.8 tentative
+							</span>
+							<span>
+								<span class="inline-block h-1.5 w-1.5 rounded-full bg-red-400"></span>
+								&lt; 0.667 poor
+							</span>
+						</div>
+
+						<!-- Pairwise MAD Heatmap (>2 raters) -->
+						{#if agreementStats.numRaters > 2 && heatmapSpec}
+							<div class="mt-6 border-t border-white/5 pt-4">
+								<h3 class="mb-3 text-sm font-medium text-[var(--text-primary)]">
+									Pairwise MAD Heatmap
+								</h3>
+								<div class="mb-3 flex flex-wrap gap-1.5">
+									{#each agreementStats.dimensions as dim}
+										<button
+											type="button"
+											class="rounded px-2 py-1 text-xs transition-colors {activeHeatmapDim === dim
+												? 'bg-[var(--color-aurora-purple)]/20 text-[var(--color-aurora-purple)]'
+												: 'bg-white/[0.03] text-[var(--text-primary)]/50 hover:bg-white/[0.06]'}"
+											onclick={() => (selectedHeatmapDim = dim)}
+										>
+											{dim}
+										</button>
+									{/each}
+								</div>
+								<div style="aspect-ratio:1;max-width:500px;">
+									<D3Chart
+										spec={heatmapSpec}
+										height="100%"
+										exportFilename="revisit-pairwise-mad-heatmap"
+									/>
+								</div>
+							</div>
+						{/if}
+					</div>
+				{/if}
+
+				<!-- Participants detail -->
+				<div class="glass rounded-xl p-6">
+					<h2 class="mb-4 text-lg font-semibold text-[var(--text-primary)]">Participants</h2>
 					<div class="space-y-2">
 						{#each preview.participants as pp (pp.participantId)}
 							{@const isExpanded = expandedParticipants.has(pp.participantId)}
@@ -577,12 +589,15 @@
 										<ChevronRight class="h-4 w-4 flex-shrink-0 text-[var(--text-primary)]/40" />
 									{/if}
 									<User class="h-4 w-4 flex-shrink-0 text-[var(--color-aurora-cyan)]" />
-									<span class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--text-primary)]">
+									<span
+										class="min-w-0 flex-1 truncate font-mono text-sm text-[var(--text-primary)]"
+									>
 										{pp.participantId}
 									</span>
 									<div class="flex items-center gap-3 text-xs text-[var(--text-primary)]/40">
 										<span>
-											<span class="text-[var(--color-aurora-purple)]">{pp.trials.length}</span> trial{pp.trials.length !== 1 ? 's' : ''}
+											<span class="text-[var(--color-aurora-purple)]">{pp.trials.length}</span>
+											trial{pp.trials.length !== 1 ? 's' : ''}
 										</span>
 										{#if pp.skipped.length > 0}
 											<span>
@@ -604,9 +619,7 @@
 													<div
 														class="flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-[var(--bg-input)]"
 													>
-														<span
-															class="font-mono text-xs text-[var(--text-primary)]/70"
-														>
+														<span class="font-mono text-xs text-[var(--text-primary)]/70">
 															{trial.chartId}
 														</span>
 														<span class="text-xs text-[var(--text-primary)]/30">/</span>
@@ -630,9 +643,7 @@
 
 										<!-- Skipped -->
 										{#if pp.skipped.length > 0}
-											<h4
-												class="mb-2 mt-3 text-xs font-medium text-[var(--text-primary)]/50"
-											>
+											<h4 class="mt-3 mb-2 text-xs font-medium text-[var(--text-primary)]/50">
 												Skipped Entries ({pp.skipped.length})
 											</h4>
 											<div class="max-h-40 space-y-1 overflow-y-auto rounded-lg bg-black/20 p-2">
@@ -684,9 +695,7 @@
 						</button>
 
 						{#if showSkipped}
-							<div
-								class="mt-4 max-h-80 space-y-1 overflow-y-auto rounded-lg bg-black/20 p-2"
-							>
+							<div class="mt-4 max-h-80 space-y-1 overflow-y-auto rounded-lg bg-black/20 p-2">
 								{#each preview.participants as pp}
 									{#each pp.skipped as entry}
 										<div
@@ -698,9 +707,7 @@
 											>
 												{truncateId(pp.participantId, 10)}
 											</span>
-											<span
-												class="min-w-0 flex-1 truncate font-mono text-[var(--text-primary)]/50"
-											>
+											<span class="min-w-0 flex-1 truncate font-mono text-[var(--text-primary)]/50">
 												{entry.identifier}
 											</span>
 											<span
@@ -784,8 +791,7 @@
 						{/if}
 						{#if importResult.skipped > 0}
 							<div class="flex items-center gap-2">
-								<span class="inline-block h-2 w-2 rounded-full bg-[var(--text-primary)]/30"
-								></span>
+								<span class="inline-block h-2 w-2 rounded-full bg-[var(--text-primary)]/30"></span>
 								<span class="text-[var(--text-primary)]">{importResult.skipped}</span>
 								<span class="text-[var(--text-primary)]/50">entries skipped</span>
 							</div>
@@ -794,9 +800,7 @@
 							<div class="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 p-3">
 								<div class="mb-2 flex items-center gap-1 text-xs font-medium text-red-400">
 									<AlertTriangle class="h-3.5 w-3.5" />
-									{importResult.errors.length} error{importResult.errors.length !== 1
-										? 's'
-										: ''}
+									{importResult.errors.length} error{importResult.errors.length !== 1 ? 's' : ''}
 								</div>
 								<div class="max-h-40 space-y-1 overflow-y-auto text-xs text-red-300/70">
 									{#each importResult.errors as err}
@@ -830,7 +834,8 @@
 					<div
 						class="rounded-lg border border-white/10 bg-white/[0.02] p-4 text-sm text-[var(--text-primary)]/50"
 					>
-						Server import is disabled to stop polluting current available data. Please close and launch the project from Github to import your own revisit results. 
+						Server import is disabled to stop polluting current available data. Please close and
+						launch the project from Github to import your own revisit results.
 					</div>
 				{/if}
 			{/if}

@@ -8,9 +8,8 @@
 		X,
 		Check,
 		Image,
-		Code,
 		MessageSquare
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import type {
 		ManualQuestion,
 		ManualEvaluationResponse,
@@ -54,7 +53,9 @@
 		taskResult?: TaskResult | null;
 	} = $props();
 
-	const currentEval = $derived(currentParticipantId ? allEvaluations[currentParticipantId] : undefined);
+	const currentEval = $derived(
+		currentParticipantId ? allEvaluations[currentParticipantId] : undefined
+	);
 	const existingResponses = $derived(currentEval?.manual_evaluation_results?.responses ?? null);
 	const existingNotes = $derived(currentEval?.manual_evaluation_results?.notes ?? '');
 	// Input format data fetching
@@ -63,8 +64,12 @@
 
 	// Derived values for visualization
 	const chartId = $derived(taskResult?.chart_id ?? taskInfo?.chartId ?? '');
-	let chartApiBase = $derived(datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : '');
-	const chartRasterUrl = $derived(chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : '');
+	let chartApiBase = $derived(
+		datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : ''
+	);
+	const chartRasterUrl = $derived(
+		chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : ''
+	);
 
 	function getAnnotationRasterUrl(key: 'original' | 'annotated'): string | null {
 		const path = taskResult?.annotation_rasters?.[key];
@@ -77,27 +82,27 @@
 	}
 
 	const outputRasterUrl = $derived(getAnnotationRasterUrl('annotated'));
-	
+
 	// Determine output format for code rendering
 	function getOutputFormat(): string {
 		if (typeof taskResult?.output_type === 'string' && taskResult.output_type.length > 0) {
 			return taskResult.output_type;
 		}
 		if (!taskResult?.inputs_used || taskResult.inputs_used.length === 0) return 'json';
-		const codeFormats = taskResult.inputs_used.filter(f => f !== 'raster');
+		const codeFormats = taskResult.inputs_used.filter((f) => f !== 'raster');
 		return codeFormats.length > 0 ? codeFormats[0] : 'json';
 	}
-	
+
 	const outputFormat = $derived(getOutputFormat());
-	
+
 	// Fetch input format content
 	async function loadInputFormat() {
 		if (!chartId || !taskResult?.inputs_used || !chartApiBase) return;
-		
+
 		// Get first code format (skip 'raster')
-		const codeFormat = taskResult.inputs_used.find(f => f !== 'raster');
+		const codeFormat = taskResult.inputs_used.find((f) => f !== 'raster');
 		if (!codeFormat) return;
-		
+
 		loadingInput = true;
 		try {
 			const response = await fetch(`${chartApiBase}/charts/${chartId}`);
@@ -116,7 +121,7 @@
 			loadingInput = false;
 		}
 	}
-	
+
 	$effect(() => {
 		if (taskResult && chartId) {
 			loadInputFormat();
@@ -304,9 +309,7 @@
 	});
 
 	// Column indices: [0, 1, 2, ..., matrixMaxScore - 1]
-	const matrixColumns = $derived(
-		Array.from({ length: matrixMaxScore }, (_, i) => i)
-	);
+	const matrixColumns = $derived(Array.from({ length: matrixMaxScore }, (_, i) => i));
 
 	// Quick lookup: for a question, which option values exist?
 	function questionHasOption(question: ManualQuestion, colValue: string): boolean {
@@ -316,10 +319,24 @@
 </script>
 
 <!-- Modal Backdrop -->
-<div class="modal-backdrop" onclick={onCancel} onkeydown={(e) => e.key === 'Escape' && onCancel()} role="button" tabindex="-1">
+<div
+	class="modal-backdrop"
+	onclick={onCancel}
+	onkeydown={(e) => e.key === 'Escape' && onCancel()}
+	role="button"
+	tabindex="-1"
+>
 	<!-- Modal Content -->
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	<div class="modal-content" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="manual-eval-title" tabindex="-1">
+	<div
+		class="modal-content"
+		onclick={(e) => e.stopPropagation()}
+		onkeydown={(e) => e.stopPropagation()}
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="manual-eval-title"
+		tabindex="-1"
+	>
 		<!-- Modal Header -->
 		<div class="modal-header">
 			<div class="header-left">
@@ -357,12 +374,7 @@
 							<div class="viz-content">
 								{#if taskResult.inputs_used?.includes('raster') || chartRasterUrl}
 									<div class="viz-raster-container">
-										<img
-											src={chartRasterUrl}
-											alt="Input chart"
-											class="viz-raster"
-											use:lightbox
-										/>
+										<img src={chartRasterUrl} alt="Input chart" class="viz-raster" use:lightbox />
 									</div>
 								{/if}
 								{#if inputFormatData}
@@ -370,15 +382,19 @@
 										{#if ['vegalite', 'vega', 'd3', 'ggplot2', 'svg'].includes(inputFormatData.format)}
 											<div class="viz-render-container">
 												<ChartRenderer
-													format={inputFormatData.format as 'vegalite' | 'vega' | 'd3' | 'ggplot2' | 'svg'}
-													chartId={chartId}
+													format={inputFormatData.format as
+														'vegalite' | 'vega' | 'd3' | 'ggplot2' | 'svg'}
+													{chartId}
 													class="viz-render"
 												/>
 											</div>
 										{/if}
 										<CodeViewer
 											content={inputFormatData.content}
-											language={getCodeLanguage(inputFormatData.format, configState.config?.format_metadata)}
+											language={getCodeLanguage(
+												inputFormatData.format,
+												configState.config?.format_metadata
+											)}
 											class="viz-code"
 										/>
 									</div>
@@ -421,7 +437,6 @@
 								{/if}
 							</div>
 						</div>
-
 					</div>
 
 					<!-- Prompt -->
@@ -502,188 +517,186 @@
 				{:else}
 					<!-- Individual question layout -->
 					<div class="questions">
-		{#each questions as question (question.id)}
-			{@const config = question.config}
-			{@const error = errors[question.id]}
-			{@const value = responses[question.id]}
+						{#each questions as question (question.id)}
+							{@const config = question.config}
+							{@const error = errors[question.id]}
+							{@const value = responses[question.id]}
 
-			<div class="question {error ? 'has-error' : ''}">
-				<label class="question-label" for={question.id}>
-					{question.label}
-					{#if question.help_text}
-						<span class="help-icon" title={question.help_text}>
-							<HelpCircle class="h-3.5 w-3.5" />
-						</span>
-					{/if}
-				</label>
+							<div class="question {error ? 'has-error' : ''}">
+								<label class="question-label" for={question.id}>
+									{question.label}
+									{#if question.help_text}
+										<span class="help-icon" title={question.help_text}>
+											<HelpCircle class="h-3.5 w-3.5" />
+										</span>
+									{/if}
+								</label>
 
-				{#if config.type === 'slider'}
-					{@const sliderConfig = config as SliderConfig}
-					<div class="slider-container">
-						<input
-							type="range"
-							id={question.id}
-							min={sliderConfig.min_value}
-							max={sliderConfig.max_value}
-							step={sliderConfig.step}
-							bind:value={responses[question.id]}
-							{disabled}
-							class="slider"
-						/>
-						<div class="slider-labels">
-							{#if sliderConfig.labels}
-								{#each Object.entries(sliderConfig.labels) as [labelValue, labelText]}
-									<span
-										class="slider-label"
-										style="left: {((Number(labelValue) - sliderConfig.min_value) /
-											(sliderConfig.max_value - sliderConfig.min_value)) *
-											100}%"
-									>
-										{labelText}
-									</span>
-								{/each}
-							{:else}
-								<span class="slider-label" style="left: 0%">{sliderConfig.min_value}</span>
-								<span class="slider-label" style="left: 100%">{sliderConfig.max_value}</span>
-							{/if}
-						</div>
-						{#if sliderConfig.show_value}
-							<div class="slider-value">{value}</div>
-						{/if}
-					</div>
-				{:else if config.type === 'text'}
-					{@const textConfig = config as TextConfig}
-					{#if textConfig.multiline}
-						<textarea
-							id={question.id}
-							placeholder={textConfig.placeholder}
-							maxlength={textConfig.max_length}
-							bind:value={responses[question.id]}
-							{disabled}
-							class="text-input multiline"
-						></textarea>
-					{:else}
-						<input
-							type="text"
-							id={question.id}
-							placeholder={textConfig.placeholder}
-							maxlength={textConfig.max_length}
-							bind:value={responses[question.id]}
-							{disabled}
-							class="text-input"
-						/>
-					{/if}
-					{#if textConfig.max_length}
-						<span class="char-count">
-							{String(value || '').length}/{textConfig.max_length}
-						</span>
-					{/if}
-				{:else if config.type === 'number'}
-					{@const numConfig = config as NumberConfig}
-					<input
-						type="number"
-						id={question.id}
-						placeholder={numConfig.placeholder}
-						min={numConfig.min_value}
-						max={numConfig.max_value}
-						step={numConfig.step}
-						bind:value={responses[question.id]}
-						{disabled}
-						class="text-input number-input"
-					/>
-				{:else if config.type === 'regex'}
-					{@const regexConfig = config as RegexConfig}
-					<input
-						type="text"
-						id={question.id}
-						placeholder={regexConfig.placeholder}
-						bind:value={responses[question.id]}
-						{disabled}
-						class="text-input"
-					/>
-				{:else if config.type === 'multiple_choice'}
-					{@const mcConfig = config as MultipleChoiceConfig}
-					<div class="choices multiple">
-						{#each mcConfig.options as option}
-							{@const isSelected = ((value as string[]) || []).includes(option.value)}
-							<button
-								type="button"
-								class="choice-option {isSelected ? 'selected' : ''}"
-								onclick={() => toggleMultipleChoice(question.id, option.value)}
-								{disabled}
-							>
-								<span class="checkbox {isSelected ? 'checked' : ''}">
-									{#if isSelected}
-										<Check class="h-4 w-4" />
+								{#if config.type === 'slider'}
+									{@const sliderConfig = config as SliderConfig}
+									<div class="slider-container">
+										<input
+											type="range"
+											id={question.id}
+											min={sliderConfig.min_value}
+											max={sliderConfig.max_value}
+											step={sliderConfig.step}
+											bind:value={responses[question.id]}
+											{disabled}
+											class="slider"
+										/>
+										<div class="slider-labels">
+											{#if sliderConfig.labels}
+												{#each Object.entries(sliderConfig.labels) as [labelValue, labelText]}
+													<span
+														class="slider-label"
+														style="left: {((Number(labelValue) - sliderConfig.min_value) /
+															(sliderConfig.max_value - sliderConfig.min_value)) *
+															100}%"
+													>
+														{labelText}
+													</span>
+												{/each}
+											{:else}
+												<span class="slider-label" style="left: 0%">{sliderConfig.min_value}</span>
+												<span class="slider-label" style="left: 100%">{sliderConfig.max_value}</span
+												>
+											{/if}
+										</div>
+										{#if sliderConfig.show_value}
+											<div class="slider-value">{value}</div>
+										{/if}
+									</div>
+								{:else if config.type === 'text'}
+									{@const textConfig = config as TextConfig}
+									{#if textConfig.multiline}
+										<textarea
+											id={question.id}
+											placeholder={textConfig.placeholder}
+											maxlength={textConfig.max_length}
+											bind:value={responses[question.id]}
+											{disabled}
+											class="text-input multiline"></textarea>
+									{:else}
+										<input
+											type="text"
+											id={question.id}
+											placeholder={textConfig.placeholder}
+											maxlength={textConfig.max_length}
+											bind:value={responses[question.id]}
+											{disabled}
+											class="text-input"
+										/>
 									{/if}
-								</span>
-								<span class="choice-content">
-									<span class="choice-label">{option.label}</span>
-									{#if option.description}
-										<span class="choice-description">{option.description}</span>
+									{#if textConfig.max_length}
+										<span class="char-count">
+											{String(value || '').length}/{textConfig.max_length}
+										</span>
 									{/if}
-								</span>
-							</button>
+								{:else if config.type === 'number'}
+									{@const numConfig = config as NumberConfig}
+									<input
+										type="number"
+										id={question.id}
+										placeholder={numConfig.placeholder}
+										min={numConfig.min_value}
+										max={numConfig.max_value}
+										step={numConfig.step}
+										bind:value={responses[question.id]}
+										{disabled}
+										class="text-input number-input"
+									/>
+								{:else if config.type === 'regex'}
+									{@const regexConfig = config as RegexConfig}
+									<input
+										type="text"
+										id={question.id}
+										placeholder={regexConfig.placeholder}
+										bind:value={responses[question.id]}
+										{disabled}
+										class="text-input"
+									/>
+								{:else if config.type === 'multiple_choice'}
+									{@const mcConfig = config as MultipleChoiceConfig}
+									<div class="choices multiple">
+										{#each mcConfig.options as option}
+											{@const isSelected = ((value as string[]) || []).includes(option.value)}
+											<button
+												type="button"
+												class="choice-option {isSelected ? 'selected' : ''}"
+												onclick={() => toggleMultipleChoice(question.id, option.value)}
+												{disabled}
+											>
+												<span class="checkbox {isSelected ? 'checked' : ''}">
+													{#if isSelected}
+														<Check class="h-4 w-4" />
+													{/if}
+												</span>
+												<span class="choice-content">
+													<span class="choice-label">{option.label}</span>
+													{#if option.description}
+														<span class="choice-description">{option.description}</span>
+													{/if}
+												</span>
+											</button>
+										{/each}
+									</div>
+								{:else if config.type === 'single_choice'}
+									{@const scConfig = config as SingleChoiceConfig}
+									<div class="choices single">
+										{#each scConfig.options as option}
+											{@const isSelected = value === option.value}
+											<button
+												type="button"
+												class="choice-option {isSelected ? 'selected' : ''}"
+												onclick={() => (responses[question.id] = option.value)}
+												{disabled}
+											>
+												<span class="radio {isSelected ? 'checked' : ''}">
+													{#if isSelected}
+														<span class="radio-dot"></span>
+													{/if}
+												</span>
+												<span class="choice-content">
+													<span class="choice-label">{option.label}</span>
+													{#if option.description}
+														<span class="choice-description">{option.description}</span>
+													{/if}
+												</span>
+											</button>
+										{/each}
+									</div>
+								{/if}
+
+								{#if error}
+									<div class="error-message">
+										<AlertCircle class="h-3.5 w-3.5" />
+										{error}
+									</div>
+								{/if}
+							</div>
 						{/each}
-					</div>
-				{:else if config.type === 'single_choice'}
-					{@const scConfig = config as SingleChoiceConfig}
-					<div class="choices single">
-						{#each scConfig.options as option}
-							{@const isSelected = value === option.value}
-							<button
-								type="button"
-								class="choice-option {isSelected ? 'selected' : ''}"
-								onclick={() => (responses[question.id] = option.value)}
-								{disabled}
-							>
-								<span class="radio {isSelected ? 'checked' : ''}">
-									{#if isSelected}
-										<span class="radio-dot"></span>
-									{/if}
-								</span>
-								<span class="choice-content">
-									<span class="choice-label">{option.label}</span>
-									{#if option.description}
-										<span class="choice-description">{option.description}</span>
-									{/if}
-								</span>
-							</button>
-						{/each}
-					</div>
-				{/if}
-
-				{#if error}
-					<div class="error-message">
-						<AlertCircle class="h-3.5 w-3.5" />
-						{error}
-					</div>
-				{/if}
-			</div>
-		{/each}
 					</div>
 				{/if}
 
 				<!-- Notes field -->
 				<div class="questions" style="margin-top: 0.75rem;">
-				<div class="question notes">
-					<label class="question-label" for="evaluator-notes">
-						Notes (optional)
-						<span class="help-icon" title="Add any additional comments or observations">
-							<HelpCircle class="h-3.5 w-3.5" />
-						</span>
-					</label>
-					<textarea
-						id="evaluator-notes"
-						placeholder="Add any additional notes..."
-						bind:value={notes}
-						{disabled}
-						class="text-input multiline"
-					></textarea>
-				</div>
+					<div class="question notes">
+						<label class="question-label" for="evaluator-notes">
+							Notes (optional)
+							<span class="help-icon" title="Add any additional comments or observations">
+								<HelpCircle class="h-3.5 w-3.5" />
+							</span>
+						</label>
+						<textarea
+							id="evaluator-notes"
+							placeholder="Add any additional notes..."
+							bind:value={notes}
+							{disabled}
+							class="text-input multiline"></textarea>
+					</div>
 				</div>
 			</div>
-
 		</div>
 
 		<!-- Modal Footer -->

@@ -171,14 +171,7 @@
 
 	{#each spec.barCells as bar, bi (`${bar.barX}-${bar.barY}-${bi}`)}
 		{#each bar.segments as seg, si (`${bi}-${si}-${seg.score}`)}
-			<rect
-				x={seg.x}
-				y={seg.y}
-				width={seg.w}
-				height={seg.h}
-				fill={seg.fill}
-				stroke="none"
-			>
+			<rect x={seg.x} y={seg.y} width={seg.w} height={seg.h} fill={seg.fill} stroke="none">
 				<title>
 					{seg.score >= 0
 						? `Score ${seg.score}: ${seg.pct == null ? '—' : seg.pct.toFixed(0) + '%'} (n=${seg.count})`

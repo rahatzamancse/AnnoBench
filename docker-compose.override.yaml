@@ -1,0 +1,14 @@
+# Local-development overlay. Auto-merged by `docker compose up`; ignored by a
+# managed platform that loads the base docker-compose.yaml with an explicit -f.
+services:
+  annobench:
+    container_name: annobench
+    ports:
+      - "${APP_PORT:-6570}:3000"
+    environment:
+      HOST_UID: "${HOST_UID:-}"
+      HOST_GID: "${HOST_GID:-}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # reach a service on the Docker host
+    volumes: !override
+      - ./results:/app/results

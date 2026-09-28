@@ -12,7 +12,10 @@ export type Theme = 'light' | 'dark';
 const DEFAULT_THEME: Theme = 'dark';
 
 export const themeState = $state<{ value: Theme }>({
-	value: typeof document !== 'undefined' ? ((localStorage.getItem('theme') as Theme) || DEFAULT_THEME) : DEFAULT_THEME
+	value:
+		typeof document !== 'undefined'
+			? (localStorage.getItem('theme') as Theme) || DEFAULT_THEME
+			: DEFAULT_THEME
 });
 
 export function setTheme(theme: Theme) {
@@ -52,7 +55,8 @@ async function computeParticipantId(userKey: string): Promise<string> {
 }
 
 export const participantState = $state<{ userKey: string; participantId: string }>({
-	userKey: typeof document !== 'undefined' ? (localStorage.getItem('participant_user_key') ?? '') : '',
+	userKey:
+		typeof document !== 'undefined' ? (localStorage.getItem('participant_user_key') ?? '') : '',
 	participantId: ''
 });
 
@@ -177,8 +181,8 @@ export interface LLMConfig {
 	api_key?: string;
 	base_url?: string;
 	supports_vision: boolean;
-	supports_raster_generation: boolean;  // Whether model can generate rasters as output
-	raster_generation_model: string;  // Provider raster-generation model id (e.g. gpt-image-1.5)
+	supports_raster_generation: boolean; // Whether model can generate rasters as output
+	raster_generation_model: string; // Provider raster-generation model id (e.g. gpt-image-1.5)
 	raster_generation_quality: 'low' | 'medium' | 'high';
 	temperature: number;
 	max_tokens: number;
@@ -255,7 +259,8 @@ export interface AnnotationRasters {
 }
 
 // Manual Evaluation Types
-export type ManualQuestionType = 'slider' | 'text' | 'number' | 'regex' | 'multiple_choice' | 'single_choice';
+export type ManualQuestionType =
+	'slider' | 'text' | 'number' | 'regex' | 'multiple_choice' | 'single_choice';
 
 export interface ChoiceOption {
 	value: string;
@@ -314,7 +319,13 @@ export interface SingleChoiceConfig {
 	required: boolean;
 }
 
-export type QuestionConfig = SliderConfig | TextConfig | NumberConfig | RegexConfig | MultipleChoiceConfig | SingleChoiceConfig;
+export type QuestionConfig =
+	| SliderConfig
+	| TextConfig
+	| NumberConfig
+	| RegexConfig
+	| MultipleChoiceConfig
+	| SingleChoiceConfig;
 
 export interface ManualQuestion {
 	id: string;
@@ -364,10 +375,13 @@ export interface TaskResult {
 	output_render_error?: string;
 	input_render_errors?: Record<string, string>;
 	duration_seconds?: number;
-	manual_evaluations?: Record<string, {
-		manual_evaluation_results?: ManualEvaluationResult;
-		[key: string]: unknown;
-	}>;
+	manual_evaluations?: Record<
+		string,
+		{
+			manual_evaluation_results?: ManualEvaluationResult;
+			[key: string]: unknown;
+		}
+	>;
 	manual_evaluation_questions?: ManualQuestion[];
 	effective_rubric_scores?: Record<string, number>;
 	score_source?: 'manual' | 'automatic' | 'vlm_judge' | 'none';
@@ -598,7 +612,9 @@ export const activeRunsState = $state<{
 	loading: false
 });
 
-export async function checkModelAvailability(config: LLMConfig): Promise<{ available: boolean; error: string | null }> {
+export async function checkModelAvailability(
+	config: LLMConfig
+): Promise<{ available: boolean; error: string | null }> {
 	try {
 		const response = await fetch(`${API_BASE}/benchmark/check-model`, {
 			method: 'POST',
@@ -614,7 +630,10 @@ export async function checkModelAvailability(config: LLMConfig): Promise<{ avail
 
 const chartFormatsCache = new Map<string, Promise<Record<string, unknown> | null>>();
 
-async function loadChartFormats(datasetId: string, chartId: string): Promise<Record<string, unknown> | null> {
+async function loadChartFormats(
+	datasetId: string,
+	chartId: string
+): Promise<Record<string, unknown> | null> {
 	const cacheKey = `${datasetId}:${chartId}`;
 	if (!chartFormatsCache.has(cacheKey)) {
 		chartFormatsCache.set(
@@ -653,9 +672,7 @@ async function buildInputCodeEntriesForResult(
 	return entries.length > 0 ? entries : undefined;
 }
 
-export async function hydrateResultsWithInputCode(
-	results: TaskResult[]
-): Promise<TaskResult[]> {
+export async function hydrateResultsWithInputCode(results: TaskResult[]): Promise<TaskResult[]> {
 	return await Promise.all(
 		results.map(async (result) => {
 			const dsId = result.dataset_id;
@@ -845,7 +862,7 @@ export async function loadActiveRunDetail(runId: string) {
 		if (!response.ok) return null;
 		const data: ActiveRunDetail = await response.json();
 
-		const modelRun = benchmarkState.modelRuns.find(mr => mr.runId === runId);
+		const modelRun = benchmarkState.modelRuns.find((mr) => mr.runId === runId);
 		if (modelRun) {
 			if (data.status === 'completed' || data.status === 'stopped') {
 				try {
@@ -886,16 +903,21 @@ function updateOverallStatus() {
 	const runs = benchmarkState.modelRuns;
 	if (runs.length === 0) return;
 
-	const allComplete = runs.every(r => r.status === 'complete');
-	const allError = runs.every(r => r.status === 'error');
-	const anyRunning = runs.some(r => r.status === 'running' || r.status === 'initializing' || r.status === 'pending');
+	const allComplete = runs.every((r) => r.status === 'complete');
+	const allError = runs.every((r) => r.status === 'error');
+	const anyRunning = runs.some(
+		(r) => r.status === 'running' || r.status === 'initializing' || r.status === 'pending'
+	);
 
 	if (allComplete) {
 		benchmarkState.status = 'complete';
 	} else if (allError) {
 		benchmarkState.status = 'error';
-		benchmarkState.error = runs.map(r => r.error).filter(Boolean).join('; ');
-	} else 	if (anyRunning) {
+		benchmarkState.error = runs
+			.map((r) => r.error)
+			.filter(Boolean)
+			.join('; ');
+	} else if (anyRunning) {
 		benchmarkState.status = 'running';
 	}
 }
@@ -912,7 +934,7 @@ async function loadRunIntoModelRun(runId: string) {
 	if (!response.ok) throw new Error(`Failed to load run: ${fetchId}`);
 
 	const data: BenchmarkRun = await response.json();
-	const modelRun = benchmarkState.modelRuns.find(mr => mr.runId === runId);
+	const modelRun = benchmarkState.modelRuns.find((mr) => mr.runId === runId);
 
 	const slice = data.model_runs.find((m) => m.run_id === runId);
 	if (!slice) throw new Error(`Batch slice not found: ${runId}`);
@@ -936,9 +958,12 @@ async function loadRunIntoModelRun(runId: string) {
 
 export async function stopActiveRun(runId: string) {
 	try {
-		const response = await fetch(`${API_BASE}/benchmark/active-runs/${encodeURIComponent(runId)}/stop`, {
-			method: 'POST'
-		});
+		const response = await fetch(
+			`${API_BASE}/benchmark/active-runs/${encodeURIComponent(runId)}/stop`,
+			{
+				method: 'POST'
+			}
+		);
 		if (!response.ok) throw new Error('Failed to stop run');
 		await loadActiveRuns();
 	} catch (e) {
@@ -954,7 +979,7 @@ export function startActiveRunsPolling(intervalMs = 2000) {
 		await loadActiveRuns();
 
 		if (benchmarkState.status === 'running' && benchmarkState.modelRuns.length > 0) {
-			const activeRunIds = new Set(activeRunsState.runs.map(r => r.run_id));
+			const activeRunIds = new Set(activeRunsState.runs.map((r) => r.run_id));
 			let anyUpdated = false;
 
 			for (const modelRun of benchmarkState.modelRuns) {
@@ -984,7 +1009,7 @@ export function startActiveRunsPolling(intervalMs = 2000) {
 		}
 
 		const anyRunning = benchmarkState.modelRuns.some(
-			mr => mr.status === 'running' || mr.status === 'initializing' || mr.status === 'pending'
+			(mr) => mr.status === 'running' || mr.status === 'initializing' || mr.status === 'pending'
 		);
 		if (activeRunsState.runs.length === 0 && !anyRunning) {
 			stopActiveRunsPolling();
@@ -1068,9 +1093,7 @@ function updateModelRunResult(
 	match?: { modelInfo: Record<string, unknown>; benchmarkConfig: Record<string, unknown> }
 ) {
 	const wantKey =
-		runId === '' && match
-			? buildTaskConfigKey(match.modelInfo, match.benchmarkConfig)
-			: null;
+		runId === '' && match ? buildTaskConfigKey(match.modelInfo, match.benchmarkConfig) : null;
 
 	const modelRuns = benchmarkState.modelRuns.filter((mr) => {
 		if (runId !== '') return mr.runId === runId;
@@ -1088,7 +1111,8 @@ function updateModelRunResult(
 	for (const modelRun of modelRuns) {
 		modelRun.results = modelRun.results.map((r) => {
 			if (r.chart_id !== chartId || r.task_id !== taskId) return r;
-			if (wantKey !== null && buildTaskConfigKey(r.model_info, r.benchmark_config) !== wantKey) return r;
+			if (wantKey !== null && buildTaskConfigKey(r.model_info, r.benchmark_config) !== wantKey)
+				return r;
 			return updater(r);
 		});
 		recomputeModelRunSummary(modelRun);
@@ -1127,7 +1151,10 @@ export async function submitManualEvaluation(
 
 		if (!response.ok) {
 			const error = await response.json().catch(() => ({ message: 'Failed to submit evaluation' }));
-			return { success: false, error: error.detail?.message || error.message || 'Failed to submit evaluation' };
+			return {
+				success: false,
+				error: error.detail?.message || error.message || 'Failed to submit evaluation'
+			};
 		}
 
 		const data = await response.json();
@@ -1177,7 +1204,10 @@ export async function deleteManualEvaluation(
 
 		if (!response.ok) {
 			const error = await response.json().catch(() => ({ detail: 'Failed to delete evaluation' }));
-			return { success: false, error: typeof error.detail === 'string' ? error.detail : 'Failed to delete evaluation' };
+			return {
+				success: false,
+				error: typeof error.detail === 'string' ? error.detail : 'Failed to delete evaluation'
+			};
 		}
 
 		const data = await response.json();
@@ -1209,7 +1239,13 @@ export async function rerunTask(
 	modelInfo: Record<string, unknown>,
 	benchmarkConfig: Record<string, unknown>,
 	apiKey?: string
-): Promise<{ success: boolean; error?: string; needsApiKey?: boolean; accepted?: boolean; alreadyRerunning?: boolean }> {
+): Promise<{
+	success: boolean;
+	error?: string;
+	needsApiKey?: boolean;
+	accepted?: boolean;
+	alreadyRerunning?: boolean;
+}> {
 	try {
 		const response = await fetch(
 			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun`,
@@ -1241,7 +1277,8 @@ export async function rerunTask(
 			const data = await response.json().catch(() => ({ detail: 'Rerun failed' }));
 			return {
 				success: false,
-				error: typeof data.detail === 'string' ? data.detail : data.detail?.message ?? 'Rerun failed'
+				error:
+					typeof data.detail === 'string' ? data.detail : (data.detail?.message ?? 'Rerun failed')
 			};
 		}
 
@@ -1259,7 +1296,13 @@ export async function rerunTaskWithErrorFeed(
 	modelInfo: Record<string, unknown>,
 	benchmarkConfig: Record<string, unknown>,
 	apiKey?: string
-): Promise<{ success: boolean; error?: string; needsApiKey?: boolean; accepted?: boolean; alreadyRerunning?: boolean }> {
+): Promise<{
+	success: boolean;
+	error?: string;
+	needsApiKey?: boolean;
+	accepted?: boolean;
+	alreadyRerunning?: boolean;
+}> {
 	try {
 		const response = await fetch(
 			`${API_BASE}/benchmark/tasks/${encodeURIComponent(datasetId)}/${encodeURIComponent(chartId)}/${encodeURIComponent(taskId)}/rerun-with-error-feed`,
@@ -1291,7 +1334,8 @@ export async function rerunTaskWithErrorFeed(
 			const data = await response.json().catch(() => ({ detail: 'Rerun failed' }));
 			return {
 				success: false,
-				error: typeof data.detail === 'string' ? data.detail : data.detail?.message ?? 'Rerun failed'
+				error:
+					typeof data.detail === 'string' ? data.detail : (data.detail?.message ?? 'Rerun failed')
 			};
 		}
 
@@ -1601,7 +1645,12 @@ export function setGlobalVlmJudgeModel(modelName: string | null) {
 export function getSelectedVlmEval(result: TaskResult): StoredVLMEvaluation | undefined {
 	const evals = result.vlm_evaluations;
 	if (!evals?.length) return undefined;
-	const key = benchmarkTaskRowUiKey(result.model_info, result.benchmark_config, result.chart_id, result.task_id);
+	const key = benchmarkTaskRowUiKey(
+		result.model_info,
+		result.benchmark_config,
+		result.chart_id,
+		result.task_id
+	);
 	const selectedModel = vlmJudgeSelectionsState[key];
 	if (selectedModel) {
 		const found = evals.find((e) => e.judge_model.model_name === selectedModel);
@@ -1621,7 +1670,8 @@ export function setVlmJudgeSelection(
 	taskId: string,
 	modelName: string
 ) {
-	vlmJudgeSelectionsState[benchmarkTaskRowUiKey(modelInfo, benchmarkConfig, chartId, taskId)] = modelName;
+	vlmJudgeSelectionsState[benchmarkTaskRowUiKey(modelInfo, benchmarkConfig, chartId, taskId)] =
+		modelName;
 	for (const mr of benchmarkState.modelRuns) recomputeModelRunSummary(mr);
 }
 
@@ -1640,19 +1690,16 @@ export async function runVlmJudge(
 	vlmJudgeState.batchBenchmarkConfig = benchmarkConfig;
 
 	try {
-		const response = await fetch(
-			`${API_BASE}/benchmark/vlm-judge/batch`,
-			{
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					model_info: modelInfo,
-					benchmark_config: benchmarkConfig,
-					vlm_config: config,
-					tasks
-				})
-			}
-		);
+		const response = await fetch(`${API_BASE}/benchmark/vlm-judge/batch`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				model_info: modelInfo,
+				benchmark_config: benchmarkConfig,
+				vlm_config: config,
+				tasks
+			})
+		});
 
 		const reader = response.body?.getReader();
 		if (!reader) throw new Error('No response body');
@@ -1859,15 +1906,18 @@ export interface AnalysisResult {
 	effective_rubric_scores: Record<string, number>;
 	score_source: 'manual' | 'automatic' | 'vlm_judge' | 'none';
 	evaluation: Record<string, unknown>;
-	manual_evaluations: Record<string, {
-		manual_evaluation_results?: {
-			responses: ManualEvaluationResponse[];
-			submitted_at?: string;
-			evaluator_id?: string;
-			notes?: string;
-		};
-		[key: string]: unknown;
-	}>;
+	manual_evaluations: Record<
+		string,
+		{
+			manual_evaluation_results?: {
+				responses: ManualEvaluationResponse[];
+				submitted_at?: string;
+				evaluator_id?: string;
+				notes?: string;
+			};
+			[key: string]: unknown;
+		}
+	>;
 	vlm_evaluations: StoredVLMEvaluation[];
 	status: string;
 	timestamp: string;
@@ -1918,7 +1968,10 @@ export async function loadAnalysisResults(): Promise<void> {
 	}
 }
 
-export function normalizeVlmScores(result: TaskResult, vlmEval: StoredVLMEvaluation): Record<string, number> {
+export function normalizeVlmScores(
+	result: TaskResult,
+	vlmEval: StoredVLMEvaluation
+): Record<string, number> {
 	const scores: Record<string, number> = {};
 	const taskType = result.task_type ?? 'qa';
 	const rubric = scoringRubricsState.rubrics?.[taskType];

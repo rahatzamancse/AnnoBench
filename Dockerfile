@@ -6,10 +6,12 @@
 # =============================================================================
 FROM node:22-slim AS frontend-builder
 
+ARG PNPM_VERSION=12.6.0
+
 WORKDIR /app/webapp
 
 # Install pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare "pnpm@${PNPM_VERSION}" --activate
 
 # Copy package files first for better caching
 COPY webapp/package.json webapp/pnpm-lock.yaml webapp/pnpm-workspace.yaml ./
@@ -27,6 +29,8 @@ RUN pnpm build
 # Stage 2: Final image with Python, Node.js, nginx, supervisord
 # =============================================================================
 FROM python:3.12-slim
+
+ARG UV_VERSION=0.12.18
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -46,18 +50,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     # Cairo dependencies (for cairosvg)
     libcairo2 \
-    libcairo2-dev \
     libpango-1.0-0 \
     libpangocairo-1.0-0 \
     libgdk-pixbuf-2.0-0 \
-    libffi-dev \
     shared-mime-info \
-    # OpenCV dependencies
-    libgl1 \
-    libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender1 \
     # Playwright dependencies
     libnss3 \
     libnspr4 \
@@ -83,15 +79,16 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && rm -rf /var/lib/apt/lists/*
 
 # Install uv for Python package management
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir "uv==${UV_VERSION}"
 
 # Copy Python project files and source code
 COPY pyproject.toml uv.lock README.md ./
 COPY annobench/ ./annobench/
 
-# Install Python dependencies with uv
-RUN uv pip install --system . \
-    && uv pip install --system uvicorn
+# Install the exact production dependency set from the lockfile.
+ENV UV_PROJECT_ENVIRONMENT=/opt/annobench-venv
+RUN uv sync --frozen --no-dev --no-editable --no-cache
+ENV PATH="/opt/annobench-venv/bin:${PATH}"
 
 # Install Playwright browsers (Python CLI)
 RUN python -m playwright install chromium
@@ -122,7 +119,7 @@ EXPOSE 3000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD curl -f http://localhost:3000/ || exit 1
+    CMD curl -f http://localhost:3000/ && curl -f http://localhost:3000/api/health || exit 1
 
 # Start supervisord
 CMD ["/start.sh"]

@@ -30,7 +30,9 @@
 			: (agreement.dimensions[0] ?? null)
 	);
 
-	const heatmapSpec = $derived(buildAgreementHeatmapSpec(agreement, activeHeatmapDim, chartTheme, true));
+	const heatmapSpec = $derived(
+		buildAgreementHeatmapSpec(agreement, activeHeatmapDim, chartTheme, true)
+	);
 
 	const showHeatmap = $derived(agreement.numRaters > 2 && heatmapSpec !== null);
 </script>
@@ -39,21 +41,22 @@
 	<div class="mb-4">
 		<h2 class="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
 		<p class="text-xs text-[var(--text-muted)]">
-			{agreement.numRaters} {raterPlural} &middot; {agreement.commonItems} common items &middot;
+			{agreement.numRaters}
+			{raterPlural} &middot; {agreement.commonItems} common items &middot;
 			{agreement.perDimension[agreement.dimensions[0]]?.coefficientName ?? ''}
 		</p>
 	</div>
 
-	<div
-		class="flex flex-col gap-4 {showHeatmap ? 'lg:flex-row lg:items-start lg:gap-6' : ''}"
-	>
+	<div class="flex flex-col gap-4 {showHeatmap ? 'lg:flex-row lg:items-start lg:gap-6' : ''}">
 		<div class="min-w-0 flex-1 space-y-3">
 			<div class="overflow-x-auto">
 				<table class="w-full text-sm">
 					<thead>
-						<tr class="border-b border-[var(--border-subtle)] text-left text-xs text-[var(--text-muted)]">
-							<th class="pb-2 pr-4 font-medium">Dimension</th>
-							<th class="pb-2 pr-4 font-medium">
+						<tr
+							class="border-b border-[var(--border-subtle)] text-left text-xs text-[var(--text-muted)]"
+						>
+							<th class="pr-4 pb-2 font-medium">Dimension</th>
+							<th class="pr-4 pb-2 font-medium">
 								{agreement.numRaters === 2 ? "Cohen's \u03BA" : "Krippendorff's \u03B1"}
 							</th>
 							<th class="pb-2 font-medium">MAD</th>
@@ -94,7 +97,7 @@
 
 		{#if showHeatmap && heatmapSpec}
 			<div
-				class="w-full shrink-0 border-t border-[var(--border-subtle)] pt-4 lg:w-72 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 xl:w-80"
+				class="w-full shrink-0 border-t border-[var(--border-subtle)] pt-4 lg:w-72 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 xl:w-80"
 			>
 				<h3 class="mb-2 text-sm font-medium text-[var(--text-primary)]">Pairwise MAD Heatmap</h3>
 				<div class="mb-2 flex flex-wrap gap-1.5">
@@ -111,7 +114,7 @@
 						</button>
 					{/each}
 				</div>
-				<div class="aspect-square w-full max-w-sm mx-auto lg:max-w-none">
+				<div class="mx-auto aspect-square w-full max-w-sm lg:max-w-none">
 					<D3Chart spec={heatmapSpec} height="100%" exportFilename={heatmapExportFilename} />
 				</div>
 			</div>
