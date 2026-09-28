@@ -22,8 +22,8 @@ services:
       ANNOBENCH_CORS_ORIGINS: "${ANNOBENCH_CORS_ORIGINS:-}"
       # Owner of files the backend writes to the results directory. Set to the
       # host user's `id -u` / `id -g` so that user can edit results directly.
-      HOST_UID: "${HOST_UID:1000}"
-      HOST_GID: "${HOST_GID:1000}"
+      HOST_UID: "${HOST_UID:-1000}"
+      HOST_GID: "${HOST_GID:-1000}"
     # No host `ports:` — a managed proxy owns 80/443 and reaches the container
     # over the internal network via the FQDN variable above. `expose`
     # documents the internal port for the proxy and for the local override.

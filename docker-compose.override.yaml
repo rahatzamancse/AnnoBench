@@ -6,8 +6,8 @@ services:
     ports:
       - "${APP_PORT:-6570}:3000"
     environment:
-      HOST_UID: "${HOST_UID:1000}"
-      HOST_GID: "${HOST_GID:1000}"
+      HOST_UID: "${HOST_UID:-1000}"
+      HOST_GID: "${HOST_GID:-1000}"
     extra_hosts:
       - "host.docker.internal:host-gateway" # reach a service on the Docker host
     volumes: !override
