@@ -112,7 +112,7 @@
 		<ul
 			id="{id}-list"
 			role="listbox"
-			class="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] shadow-xl"
+			class="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-xl"
 		>
 			{#each filtered as model (model.value)}
 				<li>
@@ -122,7 +122,7 @@
 						aria-selected={model.value === value}
 						onmousedown={(event) => event.preventDefault()}
 						onclick={() => commit(model.value)}
-						class="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
+						class="flex w-full flex-col items-start gap-0.5 bg-[var(--bg-elevated)] px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--text-primary)_12%,var(--bg-elevated))]"
 					>
 						<span class="text-sm text-[var(--text-primary)]">
 							{model.label}
