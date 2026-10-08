@@ -290,9 +290,19 @@ export async function loadDynamicModels(
 		});
 		const data = await res.json();
 		if (!res.ok) throw new Error(data.detail ?? `Models: ${res.status}`);
+		const fresh = (data.raster_generation_models ?? []) as ProviderRasterGenModel[];
+		const priced = (dynamicModelsState[key]?.rasterModels ?? []).filter((entry) => entry.pricing);
+		const pricingByModel = new Map(priced.map((entry) => [entry.value, entry.pricing]));
 		dynamicModelsState[key] = {
 			models: (data.models ?? []) as ProviderModel[],
-			rasterModels: (data.raster_generation_models ?? []) as ProviderRasterGenModel[],
+			rasterModels: [
+				...fresh.map((entry) =>
+					pricingByModel.has(entry.value)
+						? { ...entry, pricing: pricingByModel.get(entry.value) }
+						: entry
+				),
+				...priced.filter((entry) => !fresh.some((model) => model.value === entry.value))
+			],
 			loading: false,
 			error: null
 		};
@@ -314,12 +324,6 @@ export async function loadRasterPricing(
 ): Promise<void> {
 	if (!model) return;
 	const key = catalogKey(providerId, baseUrl);
-	const catalog = dynamicModelsState[key] ?? {
-		models: [],
-		rasterModels: [],
-		loading: false,
-		error: null
-	};
 	try {
 		const res = await fetch(
 			`${API_BASE}/providers/${encodeURIComponent(providerId)}/raster-pricing`,
@@ -336,6 +340,12 @@ export async function loadRasterPricing(
 		const data = await res.json();
 		if (!res.ok) throw new Error(data.detail ?? `Pricing: ${res.status}`);
 		const pricing = (data.pricing ?? undefined) as RasterGenPricing | undefined;
+		const catalog = dynamicModelsState[key] ?? {
+			models: [],
+			rasterModels: [],
+			loading: false,
+			error: null
+		};
 		const rasterModels = catalog.rasterModels.map((entry) =>
 			entry.value === model ? { ...entry, pricing } : entry
 		);
