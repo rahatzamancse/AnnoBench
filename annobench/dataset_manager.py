@@ -518,11 +518,18 @@ class DatasetInfo:
     manager: DatasetManager
     _chart_count: int | None = field(default=None, repr=False)
     _task_count: int | None = field(default=None, repr=False)
+    _annotation_task_count: int | None = field(default=None, repr=False)
+    _qa_task_count: int | None = field(default=None, repr=False)
 
     def _ensure_counts(self) -> None:
         if self._chart_count is None:
             self._chart_count = len(self.manager.list_charts())
-            self._task_count = len(self.manager.get_all_tasks())
+            all_tasks = self.manager.get_all_tasks()
+            self._task_count = len(all_tasks)
+            self._annotation_task_count = sum(
+                1 for _chart_id, task in all_tasks if task.task_type == "annotation"
+            )
+            self._qa_task_count = self._task_count - self._annotation_task_count
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -534,6 +541,8 @@ class DatasetInfo:
             "path": str(self.path),
             "chart_count": self._chart_count,
             "task_count": self._task_count,
+            "annotation_task_count": self._annotation_task_count,
+            "qa_task_count": self._qa_task_count,
         }
 
 

@@ -26,7 +26,7 @@
 	import ChartRenderer from './ChartRenderer.svelte';
 	import CodeViewer from './CodeViewer.svelte';
 	import { API_BASE, datasetApiBase, lightbox, getCodeLanguage } from '#lib/utils.js';
-	import { datasetsState, configState } from '#lib/stores.svelte.js';
+	import { configState } from '#lib/stores.svelte.js';
 
 	type ParticipantEvaluation = {
 		manual_evaluation_results?: ManualEvaluationResult;
@@ -41,7 +41,8 @@
 		onCancel,
 		disabled = false,
 		taskInfo = null,
-		taskResult = null
+		taskResult = null,
+		datasetId
 	}: {
 		questions: ManualQuestion[];
 		allEvaluations?: Record<string, ParticipantEvaluation>;
@@ -51,6 +52,7 @@
 		disabled?: boolean;
 		taskInfo?: { chartId: string; taskId: string; taskType: string } | null;
 		taskResult?: TaskResult | null;
+		datasetId: string;
 	} = $props();
 
 	const currentEval = $derived(
@@ -64,9 +66,7 @@
 
 	// Derived values for visualization
 	const chartId = $derived(taskResult?.chart_id ?? taskInfo?.chartId ?? '');
-	let chartApiBase = $derived(
-		datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : ''
-	);
+	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
 	const chartRasterUrl = $derived(
 		chartId && chartApiBase ? `${chartApiBase}/charts/${chartId}/file/render.png` : ''
 	);
@@ -74,7 +74,7 @@
 	function getAnnotationRasterUrl(key: 'original' | 'annotated'): string | null {
 		const path = taskResult?.annotation_rasters?.[key];
 		if (!path) return null;
-		const dsId = taskResult?.dataset_id ?? datasetsState.selectedDatasetId ?? '';
+		const dsId = taskResult?.dataset_id ?? datasetId;
 		const cId = taskResult?.chart_id ?? chartId;
 		const tId = taskResult?.task_id ?? '';
 		if (!dsId || !cId || !tId) return null;
@@ -385,6 +385,7 @@
 													format={inputFormatData.format as
 														'vegalite' | 'vega' | 'd3' | 'ggplot2' | 'svg'}
 													{chartId}
+													{datasetId}
 													class="viz-render"
 												/>
 											</div>

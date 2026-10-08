@@ -1,38 +1,47 @@
 <script lang="ts">
 	import { AlertTriangle, Loader2 } from '@lucide/svelte';
 	import { datasetApiBase } from '#lib/utils.js';
-	import { datasetsState } from '#lib/stores.svelte.js';
 
 	interface Props {
 		format: 'svg' | 'vegalite' | 'vega' | 'd3' | 'ggplot2';
 		chartId: string;
+		datasetId: string;
 		width?: number;
 		height?: number;
 		class?: string;
 	}
 
-	let { format, chartId, width = 800, height = 600, class: className = '' }: Props = $props();
+	let {
+		format,
+		chartId,
+		datasetId,
+		width = 800,
+		height = 600,
+		class: className = ''
+	}: Props = $props();
 
-	let loading = $state(true);
-	let error = $state<string | null>(null);
-
-	let chartApiBase = $derived(
-		datasetsState.selectedDatasetId ? datasetApiBase(datasetsState.selectedDatasetId) : ''
-	);
+	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
 
 	// Direct URL to the rendered chart raster (thumbnail / preview)
 	const rasterUrl = $derived(
 		`${chartApiBase}/charts/${chartId}/render/${format}?width=${width}&height=${height}`
 	);
 
+	let loadedUrl = $state('');
+	let failedUrl = $state('');
+	const loading = $derived(loadedUrl !== rasterUrl && failedUrl !== rasterUrl);
+	const error = $derived(
+		failedUrl === rasterUrl
+			? `Failed to render ${format} chart. The renderer may not be available.`
+			: null
+	);
+
 	function handleLoad() {
-		loading = false;
-		error = null;
+		loadedUrl = rasterUrl;
 	}
 
 	function handleError() {
-		loading = false;
-		error = `Failed to render ${format} chart. The renderer may not be available.`;
+		failedUrl = rasterUrl;
 	}
 </script>
 
@@ -43,7 +52,7 @@
 				class="flex max-w-md flex-col items-center gap-3 px-4 text-center text-[var(--text-muted)]"
 			>
 				<AlertTriangle class="h-8 w-8 text-amber-400" />
-				<span class="text-sm">No dataset selected</span>
+				<span class="text-sm">Dataset unavailable</span>
 			</div>
 		</div>
 	{:else if error}

@@ -141,6 +141,8 @@ export interface DatasetInfo {
 	path: string;
 	chart_count: number;
 	task_count: number;
+	annotation_task_count: number;
+	qa_task_count: number;
 }
 
 export interface ChartDescriptionEntry {
@@ -649,29 +651,37 @@ function createEmptyModelRun(
 // Global state using Svelte 5 runes
 export const datasetsState = $state<{
 	datasets: DatasetInfo[];
-	selectedDatasetId: string | null;
 	loading: boolean;
 	error: string | null;
 }>({
 	datasets: [],
-	selectedDatasetId: null,
-	loading: false,
+	loading: true,
 	error: null
 });
 
+const CHARTS_DATASET_KEY = 'charts-dataset';
+
 export const chartsState = $state<{
+	datasetId: string | null;
 	charts: ChartInfo[];
 	loading: boolean;
 	error: string | null;
 	tasksByChart: Record<string, TaskInfo[]>;
 	tasksLoading: boolean;
 }>({
+	datasetId: null,
 	charts: [],
 	loading: false,
 	error: null,
 	tasksByChart: {},
 	tasksLoading: false
 });
+
+/** Charts link target: last dataset opened on the Charts pages, else the first dataset. */
+export function chartsHomeHref(): string {
+	const id = chartsState.datasetId ?? datasetsState.datasets[0]?.dataset_id;
+	return id ? `/charts/${id}` : '/charts';
+}
 
 export const benchmarkState = $state<{
 	status: 'idle' | 'initializing' | 'running' | 'complete' | 'error';
@@ -870,10 +880,11 @@ export async function loadDatasets() {
 		const data: DatasetInfo[] = await response.json();
 		datasetsState.datasets = data.sort((a, b) => a.name.localeCompare(b.name));
 
-		// Auto-select first dataset if none selected and load its charts
-		if (!datasetsState.selectedDatasetId && data.length > 0) {
-			datasetsState.selectedDatasetId = data[0].dataset_id;
-			loadCharts();
+		if (!chartsState.datasetId && typeof localStorage !== 'undefined') {
+			const stored = localStorage.getItem(CHARTS_DATASET_KEY);
+			if (stored && data.some((d) => d.dataset_id === stored)) {
+				chartsState.datasetId = stored;
+			}
 		}
 	} catch (e) {
 		datasetsState.error = e instanceof Error ? e.message : 'Unknown error';
@@ -882,34 +893,38 @@ export async function loadDatasets() {
 	}
 }
 
-export function selectDataset(datasetId: string) {
-	if (datasetsState.selectedDatasetId === datasetId) return;
-	datasetsState.selectedDatasetId = datasetId;
-	// Clear charts and benchmark state when switching datasets
-	chartsState.charts = [];
-	chartsState.tasksByChart = {};
-	chartsState.error = null;
-	resetBenchmark();
-	// Reload charts for the new dataset
-	loadCharts();
-}
+let chartsLoadSeq = 0;
 
-export async function loadCharts() {
-	const datasetId = datasetsState.selectedDatasetId;
+export async function loadCharts(datasetId: string) {
 	if (!datasetId) return;
+	if (chartsState.loading && chartsState.datasetId === datasetId) return;
+
+	const seq = ++chartsLoadSeq;
+	const changed = chartsState.datasetId !== datasetId;
+	chartsState.datasetId = datasetId;
+	if (typeof localStorage !== 'undefined') {
+		localStorage.setItem(CHARTS_DATASET_KEY, datasetId);
+	}
+	if (changed) {
+		chartsState.charts = [];
+		chartsState.tasksByChart = {};
+		chartsState.error = null;
+	}
 
 	chartsState.loading = true;
 	chartsState.error = null;
 
 	try {
 		const response = await fetch(`${datasetApiBase(datasetId)}/charts`);
+		if (seq !== chartsLoadSeq) return;
 		if (!response.ok) throw new Error('Failed to load charts');
 		const charts: ChartInfo[] = await response.json();
 		chartsState.charts = charts.sort((a, b) => naturalCompare(a.chart_id, b.chart_id));
 	} catch (e) {
+		if (seq !== chartsLoadSeq) return;
 		chartsState.error = e instanceof Error ? e.message : 'Unknown error';
 	} finally {
-		chartsState.loading = false;
+		if (seq === chartsLoadSeq) chartsState.loading = false;
 	}
 }
 

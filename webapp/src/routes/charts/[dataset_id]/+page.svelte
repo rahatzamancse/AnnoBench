@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { untrack } from 'svelte';
 	import {
 		Search,
+		Database,
 		Funnel,
 		ChartColumn,
 		Image,
@@ -19,8 +22,8 @@
 	} from '@lucide/svelte';
 	import {
 		chartsState,
+		datasetsState,
 		loadCharts,
-		selectDataset,
 		configState,
 		loadConfig
 	} from '#lib/stores.svelte.js';
@@ -35,13 +38,35 @@
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');
 
-	// Sync global state when datasetId from URL changes
 	loadConfig();
 
+	const selectedDataset = $derived(
+		datasetsState.datasets.find((d) => d.dataset_id === datasetId) ?? null
+	);
+	const datasetMissing = $derived(
+		!datasetsState.loading &&
+			datasetsState.datasets.length > 0 &&
+			datasetId !== '' &&
+			selectedDataset === null
+	);
+
 	$effect(() => {
-		if (datasetId) {
-			selectDataset(datasetId);
+		const id = datasetId;
+		if (!id || datasetsState.loading) return;
+		if (
+			datasetsState.datasets.length > 0 &&
+			!datasetsState.datasets.some((d) => d.dataset_id === id)
+		) {
+			return;
 		}
+		untrack(() => {
+			if (
+				chartsState.datasetId !== id ||
+				(chartsState.charts.length === 0 && !chartsState.loading)
+			) {
+				loadCharts(id);
+			}
+		});
 	});
 
 	type DatasetStats = {
@@ -57,28 +82,26 @@
 	let datasetStatsExpanded = $state(true);
 
 	$effect(() => {
-		void datasetId;
-		datasetStatsExpanded = true;
-	});
-
-	$effect(() => {
-		if (chartApiBase) {
+		if (chartApiBase && !datasetMissing) {
 			loadDatasetStats();
 		}
 	});
 
 	async function loadDatasetStats() {
-		if (!chartApiBase) return;
+		const base = chartApiBase;
+		const id = datasetId;
+		if (!base) return;
 		statsLoading = true;
 		try {
-			const res = await fetch(`${chartApiBase}/stats`);
+			const res = await fetch(`${base}/stats`);
+			if (datasetId !== id) return;
 			if (res.ok) {
 				datasetStats = await res.json();
 			}
 		} catch (e) {
 			console.error('Failed to load dataset stats', e);
 		} finally {
-			statsLoading = false;
+			if (datasetId === id) statsLoading = false;
 		}
 	}
 
@@ -235,6 +258,19 @@
 	let useFallbackRasterSrc = $state<Record<string, boolean>>({});
 	let rasterPreviewFailed = $state<Record<string, boolean>>({});
 
+	$effect(() => {
+		void datasetId;
+		datasetStatsExpanded = true;
+		searchQuery = '';
+		selectedType = null;
+		selectedTags = new Set();
+		tasksCache = {};
+		resultCounts = {};
+		datasetStats = null;
+		useFallbackRasterSrc = {};
+		rasterPreviewFailed = {};
+	});
+
 	function handleRasterPreviewError(chartId: string) {
 		if (!useFallbackRasterSrc[chartId]) {
 			// thumbnail.png failed, reactively switch src to render.png
@@ -248,22 +284,49 @@
 
 <div class="space-y-6">
 	<!-- Header -->
-	<div class="flex items-center justify-between">
+	<div class="flex flex-wrap items-start justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold text-[var(--text-primary)]">Chart Explorer</h1>
 			<p class="text-[var(--text-primary)]/40">
-				Browse and explore dataset charts and their implementations
+				{selectedDataset?.description ||
+					'Browse and explore dataset charts and their implementations'}
 			</p>
 		</div>
-		<div class="text-sm text-[var(--text-primary)]/40">
-			{filteredCharts.length} of {chartsState.charts.length} charts
+		<div class="flex flex-wrap items-center gap-4">
+			<div class="flex items-center gap-2">
+				<Database class="h-4 w-4 text-[var(--text-muted)]" />
+				<span class="text-xs text-[var(--text-muted)]">Dataset:</span>
+				{#if datasetsState.loading && datasetsState.datasets.length === 0}
+					<span class="text-xs text-[var(--text-muted)] opacity-70">Loading...</span>
+				{:else if datasetsState.datasets.length === 0}
+					<span class="text-xs text-[var(--text-muted)] opacity-70">No datasets found</span>
+				{:else}
+					<select
+						class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--text-primary)] transition-colors outline-none focus:border-[var(--color-aurora-cyan)]/50"
+						value={datasetId}
+						onchange={(e) => {
+							const next = e.currentTarget.value;
+							if (next && next !== datasetId) goto(`/charts/${next}`);
+						}}
+					>
+						{#each datasetsState.datasets as ds (ds.dataset_id)}
+							<option value={ds.dataset_id}>{ds.name} ({ds.chart_count})</option>
+						{/each}
+					</select>
+				{/if}
+			</div>
+			<div class="text-sm text-[var(--text-primary)]/40">
+				{filteredCharts.length} of {chartsState.datasetId === datasetId
+					? chartsState.charts.length
+					: 0} charts
+			</div>
 		</div>
 	</div>
 
 	<!-- Dataset statistical summary -->
-	{#if statsLoading}
+	{#if !datasetMissing && statsLoading}
 		<div class="glass animate-shimmer h-48 rounded-xl p-6"></div>
-	{:else if datasetStats}
+	{:else if !datasetMissing && datasetStats}
 		<div class="glass overflow-hidden rounded-xl">
 			<button
 				type="button"
@@ -507,77 +570,88 @@
 	{/if}
 
 	<!-- Funnels -->
-	<div class="flex flex-wrap gap-4">
-		<!-- Search -->
-		<div class="relative min-w-[300px] flex-1">
-			<Search
-				class="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-[var(--text-primary)]/30"
-			/>
-			<input
-				type="text"
-				placeholder="Search charts..."
-				bind:value={searchQuery}
-				class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-2.5 pr-4 pl-10 text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
-			/>
-		</div>
-
-		<!-- Type Funnel -->
-		<div class="flex items-center gap-2">
-			<Funnel class="h-5 w-5 text-[var(--text-primary)]/30" />
-			<select
-				bind:value={selectedType}
-				class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
-			>
-				<option value={null}>All Types</option>
-				{#each chartTypes as type}
-					<option value={type}>{formatChartType(type)}</option>
-				{/each}
-			</select>
-		</div>
-	</div>
-
-	<!-- Tag Filters (from backend tag_counts, grouped by prefix) -->
-	{#if availableTags.length > 0}
-		<div class="glass space-y-3 rounded-xl p-4">
-			<div class="flex items-center justify-between">
-				<span class="text-xs font-medium tracking-wider text-[var(--text-primary)]/50 uppercase"
-					>Filter by Tags</span
-				>
-				{#if selectedTags.size > 0}
-					<button
-						onclick={clearTags}
-						class="text-xs text-[var(--text-primary)]/40 transition-colors hover:text-[var(--text-primary)]"
-						>Clear ({selectedTags.size})</button
-					>
-				{/if}
+	{#if !datasetMissing}
+		<div class="flex flex-wrap gap-4">
+			<!-- Search -->
+			<div class="relative min-w-[300px] flex-1">
+				<Search
+					class="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-[var(--text-primary)]/30"
+				/>
+				<input
+					type="text"
+					placeholder="Search charts..."
+					bind:value={searchQuery}
+					class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] py-2.5 pr-4 pl-10 text-[var(--text-primary)] placeholder-[var(--placeholder)] focus:border-[var(--color-aurora-cyan)] focus:ring-1 focus:ring-[var(--color-aurora-cyan)] focus:outline-none"
+				/>
 			</div>
-			{#each tagGroupsForFilter as { groupLabel, tags }}
-				<div class="flex flex-wrap items-center gap-2">
-					<span class="w-24 shrink-0 text-[11px] text-[var(--text-primary)]/30">{groupLabel}</span>
-					{#each tags as tag}
-						<button
-							onclick={() => toggleTag(tag)}
-							class="cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-all {selectedTags.has(
-								tag
-							)
-								? 'ring-1 ring-[var(--border-strong)]'
-								: ''}"
-							style="background: {getTagColor(tag)}{selectedTags.has(tag)
-								? '30'
-								: '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
-						>
-							{getTagLabel(tag)}
-						</button>
+
+			<!-- Type Funnel -->
+			<div class="flex items-center gap-2">
+				<Funnel class="h-5 w-5 text-[var(--text-primary)]/30" />
+				<select
+					bind:value={selectedType}
+					class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-4 py-2.5 text-[var(--text-primary)] focus:border-[var(--color-aurora-cyan)] focus:outline-none"
+				>
+					<option value={null}>All Types</option>
+					{#each chartTypes as type}
+						<option value={type}>{formatChartType(type)}</option>
 					{/each}
-				</div>
-			{/each}
+				</select>
+			</div>
 		</div>
+
+		<!-- Tag Filters (from backend tag_counts, grouped by prefix) -->
+		{#if availableTags.length > 0}
+			<div class="glass space-y-3 rounded-xl p-4">
+				<div class="flex items-center justify-between">
+					<span class="text-xs font-medium tracking-wider text-[var(--text-primary)]/50 uppercase"
+						>Filter by Tags</span
+					>
+					{#if selectedTags.size > 0}
+						<button
+							onclick={clearTags}
+							class="text-xs text-[var(--text-primary)]/40 transition-colors hover:text-[var(--text-primary)]"
+							>Clear ({selectedTags.size})</button
+						>
+					{/if}
+				</div>
+				{#each tagGroupsForFilter as { groupLabel, tags }}
+					<div class="flex flex-wrap items-center gap-2">
+						<span class="w-24 shrink-0 text-[11px] text-[var(--text-primary)]/30">{groupLabel}</span
+						>
+						{#each tags as tag}
+							<button
+								onclick={() => toggleTag(tag)}
+								class="cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-all {selectedTags.has(
+									tag
+								)
+									? 'ring-1 ring-[var(--border-strong)]'
+									: ''}"
+								style="background: {getTagColor(tag)}{selectedTags.has(tag)
+									? '30'
+									: '12'}; color: {getTagColor(tag)}; opacity: {selectedTags.has(tag) ? 1 : 0.7}"
+							>
+								{getTagLabel(tag)}
+							</button>
+						{/each}
+					</div>
+				{/each}
+			</div>
+		{/if}
 	{/if}
 
 	<!-- Charts Grid -->
-	{#if chartsState.loading}
+	{#if datasetMissing}
+		<div class="glass rounded-xl p-8 text-center">
+			<Database class="mx-auto h-12 w-12 text-[var(--text-primary)]/20" />
+			<p class="mt-4 text-[var(--text-primary)]">Dataset not found</p>
+			<p class="mt-1 text-sm text-[var(--text-muted)]">
+				Choose a dataset above to browse its charts.
+			</p>
+		</div>
+	{:else if chartsState.loading || chartsState.datasetId !== datasetId}
 		<div class="charts-grid">
-			{#each Array(6) as _}
+			{#each Array(6) as _, i (i)}
 				<div class="glass animate-shimmer h-64 rounded-xl"></div>
 			{/each}
 		</div>
@@ -585,7 +659,7 @@
 		<div class="glass rounded-xl p-8 text-center">
 			<p class="text-red-400">{chartsState.error}</p>
 			<button
-				onclick={() => loadCharts()}
+				onclick={() => loadCharts(datasetId)}
 				class="mt-4 rounded-lg bg-[var(--bg-input)] px-4 py-2 text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
 			>
 				Retry

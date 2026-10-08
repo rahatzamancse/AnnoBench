@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import {
 		ArrowLeft,
 		Image,
@@ -38,7 +39,6 @@
 		chartsState,
 		datasetsState,
 		loadCharts,
-		selectDataset,
 		submitManualEvaluation,
 		deleteManualEvaluation,
 		loadAnalysisResults,
@@ -148,24 +148,24 @@
 	loadScoringRubrics();
 	loadConfig();
 
-	// Sync global state when datasetId from URL changes (ChartRenderer uses datasetsState)
+	const datasetName = $derived(
+		datasetsState.datasets.find((d) => d.dataset_id === datasetId)?.name ?? datasetId
+	);
+
 	$effect(() => {
-		if (datasetId) {
-			selectDataset(datasetId);
-		}
+		const id = datasetId;
+		if (!id) return;
+		untrack(() => {
+			if (chartsState.datasetId !== id || chartsState.charts.length === 0) {
+				loadCharts(id);
+			}
+		});
 	});
 
 	// Load chart data when chartApiBase and chartId are available
 	$effect(() => {
 		if (chartApiBase && chartId) {
 			loadChartData();
-		}
-	});
-
-	// Ensure chart list is available for previous/next navigation.
-	$effect(() => {
-		if (datasetId && chartsState.charts.length === 0 && !chartsState.loading) {
-			loadCharts();
 		}
 	});
 
@@ -368,7 +368,9 @@
 		(chartData?.metadata?.chart_descriptions ?? []) as ChartDescriptionEntry[]
 	);
 
-	const orderedChartIds = $derived(chartsState.charts.map((chart) => chart.chart_id));
+	const orderedChartIds = $derived(
+		chartsState.datasetId === datasetId ? chartsState.charts.map((chart) => chart.chart_id) : []
+	);
 	const currentChartIndex = $derived(orderedChartIds.indexOf(chartId));
 	const previousChartId = $derived(
 		currentChartIndex > 0 ? orderedChartIds[currentChartIndex - 1] : null
@@ -850,6 +852,8 @@
 				Charts
 			</a>
 			<ChevronRight class="h-4 w-4" />
+			<a href="/charts/{datasetId}" class="hover:text-[var(--text-primary)]">{datasetName}</a>
+			<ChevronRight class="h-4 w-4" />
 			<span class="text-[var(--text-primary)]">{chartId}</span>
 		</div>
 		<div class="flex items-center gap-2">
@@ -1071,7 +1075,11 @@
 									</span>
 								</div>
 								{#key selectedFormat}
-									<ChartRenderer format={selectedFormat as RenderableFormat} {chartId} />
+									<ChartRenderer
+										format={selectedFormat as RenderableFormat}
+										{chartId}
+										{datasetId}
+									/>
 								{/key}
 							</div>
 						{/if}
@@ -1839,6 +1847,7 @@
 			taskType: modalTask.task_type
 		}}
 		taskResult={modalTask}
+		{datasetId}
 	/>
 {/if}
 

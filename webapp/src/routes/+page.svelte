@@ -2,6 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import {
 		ChartColumn,
+		Database,
 		FileQuestionMark,
 		Sparkles,
 		TrendingUp,
@@ -18,7 +19,7 @@
 		FlaskConical
 	} from '@lucide/svelte';
 	import {
-		chartsState,
+		chartsHomeHref,
 		datasetsState,
 		runsState,
 		activeRunsState,
@@ -28,7 +29,6 @@
 	} from '#lib/stores.svelte.js';
 	import {
 		API_BASE,
-		datasetApiBase,
 		formatSeconds,
 		formatTimestamp,
 		batchParentBenchmarkRunId
@@ -41,9 +41,6 @@
 		manual_evaluator_ids: string[];
 	};
 
-	let totalTasks = $state(0);
-	let annotationTasks = $state(0);
-	let qaTasks = $state(0);
 	let dashboardAggregate = $state<DashboardAggregate | null>(null);
 	let dashboardAggregateError = $state<string | null>(null);
 	let pollingInterval: ReturnType<typeof setInterval> | null = null;
@@ -75,44 +72,30 @@
 		}
 	});
 
-	// Load/reload task counts when dataset changes
-	$effect(() => {
-		const datasetId = datasetsState.selectedDatasetId;
-		if (!datasetId) return;
+	const chartsHref = $derived(chartsHomeHref());
+	const datasetCount = $derived(datasetsState.datasets.length);
+	const statsLoading = $derived(datasetsState.loading && datasetCount === 0);
+	const acrossLabel = $derived(
+		datasetCount === 1 ? 'across 1 dataset' : `across ${datasetCount} datasets`
+	);
 
-		(async () => {
-			try {
-				const response = await fetch(`${datasetApiBase(datasetId)}/tasks`);
-				if (response.ok) {
-					const tasks = await response.json();
-					totalTasks = tasks.length;
-					annotationTasks = tasks.filter(
-						(t: { task_type: string }) => t.task_type === 'annotation'
-					).length;
-					qaTasks = totalTasks - annotationTasks;
-				}
-			} catch (e) {
-				console.error('Failed to load tasks:', e);
-			}
-		})();
-	});
-
-	const chartsHref = $derived(
-		(datasetsState.selectedDatasetId ?? datasetsState.datasets[0]?.dataset_id)
-			? `/charts/${datasetsState.selectedDatasetId ?? datasetsState.datasets[0]?.dataset_id}`
-			: '/charts'
+	const totalCharts = $derived(datasetsState.datasets.reduce((sum, ds) => sum + ds.chart_count, 0));
+	const totalTasks = $derived(datasetsState.datasets.reduce((sum, ds) => sum + ds.task_count, 0));
+	const qaTasks = $derived(datasetsState.datasets.reduce((sum, ds) => sum + ds.qa_task_count, 0));
+	const annotationTasks = $derived(
+		datasetsState.datasets.reduce((sum, ds) => sum + ds.annotation_task_count, 0)
 	);
 
 	const headlineStats = $derived([
 		{
 			label: 'Total Charts',
-			value: chartsState.charts.length,
+			value: statsLoading ? '…' : totalCharts,
 			icon: ChartColumn,
 			color: 'var(--color-aurora-cyan)'
 		},
 		{
 			label: 'Total Tasks',
-			value: totalTasks,
+			value: statsLoading ? '…' : totalTasks,
 			icon: FileQuestionMark,
 			color: 'var(--color-aurora-purple)'
 		}
@@ -121,13 +104,13 @@
 	const tailStats = $derived([
 		{
 			label: 'Q&A Tasks',
-			value: qaTasks,
+			value: statsLoading ? '…' : qaTasks,
 			icon: TrendingUp,
 			color: 'var(--color-aurora-green)'
 		},
 		{
 			label: 'Annotation Tasks',
-			value: annotationTasks,
+			value: statsLoading ? '…' : annotationTasks,
 			icon: Sparkles,
 			color: 'var(--color-aurora-pink)'
 		}
@@ -197,7 +180,7 @@
 
 	<!-- Headline stats: Total Charts, Total Tasks -->
 	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-		{#each headlineStats as stat}
+		{#each headlineStats as stat (stat.label)}
 			<div
 				class="glass group relative overflow-hidden rounded-xl p-6 transition-all hover:scale-[1.02] hover:border-[color:var(--stat-color)]/30"
 				style="--stat-color: {stat.color}"
@@ -206,6 +189,9 @@
 					<div>
 						<p class="text-sm font-medium text-[var(--text-muted)]">{stat.label}</p>
 						<p class="mt-2 text-3xl font-bold text-[var(--text-primary)]">{stat.value}</p>
+						{#if !statsLoading}
+							<p class="mt-1 text-xs text-[var(--text-muted)]">{acrossLabel}</p>
+						{/if}
 					</div>
 					<div
 						class="flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
@@ -244,7 +230,7 @@
 				<p class="text-sm text-[var(--text-muted)]">No runs recorded yet.</p>
 			{:else}
 				<ul class="max-h-56 space-y-2 overflow-y-auto text-sm">
-					{#each dashboardAggregate.run_model_names as name}
+					{#each dashboardAggregate.run_model_names as name (name)}
 						<li
 							class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-[var(--text-primary)]"
 						>
@@ -274,7 +260,7 @@
 				<p class="text-sm text-[var(--text-muted)]">No VLM judge evaluations found.</p>
 			{:else}
 				<ul class="max-h-56 space-y-2 overflow-y-auto text-sm">
-					{#each dashboardAggregate.vlm_judge_model_names as name}
+					{#each dashboardAggregate.vlm_judge_model_names as name (name)}
 						<li
 							class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-[var(--text-primary)]"
 						>
@@ -310,7 +296,7 @@
 				</p>
 			{:else}
 				<ul class="max-h-56 space-y-2 overflow-y-auto text-sm">
-					{#each dashboardAggregate.manual_evaluator_ids as id}
+					{#each dashboardAggregate.manual_evaluator_ids as id (id)}
 						<li
 							class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 font-mono text-[var(--text-primary)]"
 						>
@@ -324,7 +310,7 @@
 
 	<!-- Q&A / Annotation task counts -->
 	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-		{#each tailStats as stat}
+		{#each tailStats as stat (stat.label)}
 			<div
 				class="glass group relative overflow-hidden rounded-xl p-6 transition-all hover:scale-[1.02] hover:border-[color:var(--stat-color)]/30"
 				style="--stat-color: {stat.color}"
@@ -333,6 +319,9 @@
 					<div>
 						<p class="text-sm font-medium text-[var(--text-muted)]">{stat.label}</p>
 						<p class="mt-2 text-3xl font-bold text-[var(--text-primary)]">{stat.value}</p>
+						{#if !statsLoading}
+							<p class="mt-1 text-xs text-[var(--text-muted)]">{acrossLabel}</p>
+						{/if}
 					</div>
 					<div
 						class="flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
@@ -350,6 +339,62 @@
 		{/each}
 	</div>
 
+	<!-- Per-dataset breakdown -->
+	<div class="glass rounded-xl p-6">
+		<h2 class="mb-1 flex items-center gap-2 text-xl font-semibold text-[var(--text-primary)]">
+			<Database class="h-5 w-5 text-[var(--color-aurora-cyan)]" />
+			Datasets
+		</h2>
+		<p class="mb-4 text-sm text-[var(--text-muted)]">Chart and task counts for every dataset.</p>
+		{#if datasetsState.loading && datasetsState.datasets.length === 0}
+			<p class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+				<Loader2 class="h-4 w-4 animate-spin" />
+				Loading…
+			</p>
+		{:else if datasetsState.error}
+			<p class="text-sm text-red-400">{datasetsState.error}</p>
+		{:else if datasetsState.datasets.length === 0}
+			<p class="text-sm text-[var(--text-muted)]">No datasets found.</p>
+		{:else}
+			<div class="overflow-x-auto">
+				<table class="w-full text-sm">
+					<thead>
+						<tr class="border-b border-[var(--border-subtle)] text-left text-[var(--text-muted)]">
+							<th class="pr-4 pb-2 font-medium">Dataset</th>
+							<th class="px-4 pb-2 text-right font-medium">Charts</th>
+							<th class="px-4 pb-2 text-right font-medium">Tasks</th>
+							<th class="px-4 pb-2 text-right font-medium">Q&A</th>
+							<th class="pb-2 pl-4 text-right font-medium">Annotation</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each datasetsState.datasets as ds (ds.dataset_id)}
+							<tr class="border-b border-[var(--border-subtle)] last:border-0">
+								<td class="py-3 pr-4">
+									<a
+										href="/charts/{ds.dataset_id}"
+										class="font-medium text-[var(--color-aurora-cyan)] hover:underline"
+									>
+										{ds.name}
+									</a>
+									{#if ds.description}
+										<p class="mt-0.5 text-xs text-[var(--text-muted)]">{ds.description}</p>
+									{/if}
+								</td>
+								<td class="px-4 py-3 text-right text-[var(--text-primary)]">{ds.chart_count}</td>
+								<td class="px-4 py-3 text-right text-[var(--text-primary)]">{ds.task_count}</td>
+								<td class="px-4 py-3 text-right text-[var(--text-primary)]">{ds.qa_task_count}</td>
+								<td class="py-3 pl-4 text-right text-[var(--text-primary)]"
+									>{ds.annotation_task_count}</td
+								>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	</div>
+
 	<!-- Currently Running Benchmarks -->
 	{#if activeRunsState.runs.length > 0}
 		<div class="glass rounded-xl p-6">
@@ -360,7 +405,7 @@
 				</h2>
 			</div>
 			<div class="space-y-3">
-				{#each activeRunsState.runs as run}
+				{#each activeRunsState.runs as run (run.run_id)}
 					{@const pct = Math.round(run.progress * 100)}
 					<div
 						class="rounded-lg bg-[var(--bg-input)] p-4 transition-colors hover:bg-[var(--bg-hover)]"
@@ -417,7 +462,7 @@
 						<div class="mt-1 flex items-center justify-between gap-2">
 							<div class="flex flex-wrap gap-1 text-[10px]">
 								{#if Array.isArray(run.config?.input_types)}
-									{#each run.config.input_types as inputType}
+									{#each run.config.input_types as inputType (inputType)}
 										<span
 											class="inline-flex items-center rounded-md bg-[var(--color-aurora-purple)]/15 px-1.5 py-0.5 font-medium text-[var(--color-aurora-purple)] ring-1 ring-[var(--color-aurora-purple)]/25 ring-inset"
 										>
@@ -440,7 +485,7 @@
 									</span>
 								{/if}
 								{#if Array.isArray(run.config?.chart_description_levels)}
-									{#each run.config.chart_description_levels as level}
+									{#each run.config.chart_description_levels as level (level)}
 										<span
 											class="inline-flex items-center rounded-md bg-[var(--color-aurora-cyan)]/15 px-1.5 py-0.5 font-medium text-[var(--color-aurora-cyan)] ring-1 ring-[var(--color-aurora-cyan)]/25 ring-inset"
 										>
@@ -470,7 +515,7 @@
 				</a>
 			</div>
 			<div class="space-y-3">
-				{#each runsState.runs.slice(0, 5) as run}
+				{#each runsState.runs.slice(0, 5) as run (run.run_id)}
 					<a
 						href="/benchmark?run={encodeURIComponent(run.run_id)}"
 						class="flex cursor-pointer items-center justify-between rounded-lg bg-[var(--bg-input)] p-4 transition-colors hover:bg-[var(--bg-hover)]"

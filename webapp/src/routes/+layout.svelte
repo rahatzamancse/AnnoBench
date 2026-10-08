@@ -4,7 +4,6 @@
 	import {
 		ChartColumn,
 		ClipboardList,
-		Database,
 		FileCode,
 		FileUp,
 		FlaskConical,
@@ -20,11 +19,9 @@
 		Bug
 	} from '@lucide/svelte';
 	import { SiGithub } from '@icons-pack/svelte-simple-icons';
-	import { goto } from '$app/navigation';
 	import {
-		datasetsState,
+		chartsHomeHref,
 		loadDatasets,
-		selectDataset,
 		themeState,
 		setTheme,
 		toggleTheme,
@@ -36,9 +33,7 @@
 
 	let sidebarCollapsed = $state(false);
 
-	const chartsHref = $derived(
-		datasetsState.selectedDatasetId ? `/charts/${datasetsState.selectedDatasetId}` : '/charts'
-	);
+	const chartsHref = $derived(chartsHomeHref());
 
 	const navItems = $derived([
 		{ href: '/', label: 'Dashboard', icon: Sparkles },
@@ -110,7 +105,7 @@
 
 		<!-- Navigation -->
 		<nav class="layout-sidebar-nav flex-1 space-y-1 {sidebarCollapsed ? 'p-2' : 'p-4'}">
-			{#each navItems as item, i}
+			{#each navItems as item, i (item.href)}
 				{@const isActive = item.href.startsWith('/charts')
 					? currentPath === '/charts' || currentPath.startsWith('/charts/')
 					: currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href))}
@@ -220,48 +215,18 @@
 				<span>Chart Annotation Benchmark Visualization</span>
 			</div>
 
-			<!-- Dataset selector + theme -->
-			<div class="flex items-center gap-4">
-				<button
-					type="button"
-					onclick={toggleTheme}
-					class="rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]"
-					title={themeState.value === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-				>
-					{#if themeState.value === 'dark'}
-						<Sun class="h-5 w-5" />
-					{:else}
-						<Moon class="h-5 w-5" />
-					{/if}
-				</button>
-				<div class="flex items-center gap-2">
-					<Database class="h-4 w-4 text-[var(--text-muted)]" />
-					<span class="text-xs text-[var(--text-muted)]">Dataset:</span>
-					{#if datasetsState.loading}
-						<span class="text-xs text-[var(--text-muted)] opacity-70">Loading...</span>
-					{:else if datasetsState.datasets.length === 0}
-						<span class="text-xs text-[var(--text-muted)] opacity-70">No datasets found</span>
-					{:else}
-						<select
-							class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm text-[var(--text-primary)] transition-colors outline-none focus:border-[var(--color-aurora-cyan)]/50"
-							value={datasetsState.selectedDatasetId ?? ''}
-							onchange={(e) => {
-								const target = e.target as HTMLSelectElement;
-								if (target.value) {
-									selectDataset(target.value);
-									if (currentPath.startsWith('/charts')) {
-										goto(`/charts/${target.value}`, { replace: true });
-									}
-								}
-							}}
-						>
-							{#each datasetsState.datasets as ds}
-								<option value={ds.dataset_id}>{ds.name}</option>
-							{/each}
-						</select>
-					{/if}
-				</div>
-			</div>
+			<button
+				type="button"
+				onclick={toggleTheme}
+				class="rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-input)] hover:text-[var(--text-primary)]"
+				title={themeState.value === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+			>
+				{#if themeState.value === 'dark'}
+					<Sun class="h-5 w-5" />
+				{:else}
+					<Moon class="h-5 w-5" />
+				{/if}
+			</button>
 		</header>
 
 		<!-- Page Content -->

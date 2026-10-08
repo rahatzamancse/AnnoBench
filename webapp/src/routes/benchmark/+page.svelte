@@ -2262,6 +2262,7 @@
 			taskType: modal.result.task_type
 		}}
 		taskResult={modal.result}
+		datasetId={modal.result.dataset_id ?? ''}
 	/>
 {/if}
 
