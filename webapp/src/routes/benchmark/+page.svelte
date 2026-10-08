@@ -63,7 +63,9 @@
 		loadScoringRubrics,
 		loadProviders,
 		loadTasksPreview,
+		loadRunTaskSelection,
 		consumeAnalysisTaskTransfer,
+		type RunTaskSelection,
 		type TaskResult,
 		type ManualEvaluationResponse,
 		type CostEstimate,
@@ -96,9 +98,14 @@
 	let outputType = $state<string>('d3');
 	let promptLevel = $state<string>('Execution');
 
-	let runMode = $state<'all' | 'stratified' | 'manual'>('all');
+	let runMode = $state<'all' | 'stratified' | 'run' | 'manual'>('all');
 	let sampleSize = $state(60);
 	let manualSelectedKeys = $state<Set<string>>(new Set());
+
+	let sourceRunId = $state<string | null>(null);
+	let sourceRunSelection = $state<RunTaskSelection | null>(null);
+	let sourceRunLoading = $state(false);
+	let sourceRunError = $state<string | null>(null);
 
 	let previewTasks = $state<PreviewTaskItem[]>([]);
 	let previewLoading = $state(false);
@@ -485,8 +492,48 @@
 			.join(', ');
 	});
 
+	const sourceRunTaskKeys = $derived(
+		new Set(
+			(sourceRunSelection?.tasks ?? []).map((t) => makeTaskKey(t.dataset_id, t.chart_id, t.task_id))
+		)
+	);
+
+	const sourceRunTasksInSelectedDatasets = $derived(
+		(sourceRunSelection?.tasks ?? []).filter((t) => selectedDatasetIds.includes(t.dataset_id))
+	);
+
+	const sourceRunUnselectedDatasetIds = $derived(
+		(sourceRunSelection?.dataset_ids ?? []).filter(
+			(id) =>
+				!selectedDatasetIds.includes(id) &&
+				datasetsState.datasets.some((d) => d.dataset_id === id) &&
+				sourceRunSelection?.tasks.some((t) => t.dataset_id === id)
+		)
+	);
+
+	async function selectSourceRun(runId: string) {
+		sourceRunId = runId;
+		sourceRunError = null;
+		sourceRunLoading = true;
+		const selection = await loadRunTaskSelection(runId);
+		if (sourceRunId !== runId) return;
+		sourceRunSelection = selection;
+		if (!selection) sourceRunError = "Failed to load the run's task selection";
+		sourceRunLoading = false;
+	}
+
+	function selectSourceRunDatasets() {
+		selectedDatasetIds = [...selectedDatasetIds, ...sourceRunUnselectedDatasetIds];
+		refreshPreview();
+	}
+
+	function datasetName(id: string): string {
+		return datasetsState.datasets.find((d) => d.dataset_id === id)?.name ?? id;
+	}
+
 	const tasksToRun = $derived.by(() => {
 		if (runMode === 'stratified') return sampledTasks;
+		if (runMode === 'run') return availableTasks.filter((t) => sourceRunTaskKeys.has(taskKey(t)));
 		if (runMode === 'manual')
 			return availableTasks.filter((t) => manualSelectedKeys.has(taskKey(t)));
 		return availableTasks;
@@ -866,8 +913,9 @@
 
 	async function rerunWithSameTasks() {
 		const cfg = benchmarkState.benchmarkConfig;
-		if (!cfg) return;
-		const results = benchmarkState.modelRuns.flatMap((mr) => mr.results);
+		const firstRun = benchmarkState.modelRuns[0];
+		if (!cfg || !firstRun) return;
+		const sourceId = firstRun.parentBatchRunId ?? batchParentBenchmarkRunId(firstRun.runId);
 		const dsIds = (cfg.dataset_ids as string[]) ?? [];
 		const inTypes = (cfg.input_types as string[]) ?? ['vegalite'];
 		const outType = (cfg.output_type as string) ?? 'd3';
@@ -879,13 +927,8 @@
 		outputType = outType;
 		promptLevel = pLevel;
 		chartDescriptionSlider = descLevels.length;
-		await refreshPreview();
-		runMode = 'manual';
-		const keys = new Set<string>();
-		for (const r of results) {
-			if (r.dataset_id) keys.add(makeTaskKey(r.dataset_id, r.chart_id, r.task_id));
-		}
-		manualSelectedKeys = keys;
+		runMode = 'run';
+		await Promise.all([refreshPreview(), selectSourceRun(sourceId)]);
 	}
 
 	function openAddModel() {
@@ -1401,11 +1444,12 @@
 				<div
 					class="flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-0.5"
 				>
-					{#each [{ value: 'all', label: 'All Tasks', icon: Layers }, { value: 'stratified', label: 'Stratified Sampling', icon: Shuffle }, { value: 'manual', label: 'Manual Selection', icon: ListChecks }] as mode}
+					{#each [{ value: 'all', label: 'All Tasks', icon: Layers }, { value: 'stratified', label: 'Stratified Sampling', icon: Shuffle }, { value: 'run', label: 'Same as Run', icon: History }, { value: 'manual', label: 'Manual Selection', icon: ListChecks }] as mode}
 						<button
 							onclick={() => {
 								runMode = mode.value as typeof runMode;
 								if (mode.value === 'stratified') applySampling();
+								if (mode.value === 'run') loadRunsList();
 							}}
 							class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all
 								{runMode === mode.value
@@ -1443,6 +1487,96 @@
 							</ul>
 						</div>
 					{/if}
+				{/if}
+
+				{#if runMode === 'run'}
+					<div class="mt-3 space-y-2">
+						<p class="text-xs text-[var(--text-muted)]">
+							Runs the exact tasks a previous run was configured with (including tasks a running run
+							hasn't reached yet), limited to the selected datasets.
+						</p>
+						{#if runsState.runs.length === 0}
+							<p class="text-sm text-[var(--text-muted)]">
+								{runsState.loading ? 'Loading runs...' : 'No previous runs found.'}
+							</p>
+						{:else}
+							<div
+								class="max-h-72 space-y-1.5 overflow-y-auto rounded-lg border border-[var(--border-strong)] bg-[var(--bg-primary)] p-2"
+							>
+								{#each runsState.runs as run (run.run_id)}
+									{@const isSource = sourceRunId === run.run_id}
+									<button
+										onclick={() => selectSourceRun(run.run_id)}
+										class="w-full rounded-lg border px-3 py-2 text-left transition-all {isSource
+											? 'border-[var(--color-aurora-cyan)]/50 bg-[var(--color-aurora-cyan)]/10'
+											: 'border-transparent bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
+									>
+										<div class="flex items-center gap-2">
+											<span
+												class="min-w-0 flex-1 truncate text-sm font-medium text-[var(--text-primary)]"
+												>{run.model_name}</span
+											>
+											{#if run.status === 'running'}
+												<span
+													class="rounded-full bg-[var(--color-aurora-amber)]/20 px-2 py-0.5 text-[10px] text-[var(--color-aurora-amber)]"
+													>running</span
+												>
+											{/if}
+											{#if isSource}
+												{#if sourceRunLoading}
+													<Loader2 class="h-4 w-4 animate-spin text-[var(--color-aurora-cyan)]" />
+												{:else}
+													<Check class="h-4 w-4 text-[var(--color-aurora-cyan)]" />
+												{/if}
+											{/if}
+										</div>
+										<div class="mt-0.5 flex items-center gap-3 text-xs text-[var(--text-muted)]">
+											<span class="shrink-0">{formatTimestamp(run.timestamp)}</span>
+											<span class="shrink-0">{run.total_tasks} tasks</span>
+											{#if run.dataset_ids?.length}
+												<span class="min-w-0 truncate"
+													>{run.dataset_ids.map(datasetName).join(', ')}</span
+												>
+											{/if}
+										</div>
+										<RunConfigTags {run} />
+									</button>
+								{/each}
+							</div>
+						{/if}
+
+						{#if sourceRunError}
+							<p class="text-xs text-red-400">{sourceRunError}</p>
+						{:else if sourceRunSelection && !sourceRunLoading}
+							{@const skipped = sourceRunTasksInSelectedDatasets.length - tasksToRun.length}
+							<p class="text-xs text-[var(--text-muted)]">
+								{tasksToRun.length} of the run's {sourceRunSelection.tasks.length} task(s) selected
+							</p>
+							{#if sourceRunUnselectedDatasetIds.length > 0 || (skipped > 0 && !previewLoading)}
+								<div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+									<ul class="list-inside list-disc text-xs text-amber-300/80">
+										{#if sourceRunUnselectedDatasetIds.length > 0}
+											<li>
+												Run datasets not selected: {sourceRunUnselectedDatasetIds
+													.map(datasetName)
+													.join(', ')}
+												<button
+													onclick={selectSourceRunDatasets}
+													class="ml-1 text-[var(--color-aurora-cyan)] hover:underline"
+													>Select them</button
+												>
+											</li>
+										{/if}
+										{#if skipped > 0 && !previewLoading}
+											<li>
+												{skipped} task(s) skipped (missing data for current configuration)
+											</li>
+										{/if}
+									</ul>
+								</div>
+							{/if}
+						{/if}
+					</div>
 				{/if}
 
 				{#if runMode === 'manual' && previewTasks.length > 0}
@@ -1592,7 +1726,8 @@
 
 			<!-- Tasks to Run Preview -->
 			{#if selectedDatasetIds.length > 0}
-				{@const previewDisplayTasks = runMode === 'stratified' ? tasksToRun : previewTasks}
+				{@const showsOnlyTasksToRun = runMode === 'stratified' || runMode === 'run'}
+				{@const previewDisplayTasks = showsOnlyTasksToRun ? tasksToRun : previewTasks}
 				<div>
 					<div class="mb-3 flex items-center justify-between">
 						<h3 class="text-sm font-medium text-[var(--text-muted)]">
@@ -1600,7 +1735,7 @@
 							{#if previewLoading}<Loader2 class="ml-2 inline h-3.5 w-3.5 animate-spin" />{/if}
 						</h3>
 						<span class="text-xs text-[var(--text-muted)]"
-							>{tasksToRun.length} task(s) will run{#if unavailableCount > 0 && runMode !== 'stratified'}
+							>{tasksToRun.length} task(s) will run{#if unavailableCount > 0 && !showsOnlyTasksToRun}
 								&middot; <span class="text-amber-400">{unavailableCount} unavailable</span
 								>{/if}</span
 						>

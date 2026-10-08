@@ -340,28 +340,13 @@ def _run_benchmark_thread(
 
         for dataset_id, dm in datasets:
             task_executor = TaskExecutor(dm, executor_config)
-            allowed_pairs: set[tuple[str, str]] | None = None
-            if raw_task_ids_by_dataset is not None:
-                raw_pairs = raw_task_ids_by_dataset.get(dataset_id)
-                allowed_pairs = {(p[0], p[1]) for p in raw_pairs} if raw_pairs else set()
-            charts = dm.list_charts()
-
-            for chart in charts:
-                chart_inputs = dm.get_chart_inputs(chart.chart_id, input_types if input_types else None)
-                if not chart_inputs:
-                    continue
-
-                chart_tasks = dm.list_tasks(chart.chart_id)
-                if allowed_pairs is not None:
-                    chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
-                if prompt_level:
-                    chart_tasks = [
-                        t for t in chart_tasks
-                        if any(p.get("level") == prompt_level for p in t.prompts)
-                    ]
-                if chart_tasks:
-                    work_items.append((dataset_id, dm, task_executor, chart.chart_id, chart, chart_tasks))
-                    total_tasks += len(chart_tasks)
+            task_pairs = (
+                None if raw_task_ids_by_dataset is None
+                else raw_task_ids_by_dataset.get(dataset_id) or []
+            )
+            for chart, chart_tasks in dm.list_runnable_tasks(input_types, prompt_level, task_pairs):
+                work_items.append((dataset_id, dm, task_executor, chart.chart_id, chart, chart_tasks))
+                total_tasks += len(chart_tasks)
 
         timestamp = start_time.isoformat()
 

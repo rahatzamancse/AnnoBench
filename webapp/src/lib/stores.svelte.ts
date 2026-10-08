@@ -1713,6 +1713,25 @@ export async function loadTasksPreview(
 	}
 }
 
+export interface RunTaskSelection {
+	run_id: string;
+	dataset_ids: string[];
+	tasks: { dataset_id: string; chart_id: string; task_id: string }[];
+}
+
+/** Full planned task list of a (running or finished) run, not just the tasks completed so far. */
+export async function loadRunTaskSelection(runId: string): Promise<RunTaskSelection | null> {
+	try {
+		const response = await fetch(
+			`${API_BASE}/benchmark/runs/${encodeURIComponent(runId)}/task-selection`
+		);
+		if (!response.ok) return null;
+		return (await response.json()) as RunTaskSelection;
+	} catch {
+		return null;
+	}
+}
+
 // =========================================================================
 // VLM Judge
 // =========================================================================

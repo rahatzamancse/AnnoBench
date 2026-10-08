@@ -846,27 +846,16 @@ async def estimate_benchmark_cost(request: CostEstimateRequest):
 
     for dataset_id in request.dataset_ids:
         dm = _get_dataset_manager(dataset_id)
-        allowed_pairs: set[tuple[str, str]] | None = None
-        if request.task_ids_by_dataset is not None:
-            raw_pairs = request.task_ids_by_dataset.get(dataset_id)
-            allowed_pairs = {(p[0], p[1]) for p in raw_pairs} if raw_pairs else set()
-
-        charts = dm.list_charts()
-        tasks_by_chart: Dict[str, list] = {}
-        for chart in charts:
-            chart_inputs = dm.get_chart_inputs(chart.chart_id, effective_input_types)
-            if not chart_inputs:
-                continue
-            chart_tasks = dm.list_tasks(chart.chart_id)
-            if allowed_pairs is not None:
-                chart_tasks = [t for t in chart_tasks if (chart.chart_id, t.task_id) in allowed_pairs]
-            if request.prompt_level:
-                chart_tasks = [
-                    t for t in chart_tasks
-                    if any(p.get("level") == request.prompt_level for p in t.prompts)
-                ]
-            if chart_tasks:
-                tasks_by_chart[chart.chart_id] = chart_tasks
+        task_pairs = (
+            None if request.task_ids_by_dataset is None
+            else request.task_ids_by_dataset.get(dataset_id) or []
+        )
+        tasks_by_chart: Dict[str, list] = {
+            chart.chart_id: chart_tasks
+            for chart, chart_tasks in dm.list_runnable_tasks(
+                effective_input_types, request.prompt_level, task_pairs
+            )
+        }
 
         total_charts += len(tasks_by_chart)
         total_tasks += sum(len(tasks) for tasks in tasks_by_chart.values())
@@ -1422,6 +1411,34 @@ async def get_latest_benchmark_run():
 @router.get("/benchmark/runs/{run_id}")
 async def get_benchmark_run(run_id: str):
     return _benchmark_run_rest_response(run_id)
+
+
+@router.get("/benchmark/runs/{run_id}/task-selection")
+async def get_run_task_selection(run_id: str):
+    """Every task the run was configured to execute (including ones not finished yet)."""
+    try:
+        run_index = result_manager._load_run_index(run_id)
+    except RunNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    bc = run_index.get("benchmark_config") or {}
+    task_ids_by_dataset = bc.get("task_ids_by_dataset")
+    dataset_ids: List[str] = list(bc.get("dataset_ids") or [])
+
+    tasks: List[Dict[str, str]] = []
+    for dataset_id in dataset_ids:
+        try:
+            dm = datasets.get_manager(dataset_id)
+        except DatasetNotFoundError:
+            continue
+        task_pairs = None if task_ids_by_dataset is None else task_ids_by_dataset.get(dataset_id) or []
+        for chart, chart_tasks in dm.list_runnable_tasks(
+            bc.get("input_types"), bc.get("prompt_level"), task_pairs
+        ):
+            tasks.extend(
+                {"dataset_id": dataset_id, "chart_id": chart.chart_id, "task_id": t.task_id}
+                for t in chart_tasks
+            )
+    return {"run_id": run_id, "dataset_ids": dataset_ids, "tasks": tasks}
 
 
 @router.post("/benchmark/tasks/{dataset_id}/{chart_id}/{task_id}/manual-evaluation/questions")

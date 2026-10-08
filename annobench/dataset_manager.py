@@ -280,6 +280,37 @@ class DatasetManager:
         
         return tasks
 
+    def list_runnable_tasks(
+        self,
+        input_types: list[str] | None,
+        prompt_level: str | None,
+        task_pairs: list[list[str]] | None = None,
+    ) -> list[tuple[ChartInfo, list[TaskInfo]]]:
+        """
+        List the tasks a benchmark run executes, grouped by chart in run order.
+
+        Args:
+            input_types: Charts must provide at least one of these inputs (None = any).
+            prompt_level: Tasks must define a prompt at this level (None/empty = any).
+            task_pairs: Optional [chart_id, task_id] whitelist (None = all tasks).
+
+        Returns:
+            (chart, tasks) pairs for charts with at least one runnable task.
+        """
+        allowed = {(p[0], p[1]) for p in task_pairs} if task_pairs is not None else None
+        selected: list[tuple[ChartInfo, list[TaskInfo]]] = []
+        for chart in self.list_charts():
+            if not self.get_chart_inputs(chart.chart_id, input_types or None):
+                continue
+            tasks = self.list_tasks(chart.chart_id)
+            if allowed is not None:
+                tasks = [t for t in tasks if (chart.chart_id, t.task_id) in allowed]
+            if prompt_level:
+                tasks = [t for t in tasks if any(p.get("level") == prompt_level for p in t.prompts)]
+            if tasks:
+                selected.append((chart, tasks))
+        return selected
+
     def get_task(self, chart_id: str, task_id: str) -> TaskInfo:
         """
         Get a specific task by chart and task ID.
