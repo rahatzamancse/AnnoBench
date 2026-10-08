@@ -1,4 +1,4 @@
-import type { AnalysisResult, ScoringRubrics } from '$lib/stores.svelte';
+import type { AnalysisResult, ScoringRubrics } from '#lib/stores.svelte.js';
 
 export type EvaluatorSampleMode = 'mean' | 'all';
 

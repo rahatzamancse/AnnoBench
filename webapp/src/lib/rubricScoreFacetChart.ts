@@ -2,7 +2,7 @@ import type {
 	FacetBin,
 	RubricScoreFacetModel,
 	RubricScoreFacetRow
-} from '$lib/rubricScoreFacetData';
+} from '#lib/rubricScoreFacetData.js';
 
 /** Default chart scale: plot targets, cell bounds, and gap (fonts/margins derive from cell size). */
 const FACET_DEFAULT = {

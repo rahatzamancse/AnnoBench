@@ -13,12 +13,12 @@
 		BarChart3
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
-	import { API_BASE, GOD_MODE } from '$lib/utils';
-	import { scoringRubricsState, loadScoringRubrics } from '$lib/stores.svelte';
-	import { computeAgreementStats, type AgreementResult } from '$lib/agreement';
-	import { buildAgreementHeatmapSpec } from '$lib/agreementCharts';
-	import D3Chart from '$lib/components/D3Chart.svelte';
-	import type { ChartTheme } from '$lib/d3/chartTypes';
+	import { API_BASE, GOD_MODE } from '#lib/utils.js';
+	import { scoringRubricsState, loadScoringRubrics } from '#lib/stores.svelte.js';
+	import { computeAgreementStats, type AgreementResult } from '#lib/agreement.js';
+	import { buildAgreementHeatmapSpec } from '#lib/agreementCharts.js';
+	import D3Chart from '#lib/components/D3Chart.svelte';
+	import type { ChartTheme } from '#lib/d3/chartTypes.js';
 
 	const REVISIT_HEATMAP_THEME: ChartTheme = {
 		textPrimary: '#ffffff',

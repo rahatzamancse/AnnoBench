@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { API_BASE } from '$lib/utils';
+	import { API_BASE } from '#lib/utils.js';
 	import {
 		AlertTriangle,
 		Trash2,

@@ -21,7 +21,7 @@
 		datasetApiBase,
 		lightbox,
 		naturalCompare
-	} from '$lib/utils';
+	} from '#lib/utils.js';
 	import {
 		datasetsState,
 		loadDatasets,
@@ -41,11 +41,11 @@
 		type TaskResult,
 		type LLMConfig,
 		type ChartInfo
-	} from '$lib/stores.svelte';
-	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
-	import ModelConfigModal from '$lib/components/ModelConfigModal.svelte';
-	import FullPromptModal from '$lib/components/FullPromptModal.svelte';
-	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
+	} from '#lib/stores.svelte.js';
+	import TaskResultRow from '#lib/components/TaskResultRow.svelte';
+	import ModelConfigModal from '#lib/components/ModelConfigModal.svelte';
+	import FullPromptModal from '#lib/components/FullPromptModal.svelte';
+	import VLMJudgeModal from '#lib/components/VLMJudgeModal.svelte';
 
 	const PLAYGROUND_RUN_ID = 'playground';
 
@@ -401,7 +401,8 @@
 		}
 	}
 
-	afterNavigate(({ to }) => {
+	afterNavigate(({ to, shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		if (to?.url.pathname !== '/playground') return;
 		applyPlaygroundSearchParams();
 	});
@@ -507,10 +508,10 @@
 									{model.model_name}
 								</p>
 								<p class="text-xs text-[var(--text-muted)]">
-									{model.provider}
-									&middot;
-									{model.supports_vision ? 'Vision' : 'Text'}
-									{#if model.supports_raster_generation}&middot; Raster gen{/if}
+									{model.provider} · {model.supports_vision ? 'Vision' : 'Text'}
+									{#if model.supports_raster_generation}
+										· Raster gen
+									{/if}
 								</p>
 							</div>
 						</div>
@@ -617,7 +618,7 @@
 		<!-- I/O + description -->
 		<div class="glass space-y-5 rounded-xl p-6">
 			<h2 class="text-sm font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-				Inputs &amp; description
+				Inputs & description
 			</h2>
 			<div>
 				<p class="mb-2 text-xs text-[var(--text-muted)]">Input types</p>

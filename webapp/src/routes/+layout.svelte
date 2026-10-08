@@ -29,7 +29,7 @@
 		setTheme,
 		toggleTheme,
 		type Theme
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
@@ -250,7 +250,7 @@
 								if (target.value) {
 									selectDataset(target.value);
 									if (currentPath.startsWith('/charts')) {
-										goto(`/charts/${target.value}`, { replaceState: true });
+										goto(`/charts/${target.value}`, { replace: true });
 									}
 								}
 							}}

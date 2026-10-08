@@ -10,8 +10,8 @@
 		ChevronRight,
 		Activity
 	} from '@lucide/svelte';
-	import type { AnalysisResult, RunSummary } from '$lib/stores.svelte';
-	import { taskResultKey, taskResultKeyFromResult } from '$lib/utils';
+	import type { AnalysisResult, RunSummary } from '#lib/stores.svelte.js';
+	import { taskResultKey, taskResultKeyFromResult } from '#lib/utils.js';
 
 	let {
 		results,

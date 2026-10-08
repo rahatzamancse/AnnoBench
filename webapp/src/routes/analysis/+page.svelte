@@ -12,8 +12,8 @@
 		Layers,
 		Users
 	} from '@lucide/svelte';
-	import FilterSelection from '$lib/components/FilterSelection.svelte';
-	import { taskKey, taskResultKeyFromResult } from '$lib/utils';
+	import FilterSelection from '#lib/components/FilterSelection.svelte';
+	import { taskKey, taskResultKeyFromResult } from '#lib/utils.js';
 	import { goto } from '$app/navigation';
 	import {
 		analysisState,
@@ -28,35 +28,35 @@
 		type AnalysisResult,
 		type PreviewTaskItem,
 		scoringRubricsState
-	} from '$lib/stores.svelte';
-	import D3Chart from '$lib/components/D3Chart.svelte';
+	} from '#lib/stores.svelte.js';
+	import D3Chart from '#lib/components/D3Chart.svelte';
 	import type {
 		BoxCellSpec,
 		BoxplotChartSpec,
 		ChartSpec,
 		ViolinCellSpec,
 		ViolinChartSpec
-	} from '$lib/d3/chartTypes';
+	} from '#lib/d3/chartTypes.js';
 	import {
 		DIMENSION_LABELS,
 		compareChartDescriptionLevelKey,
 		type DimensionKey
-	} from '$lib/constants';
+	} from '#lib/constants.js';
 	import {
 		buildVlmJudgeRatingsFromResults,
 		computeAgreementStats,
 		type AgreementResult
-	} from '$lib/agreement';
-	import AgreementMetricsSection from '$lib/components/AgreementMetricsSection.svelte';
-	import VlmJudgeVsManualSection from '$lib/components/VlmJudgeVsManualSection.svelte';
+	} from '#lib/agreement.js';
+	import AgreementMetricsSection from '#lib/components/AgreementMetricsSection.svelte';
+	import VlmJudgeVsManualSection from '#lib/components/VlmJudgeVsManualSection.svelte';
 	import {
 		metricsForPairs,
 		rankVlmManualRows,
 		type VlmManualMetricRow
-	} from '$lib/vlmHumanComparison';
-	import { buildRubricScoreFacetData } from '$lib/rubricScoreFacetData';
-	import RubricScoreFacetHeatmaps from '$lib/components/RubricScoreFacetHeatmaps.svelte';
-	import RubricScoreFacetStackedBars from '$lib/components/RubricScoreFacetStackedBars.svelte';
+	} from '#lib/vlmHumanComparison.js';
+	import { buildRubricScoreFacetData } from '#lib/rubricScoreFacetData.js';
+	import RubricScoreFacetHeatmaps from '#lib/components/RubricScoreFacetHeatmaps.svelte';
+	import RubricScoreFacetStackedBars from '#lib/components/RubricScoreFacetStackedBars.svelte';
 	import {
 		type EvaluatorScoreContext,
 		collectRubricSamples,
@@ -67,7 +67,7 @@
 		vlmRubricSamples,
 		resultIsScorableManual,
 		resultIsScorableVlm
-	} from '$lib/analysisEvaluatorScores';
+	} from '#lib/analysisEvaluatorScores.js';
 
 	// ── Theme-aware chart colors (canvas can't use CSS variables) ────
 	const isDark = $derived(themeState.value === 'dark');

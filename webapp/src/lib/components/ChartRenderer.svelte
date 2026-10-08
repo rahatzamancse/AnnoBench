@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { AlertTriangle, Loader2 } from '@lucide/svelte';
-	import { datasetApiBase } from '$lib/utils';
-	import { datasetsState } from '$lib/stores.svelte';
+	import { datasetApiBase } from '#lib/utils.js';
+	import { datasetsState } from '#lib/stores.svelte.js';
 
 	interface Props {
 		format: 'svg' | 'vegalite' | 'vega' | 'd3' | 'ggplot2';

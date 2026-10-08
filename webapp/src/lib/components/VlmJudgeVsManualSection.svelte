@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { agreementCoefficientClass, agreementMadClass } from '$lib/agreementCharts';
-	import type { VlmManualMetricRow } from '$lib/vlmHumanComparison';
+	import { agreementCoefficientClass, agreementMadClass } from '#lib/agreementCharts.js';
+	import type { VlmManualMetricRow } from '#lib/vlmHumanComparison.js';
 
 	let {
 		rubrics,

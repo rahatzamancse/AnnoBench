@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { datasetsState, loadDatasets } from '$lib/stores.svelte';
+	import { datasetsState, loadDatasets } from '#lib/stores.svelte.js';
 
 	onMount(() => {
 		loadDatasets().then(() => {
 			const target = datasetsState.selectedDatasetId ?? datasetsState.datasets[0]?.dataset_id;
 			if (target) {
-				goto(`/charts/${target}`, { replaceState: true });
+				goto(`/charts/${target}`, { replace: true });
 			}
 		});
 	});

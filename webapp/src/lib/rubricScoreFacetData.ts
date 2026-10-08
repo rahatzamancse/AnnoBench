@@ -1,9 +1,9 @@
-import type { AnalysisResult, ScoringRubrics } from '$lib/stores.svelte';
+import type { AnalysisResult, ScoringRubrics } from '#lib/stores.svelte.js';
 import {
 	type EvaluatorScoreContext,
 	manualRubricSamples,
 	vlmRubricSamples
-} from '$lib/analysisEvaluatorScores';
+} from '#lib/analysisEvaluatorScores.js';
 
 export interface FacetBin {
 	score: number;

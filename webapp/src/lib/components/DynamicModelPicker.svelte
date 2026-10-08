@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Loader2, RefreshCw } from '@lucide/svelte';
-	import type { ProviderModel, ProviderRasterGenModel } from '$lib/stores.svelte';
+	import type { ProviderModel, ProviderRasterGenModel } from '#lib/stores.svelte.js';
 
 	type CatalogModel = ProviderModel | ProviderRasterGenModel;
 

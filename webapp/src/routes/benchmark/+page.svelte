@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import {
 		Play,
@@ -26,7 +27,10 @@
 		Plus,
 		Pencil,
 		Trash2,
-		ArrowRightLeft
+		ArrowRightLeft,
+		Bookmark,
+		BookmarkCheck,
+		BookmarkPlus
 	} from '@lucide/svelte';
 	import {
 		benchmarkState,
@@ -35,6 +39,10 @@
 		addBenchmarkModel,
 		removeBenchmarkModel,
 		updateBenchmarkModel,
+		savedModelsState,
+		loadSavedModels,
+		addSavedModel,
+		sameLLMConfig,
 		datasetsState,
 		runsState,
 		activeRunsState,
@@ -75,7 +83,7 @@
 		initParticipantId,
 		configState,
 		loadConfig
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import {
 		batchParentBenchmarkRunId,
 		benchmarkTaskRowUiKey,
@@ -84,14 +92,14 @@
 		formatTimestamp,
 		getTagColor,
 		getTagLabel
-	} from '$lib/utils';
-	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
-	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
-	import CostConfirmationModal from '$lib/components/CostConfirmationModal.svelte';
-	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
-	import FullPromptModal from '$lib/components/FullPromptModal.svelte';
-	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
-	import ModelConfigModal from '$lib/components/ModelConfigModal.svelte';
+	} from '#lib/utils.js';
+	import ManualEvaluator from '#lib/components/ManualEvaluator.svelte';
+	import TaskResultRow from '#lib/components/TaskResultRow.svelte';
+	import CostConfirmationModal from '#lib/components/CostConfirmationModal.svelte';
+	import VLMJudgeModal from '#lib/components/VLMJudgeModal.svelte';
+	import FullPromptModal from '#lib/components/FullPromptModal.svelte';
+	import RunConfigTags from '#lib/components/RunConfigTags.svelte';
+	import ModelConfigModal from '#lib/components/ModelConfigModal.svelte';
 
 	let selectedDatasetIds = $state<string[]>([]);
 	let inputTypes = $state<string[]>(['vegalite']);
@@ -156,6 +164,7 @@
 	// Model config modal
 	let showModelConfigModal = $state(false);
 	let editingModelIndex = $state<number | null>(null);
+	let showSavedModels = $state(false);
 
 	// Collapsible model sections
 	let collapsedModelSections = $state<Record<string, boolean>>({});
@@ -259,6 +268,7 @@
 	const availableOutputTypes = $derived(configState.config?.input_types ?? []);
 
 	onMount(async () => {
+		loadSavedModels();
 		loadProviders();
 		loadScoringRubrics();
 		loadConfig();
@@ -497,11 +507,9 @@
 			(sourceRunSelection?.tasks ?? []).map((t) => makeTaskKey(t.dataset_id, t.chart_id, t.task_id))
 		)
 	);
-
 	const sourceRunTasksInSelectedDatasets = $derived(
 		(sourceRunSelection?.tasks ?? []).filter((t) => selectedDatasetIds.includes(t.dataset_id))
 	);
-
 	const sourceRunUnselectedDatasetIds = $derived(
 		(sourceRunSelection?.dataset_ids ?? []).filter(
 			(id) =>
@@ -902,7 +910,7 @@
 
 	function syncRunUrl(runId: string | null) {
 		const target = runId ? `/benchmark?run=${encodeURIComponent(runId)}` : '/benchmark';
-		goto(target, { replaceState: true, noScroll: true, keepFocus: true });
+		goto(target, { replace: true, reset: false });
 	}
 
 	function handleReset() {
@@ -948,6 +956,12 @@
 	function handleModelCancel() {
 		showModelConfigModal = false;
 		editingModelIndex = null;
+	}
+	function isInBenchmark(config: LLMConfig): boolean {
+		return benchmarkModelsState.some((m) => sameLLMConfig(m, config));
+	}
+	function isSaved(config: LLMConfig): boolean {
+		return savedModelsState.models.some((m) => sameLLMConfig(m.config, config));
 	}
 
 	function toggleModelSection(runId: string) {
@@ -1188,14 +1202,81 @@
 			<div>
 				<div class="mb-3 flex items-center justify-between">
 					<h3 class="text-sm font-medium text-[var(--text-muted)]">Models</h3>
-					<button
-						onclick={openAddModel}
-						class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/20"
-					>
-						<Plus class="h-3.5 w-3.5" />
-						Add Model
-					</button>
+					<div class="flex items-center gap-2">
+						<button
+							onclick={() => (showSavedModels = !showSavedModels)}
+							class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors {showSavedModels
+								? 'border-[var(--color-aurora-purple)]/50 bg-[var(--color-aurora-purple)]/20 text-[var(--color-aurora-purple)]'
+								: 'border-[var(--color-aurora-purple)]/30 bg-[var(--color-aurora-purple)]/10 text-[var(--color-aurora-purple)] hover:bg-[var(--color-aurora-purple)]/20'}"
+						>
+							<Bookmark class="h-3.5 w-3.5" />
+							Saved Models
+							<span class="rounded-full bg-[var(--color-aurora-purple)]/20 px-1.5 text-[10px]">
+								{savedModelsState.models.length}
+							</span>
+						</button>
+						<button
+							onclick={openAddModel}
+							class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-aurora-cyan)]/30 bg-[var(--color-aurora-cyan)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-aurora-cyan)] transition-colors hover:bg-[var(--color-aurora-cyan)]/20"
+						>
+							<Plus class="h-3.5 w-3.5" />
+							Add Model
+						</button>
+					</div>
 				</div>
+
+				{#if showSavedModels}
+					<div
+						class="mb-3 rounded-lg border border-[var(--color-aurora-purple)]/30 bg-[var(--bg-primary)] p-3"
+					>
+						<div class="mb-2 flex items-center justify-between">
+							<p class="text-xs text-[var(--text-muted)]">
+								Models stored in this browser. Click one to add it to this run.
+							</p>
+							<a
+								href={resolve('settings')}
+								class="text-xs text-[var(--color-aurora-purple)] hover:underline">Manage</a
+							>
+						</div>
+						{#if savedModelsState.models.length === 0}
+							<p class="py-2 text-center text-xs text-[var(--text-muted)]">
+								No saved models yet. Use the bookmark button on a configured model, or add models in
+								Settings.
+							</p>
+						{:else}
+							<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+								{#each savedModelsState.models as saved (saved.id)}
+									{@const added = isInBenchmark(saved.config)}
+									<button
+										onclick={() => addBenchmarkModel(saved.config)}
+										disabled={added}
+										class="flex items-center gap-3 rounded-lg border p-2.5 text-left transition-all {added
+											? 'cursor-default border-[var(--color-aurora-purple)]/40 bg-[var(--color-aurora-purple)]/10'
+											: 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)]'}"
+									>
+										<div class="min-w-0 flex-1">
+											<p class="truncate text-sm font-medium text-[var(--text-primary)]">
+												{saved.config.model_name}
+											</p>
+											<p class="truncate text-xs text-[var(--text-muted)]">
+												{saved.config.provider} · temp {saved.config.temperature}
+
+												{#if saved.config.supports_raster_generation}
+													· Raster Gen
+												{/if}
+											</p>
+										</div>
+										{#if added}
+											<Check class="h-4 w-4 shrink-0 text-[var(--color-aurora-purple)]" />
+										{:else}
+											<Plus class="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+										{/if}
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
 
 				{#if benchmarkModelsState.length === 0}
 					<div
@@ -1204,7 +1285,7 @@
 						<Zap class="mx-auto mb-2 h-8 w-8 text-[var(--text-muted)] opacity-50" />
 						<p class="text-sm text-[var(--text-muted)]">No models configured</p>
 						<p class="mt-1 text-xs text-[var(--text-muted)]">
-							Click "Add Model" to configure an LLM for benchmarking
+							Click "Add Model" to configure an LLM, or pick one from "Saved Models"
 						</p>
 					</div>
 				{:else}
@@ -1222,12 +1303,31 @@
 											{model.model_name}
 										</p>
 										<p class="text-xs text-[var(--text-muted)]">
-											{model.provider} &middot; {model.supports_vision ? 'Vision' : 'Text only'}
-											{#if model.supports_raster_generation}&middot; Raster Gen{/if}
+											{model.provider} · {model.supports_vision ? 'Vision' : 'Text only'}
+
+											{#if model.supports_raster_generation}
+												· Raster Gen
+											{/if}
 										</p>
 									</div>
 								</div>
 								<div class="flex shrink-0 items-center gap-1.5 self-end">
+									{#if isSaved(model)}
+										<span
+											title="Saved in browser"
+											class="rounded-md p-1.5 text-[var(--color-aurora-purple)]"
+										>
+											<BookmarkCheck class="h-3.5 w-3.5" />
+										</span>
+									{:else}
+										<button
+											onclick={() => addSavedModel(model)}
+											title="Save in browser"
+											class="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--color-aurora-purple)]/10 hover:text-[var(--color-aurora-purple)]"
+										>
+											<BookmarkPlus class="h-3.5 w-3.5" />
+										</button>
+									{/if}
 									<button
 										onclick={() => openEditModel(i)}
 										class="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -1281,7 +1381,7 @@
 							onclick={selectAllDatasets}
 							class="text-xs text-[var(--color-aurora-cyan)] hover:underline">Select All</button
 						>
-						<span class="text-[var(--text-primary)]/20">&middot;</span>
+						<span class="text-[var(--text-primary)]/20">·</span>
 						<button
 							onclick={clearDatasets}
 							class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -1315,7 +1415,7 @@
 								<div class="min-w-0 flex-1">
 									<p class="truncate text-sm font-medium text-[var(--text-primary)]">{ds.name}</p>
 									<p class="truncate text-xs text-[var(--text-muted)]">
-										{ds.chart_count} charts &middot; {ds.task_count} tasks
+										{ds.chart_count} charts · {ds.task_count} tasks
 									</p>
 								</div>
 								{#if isSelected}<Check class="h-4 w-4 text-cyan-400" />{/if}
@@ -1552,6 +1652,7 @@
 							<p class="text-xs text-[var(--text-muted)]">
 								{tasksToRun.length} of the run's {sourceRunSelection.tasks.length} task(s) selected
 							</p>
+
 							{#if sourceRunUnselectedDatasetIds.length > 0 || (skipped > 0 && !previewLoading)}
 								<div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
 									<ul class="list-inside list-disc text-xs text-amber-300/80">
@@ -1583,11 +1684,13 @@
 					{@const allGrouped = getPreviewTasksGrouped()}
 					<div class="mt-3">
 						<div class="mb-2 flex items-center justify-between">
-							<span class="text-xs text-[var(--text-muted)]"
-								>{manualSelectedKeys.size} of {availableTasks.length} available selected{#if unavailableCount > 0}
-									&middot; <span class="text-amber-400">{unavailableCount} unavailable</span
-									>{/if}</span
-							>
+							<span class="text-xs text-[var(--text-muted)]">
+								{manualSelectedKeys.size} of {availableTasks.length} available selected{#if unavailableCount > 0}
+									·
+									<span class="text-amber-400">{unavailableCount} unavailable</span>
+								{/if}
+							</span>
+
 							<div class="flex gap-2">
 								<button
 									onclick={selectAllManual}
@@ -1734,11 +1837,13 @@
 							Tasks to Run
 							{#if previewLoading}<Loader2 class="ml-2 inline h-3.5 w-3.5 animate-spin" />{/if}
 						</h3>
-						<span class="text-xs text-[var(--text-muted)]"
-							>{tasksToRun.length} task(s) will run{#if unavailableCount > 0 && !showsOnlyTasksToRun}
-								&middot; <span class="text-amber-400">{unavailableCount} unavailable</span
-								>{/if}</span
-						>
+
+						<span class="text-xs text-[var(--text-muted)]">
+							{tasksToRun.length} task(s) will run{#if unavailableCount > 0 && !showsOnlyTasksToRun}
+								·
+								<span class="text-amber-400">{unavailableCount} unavailable</span>
+							{/if}
+						</span>
 					</div>
 					{#if previewDisplayTasks.length > 0}
 						{@const grouped = (() => {
@@ -1817,7 +1922,7 @@
 					class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-aurora-cyan)] to-[var(--color-aurora-purple)] px-6 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
 				>
 					<Play class="h-4 w-4" />
-					Run Benchmark ({tasksToRun.length} tasks &times; {benchmarkModelsState.length} model{benchmarkModelsState.length !==
+					Run Benchmark ({tasksToRun.length} tasks × {benchmarkModelsState.length} model{benchmarkModelsState.length !==
 					1
 						? 's'
 						: ''})
@@ -1943,8 +2048,9 @@
 									<Clock class="h-4 w-4" />{formatSeconds(modelRun.durationSeconds)}
 								</span>
 							{/if}
+
 							<span class="text-sm text-[var(--text-muted)]"
-								>{modelRun.results.length} results &middot; {pct}%</span
+								>{modelRun.results.length} results · {pct}%</span
 							>
 						</div>
 					</button>
@@ -2115,10 +2221,14 @@
 			</p>
 			{#if runsState.runs.length > 0}
 				<p class="text-sm text-[var(--text-muted)]">
-					Or load a previous run from the <button
+					Or load a previous run from the
+
+					<button
 						onclick={() => (showHistory = true)}
 						class="text-[var(--color-aurora-cyan)] hover:underline">History</button
-					>.
+					>
+
+					.
 				</p>
 			{/if}
 		</div>

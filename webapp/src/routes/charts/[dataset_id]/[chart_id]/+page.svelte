@@ -33,7 +33,7 @@
 		formatSeconds,
 		formatTimestamp,
 		getCodeLanguage
-	} from '$lib/utils';
+	} from '#lib/utils.js';
 	import {
 		chartsState,
 		datasetsState,
@@ -64,15 +64,15 @@
 		runVlmJudgeForTask,
 		setVlmJudgeSelection,
 		type LLMConfig
-	} from '$lib/stores.svelte';
-	import CodeViewer from '$lib/components/CodeViewer.svelte';
-	import ChartRenderer from '$lib/components/ChartRenderer.svelte';
-	import TaskResultRow from '$lib/components/TaskResultRow.svelte';
-	import ManualEvaluator from '$lib/components/ManualEvaluator.svelte';
-	import VLMJudgeModal from '$lib/components/VLMJudgeModal.svelte';
-	import D3Chart from '$lib/components/D3Chart.svelte';
-	import type { ChartSpec } from '$lib/d3/chartTypes';
-	import { DIMENSION_LABELS, type DimensionKey } from '$lib/constants';
+	} from '#lib/stores.svelte.js';
+	import CodeViewer from '#lib/components/CodeViewer.svelte';
+	import ChartRenderer from '#lib/components/ChartRenderer.svelte';
+	import TaskResultRow from '#lib/components/TaskResultRow.svelte';
+	import ManualEvaluator from '#lib/components/ManualEvaluator.svelte';
+	import VLMJudgeModal from '#lib/components/VLMJudgeModal.svelte';
+	import D3Chart from '#lib/components/D3Chart.svelte';
+	import type { ChartSpec } from '#lib/d3/chartTypes.js';
+	import { DIMENSION_LABELS, type DimensionKey } from '#lib/constants.js';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartId = $derived(page.params.chart_id ?? '');

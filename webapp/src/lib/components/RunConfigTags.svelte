@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RunSummary } from '$lib/stores.svelte';
+	import type { RunSummary } from '#lib/stores.svelte.js';
 
 	interface Props {
 		run: RunSummary;

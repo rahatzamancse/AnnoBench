@@ -216,7 +216,7 @@ class TaskExecutor:
         Args:
             input_type: Type of input (svg, vegalite, vega, d3, ggplot2).
             content: The code content to render.
-            base_dir: Directory for the temp HTML so relative data paths resolve.
+            base_dir: Directory relative data paths in the code resolve against.
         
         Returns:
             Tuple of (path_to_png | None, error_message | None).

@@ -11,9 +11,7 @@ Requirements:
 import asyncio
 import functools
 import http.server
-import os
 import socketserver
-import tempfile
 import threading
 from pathlib import Path
 from typing import List, Optional
@@ -24,8 +22,29 @@ from . import RendererFactory
 from .base_renderer import BaseRenderer, RendererResult
 
 
-class _QuietHTTPHandler(http.server.SimpleHTTPRequestHandler):
-    """HTTP handler that suppresses all request logging."""
+class _RenderHTTPHandler(http.server.SimpleHTTPRequestHandler):
+    """Serves the in-memory render page at ``PAGE_PATH`` and, when enabled,
+    static files from ``directory``. Request logging is suppressed."""
+
+    PAGE_PATH = "/__annobench_render__.html"
+
+    def __init__(self, *args, page_html: bytes, serve_files: bool, **kwargs):
+        self._page_html = page_html
+        self._serve_files = serve_files
+        super().__init__(*args, **kwargs)
+
+    def do_GET(self):
+        if self.path.split("?", 1)[0] == self.PAGE_PATH:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(self._page_html)))
+            self.end_headers()
+            self.wfile.write(self._page_html)
+        elif self._serve_files:
+            super().do_GET()
+        else:
+            self.send_error(404)
+
     def log_message(self, format, *args):
         pass
 
@@ -114,11 +133,10 @@ class D3Renderer(BaseRenderer):
             code: D3.js JavaScript code.
             width: Output width in pixels.
             height: Output height in pixels.
-            base_dir: Directory to write the temp HTML into so that relative
-                      data paths (e.g. ``data/cars.json``) resolve correctly.
-                      When provided, a temporary HTTP server serves the directory
-                      so that ``fetch()`` / ``d3.json()`` etc. work.
-                      Falls back to the system temp directory when *None*.
+            base_dir: Directory whose files are served alongside the page so
+                      that relative data paths (e.g. ``data/cars.json``) used
+                      by ``fetch()`` / ``d3.json()`` etc. resolve. Nothing is
+                      written to it.
 
         Returns:
             RendererResult with PNG data or error.
@@ -141,44 +159,27 @@ class D3Renderer(BaseRenderer):
                 topojson_source = await asyncio.to_thread(_fetch_topojson_library)
             html_content = self._create_html_page(code, width, height, d3_source=d3_source, topojson_source=topojson_source)
 
-            # Write temp HTML in base_dir when provided so relative data
-            # paths in the D3 code resolve against the chart's directory.
-            temp_dir: str | None = None
-            if base_dir is not None:
-                bd = Path(base_dir)
-                if bd.is_dir():
-                    temp_dir = str(bd)
+            # The page is served from memory so nothing is written to the
+            # (possibly read-only) chart directory; relative data paths
+            # (d3.json, d3.csv, …) are served from base_dir over HTTP because
+            # Chromium's Fetch API does not support file:// URLs.
+            data_dir: str | None = None
+            if base_dir is not None and Path(base_dir).is_dir():
+                data_dir = str(base_dir)
 
-            with tempfile.NamedTemporaryFile(
-                mode='w', 
-                suffix='.html', 
-                delete=False,
-                encoding='utf-8',
-                dir=temp_dir,
-            ) as f:
-                f.write(html_content)
-                html_path = f.name
-
-            # Chromium's Fetch API does not support file:// URLs, so when
-            # serving from a chart directory we spin up a temporary HTTP
-            # server so that relative data paths (d3.json, d3.csv, …) work.
-            use_http = temp_dir is not None
-            httpd = None
-            http_thread = None
+            handler_cls = functools.partial(
+                _RenderHTTPHandler,
+                page_html=html_content.encode("utf-8"),
+                serve_files=data_dir is not None,
+                directory=data_dir,
+            )
+            httpd = socketserver.TCPServer(("127.0.0.1", 0), handler_cls)
+            port = httpd.server_address[1]
+            http_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            http_thread.start()
+            page_url = f"http://127.0.0.1:{port}{_RenderHTTPHandler.PAGE_PATH}"
 
             try:
-                if use_http:
-                    handler_cls = functools.partial(
-                        _QuietHTTPHandler, directory=temp_dir,
-                    )
-                    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler_cls)
-                    port = httpd.server_address[1]
-                    http_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-                    http_thread.start()
-                    page_url = f"http://127.0.0.1:{port}/{os.path.basename(html_path)}"
-                else:
-                    page_url = f"file://{html_path}"
-
                 async with async_playwright() as p:
                     browser = await p.chromium.launch(headless=True)
                     
@@ -245,14 +246,9 @@ class D3Renderer(BaseRenderer):
                 )
 
             finally:
-                if httpd is not None:
-                    httpd.shutdown()
-                if http_thread is not None:
-                    http_thread.join(timeout=5)
-                try:
-                    os.unlink(html_path)
-                except Exception:
-                    pass
+                httpd.shutdown()
+                httpd.server_close()
+                http_thread.join(timeout=5)
 
         except Exception as e:
             error_msg = str(e)

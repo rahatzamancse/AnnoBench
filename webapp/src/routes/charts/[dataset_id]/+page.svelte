@@ -23,14 +23,14 @@
 		selectDataset,
 		configState,
 		loadConfig
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import {
 		datasetApiBase,
 		getTagColor,
 		getTagLabel,
 		groupTagsByPrefix,
 		getTagDistributionGroups
-	} from '$lib/utils';
+	} from '#lib/utils.js';
 
 	let datasetId = $derived(page.params.dataset_id ?? '');
 	let chartApiBase = $derived(datasetId ? datasetApiBase(datasetId) : '');

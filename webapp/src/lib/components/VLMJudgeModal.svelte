@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { X, Play, Eye, EyeOff, Zap, Server, Thermometer, CircleAlert } from '@lucide/svelte';
-	import type { LLMConfig, ProviderModel, ProviderRasterGenModel } from '$lib/stores.svelte';
+	import type { LLMConfig, ProviderModel, ProviderRasterGenModel } from '#lib/stores.svelte.js';
 	import {
 		vlmJudgeState,
 		providersState,
@@ -9,7 +9,7 @@
 		loadDynamicModels,
 		catalogKey,
 		dynamicModelsState
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import DynamicModelPicker from './DynamicModelPicker.svelte';
 
 	interface Props {

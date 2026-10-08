@@ -22,11 +22,11 @@
 		MultipleChoiceConfig,
 		SingleChoiceConfig,
 		TaskResult
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import ChartRenderer from './ChartRenderer.svelte';
 	import CodeViewer from './CodeViewer.svelte';
-	import { API_BASE, datasetApiBase, lightbox, getCodeLanguage } from '$lib/utils';
-	import { datasetsState, configState } from '$lib/stores.svelte';
+	import { API_BASE, datasetApiBase, lightbox, getCodeLanguage } from '#lib/utils.js';
+	import { datasetsState, configState } from '#lib/stores.svelte.js';
 
 	type ParticipantEvaluation = {
 		manual_evaluation_results?: ManualEvaluationResult;

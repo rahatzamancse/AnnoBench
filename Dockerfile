@@ -90,7 +90,8 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/annobench-venv
 RUN uv sync --frozen --no-dev --no-editable --no-cache
 ENV PATH="/opt/annobench-venv/bin:${PATH}"
 
-# Install Playwright browsers (Python CLI)
+# Install Playwright browsers outside /root so the non-root backend user can launch them
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 RUN python -m playwright install chromium
 
 # Copy remaining application code

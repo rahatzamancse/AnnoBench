@@ -1,5 +1,5 @@
-import type { AgreementResult } from '$lib/agreement';
-import type { ChartTheme, HeatmapChartSpec } from '$lib/d3/chartTypes';
+import type { AgreementResult } from '#lib/agreement.js';
+import type { ChartTheme, HeatmapChartSpec } from '#lib/d3/chartTypes.js';
 
 /** Gradient for pairwise MAD heatmaps: low (blue) → high (red). */
 export const AGREEMENT_PAIRWISE_MAD_HEATMAP_COLORS = [

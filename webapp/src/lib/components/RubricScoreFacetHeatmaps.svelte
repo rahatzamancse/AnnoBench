@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Download } from '@lucide/svelte';
-	import type { RubricScoreFacetModel } from '$lib/rubricScoreFacetData';
-	import { downloadChartSvg } from '$lib/d3/exportChartSvg';
-	import { buildFacetChartSpec } from '$lib/rubricScoreFacetChart';
-	import RubricScoreFacetHeatmapSvg from '$lib/components/RubricScoreFacetHeatmapSvg.svelte';
+	import type { RubricScoreFacetModel } from '#lib/rubricScoreFacetData.js';
+	import { downloadChartSvg } from '#lib/d3/exportChartSvg.js';
+	import { buildFacetChartSpec } from '#lib/rubricScoreFacetChart.js';
+	import RubricScoreFacetHeatmapSvg from '#lib/components/RubricScoreFacetHeatmapSvg.svelte';
 
 	let {
 		model,

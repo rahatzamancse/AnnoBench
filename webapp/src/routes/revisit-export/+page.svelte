@@ -7,9 +7,9 @@
 		runsState,
 		loadRunsList,
 		type AnalysisResult
-	} from '$lib/stores.svelte';
-	import { API_BASE, taskResultKeyFromResult } from '$lib/utils';
-	import FilterSelection from '$lib/components/FilterSelection.svelte';
+	} from '#lib/stores.svelte.js';
+	import { API_BASE, taskResultKeyFromResult } from '#lib/utils.js';
+	import FilterSelection from '#lib/components/FilterSelection.svelte';
 
 	// ── Bound state from FilterSelection ─────────────────────────────
 	let selectedResults = $state<AnalysisResult[]>([]);

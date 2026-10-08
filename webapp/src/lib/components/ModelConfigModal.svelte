@@ -26,7 +26,7 @@
 		type ProviderMeta,
 		type ProviderModel,
 		type ProviderRasterGenModel
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import DynamicModelPicker from './DynamicModelPicker.svelte';
 
 	interface Props {

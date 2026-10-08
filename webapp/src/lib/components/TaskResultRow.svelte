@@ -19,13 +19,13 @@
 		MessageSquare,
 		BarChart3
 	} from '@lucide/svelte';
-	import { API_BASE, lightbox, GOD_MODE } from '$lib/utils';
-	import { scoringRubricsState, participantState, normalizeVlmScores } from '$lib/stores.svelte';
+	import { API_BASE, lightbox, GOD_MODE } from '#lib/utils.js';
+	import { scoringRubricsState, participantState, normalizeVlmScores } from '#lib/stores.svelte.js';
 	import type {
 		TaskResult,
 		StoredVLMEvaluation,
 		ManualEvaluationResponse
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 
 	interface Props {
 		result: TaskResult;

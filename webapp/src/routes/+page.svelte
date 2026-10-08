@@ -25,15 +25,15 @@
 		loadRunsList,
 		loadActiveRuns,
 		stopActiveRun
-	} from '$lib/stores.svelte';
+	} from '#lib/stores.svelte.js';
 	import {
 		API_BASE,
 		datasetApiBase,
 		formatSeconds,
 		formatTimestamp,
 		batchParentBenchmarkRunId
-	} from '$lib/utils';
-	import RunConfigTags from '$lib/components/RunConfigTags.svelte';
+	} from '#lib/utils.js';
+	import RunConfigTags from '#lib/components/RunConfigTags.svelte';
 
 	type DashboardAggregate = {
 		run_model_names: string[];

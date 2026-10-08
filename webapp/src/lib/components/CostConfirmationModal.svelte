@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { DollarSign, X, Play, Image, FileText, Cpu, Zap } from '@lucide/svelte';
-	import type { CostEstimate, LLMConfig } from '$lib/stores.svelte';
+	import type { CostEstimate, LLMConfig } from '#lib/stores.svelte.js';
 	import {
 		getModelPricing,
 		getRasterGenPricing,
 		calculateCost,
 		type CostBreakdown
-	} from '$lib/pricing';
+	} from '#lib/pricing.js';
 
 	interface Props {
 		estimates: CostEstimate[];

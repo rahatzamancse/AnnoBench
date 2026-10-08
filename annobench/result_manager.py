@@ -283,7 +283,7 @@ class RunSummary:
 
 
 # ======================================================================
-# Unified matching keys (mirrored in frontend $lib/utils.ts)
+# Unified matching keys (mirrored in frontend #lib/utils.ts)
 # ======================================================================
 
 def chart_key(dataset_id: str, chart_id: str) -> tuple[str, str]:

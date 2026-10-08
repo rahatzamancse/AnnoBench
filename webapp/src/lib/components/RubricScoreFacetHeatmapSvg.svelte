@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { FacetChartSpec } from '$lib/rubricScoreFacetChart';
-	import { HEATMAP_HUMAN_BASE_HEX, HEATMAP_VLM_BASE_HEX } from '$lib/rubricScoreFacetChart';
+	import type { FacetChartSpec } from '#lib/rubricScoreFacetChart.js';
+	import { HEATMAP_HUMAN_BASE_HEX, HEATMAP_VLM_BASE_HEX } from '#lib/rubricScoreFacetChart.js';
 
 	let {
 		spec,

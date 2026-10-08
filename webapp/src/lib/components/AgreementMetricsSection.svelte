@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { AgreementResult } from '$lib/agreement';
+	import type { AgreementResult } from '#lib/agreement.js';
 	import {
 		agreementCoefficientClass,
 		agreementMadClass,
 		buildAgreementHeatmapSpec
-	} from '$lib/agreementCharts';
-	import D3Chart from '$lib/components/D3Chart.svelte';
-	import type { ChartTheme } from '$lib/d3/chartTypes';
+	} from '#lib/agreementCharts.js';
+	import D3Chart from '#lib/components/D3Chart.svelte';
+	import type { ChartTheme } from '#lib/d3/chartTypes.js';
 
 	let {
 		title,

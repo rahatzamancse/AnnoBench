@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { X, ScrollText } from '@lucide/svelte';
 	import { marked } from 'marked';
-	import { themeState, type TaskResult } from '$lib/stores.svelte';
+	import { themeState, type TaskResult } from '#lib/stores.svelte.js';
 
 	interface Props {
 		task: TaskResult;

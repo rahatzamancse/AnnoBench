@@ -701,6 +701,49 @@ export function updateBenchmarkModel(index: number, config: LLMConfig) {
 	benchmarkModelsState[index] = { ...config };
 }
 
+// Model configs persisted in the browser (localStorage), including API keys
+export interface SavedModel {
+	id: string;
+	config: LLMConfig;
+}
+
+const SAVED_MODELS_KEY = 'saved_models';
+
+export const savedModelsState = $state<{ models: SavedModel[] }>({ models: [] });
+
+function persistSavedModels() {
+	localStorage.setItem(SAVED_MODELS_KEY, JSON.stringify(savedModelsState.models));
+}
+
+export function loadSavedModels() {
+	const raw = localStorage.getItem(SAVED_MODELS_KEY);
+	savedModelsState.models = raw ? (JSON.parse(raw) as SavedModel[]) : [];
+}
+
+export function addSavedModel(config: LLMConfig) {
+	const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+	savedModelsState.models.push({ id, config: { ...config } });
+	persistSavedModels();
+}
+
+export function updateSavedModel(id: string, config: LLMConfig) {
+	const entry = savedModelsState.models.find((m) => m.id === id);
+	if (!entry) return;
+	entry.config = { ...config };
+	persistSavedModels();
+}
+
+export function removeSavedModel(id: string) {
+	savedModelsState.models = savedModelsState.models.filter((m) => m.id !== id);
+	persistSavedModels();
+}
+
+export function sameLLMConfig(a: LLMConfig, b: LLMConfig): boolean {
+	return (Object.keys(DEFAULT_LLM_CONFIG) as (keyof LLMConfig)[]).every(
+		(k) => (a[k] ?? '') === (b[k] ?? '')
+	);
+}
+
 export const runsState = $state<{
 	runs: RunSummary[];
 	loading: boolean;

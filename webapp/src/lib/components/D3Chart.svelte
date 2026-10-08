@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Download } from '@lucide/svelte';
-	import type { ChartSpec } from '$lib/d3/chartTypes';
-	import { downloadChartSvg } from '$lib/d3/exportChartSvg';
-	import { mountChart } from '$lib/d3/renderChart';
+	import type { ChartSpec } from '#lib/d3/chartTypes.js';
+	import { downloadChartSvg } from '#lib/d3/exportChartSvg.js';
+	import { mountChart } from '#lib/d3/renderChart.js';
 
 	let {
 		spec,
