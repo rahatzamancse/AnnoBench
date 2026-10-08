@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { Download } from '@lucide/svelte';
 	import type { ChartSpec } from '#lib/d3/chartTypes.js';
 	import { downloadChartSvg } from '#lib/d3/exportChartSvg.js';
@@ -18,12 +17,15 @@
 		showExport?: boolean;
 	} = $props();
 
-	let container: HTMLDivElement | undefined = $state();
-	let tooltip: HTMLDivElement | undefined = $state();
-	let mounted = $state(false);
+	let container: HTMLDivElement | undefined;
+	let tooltip: HTMLDivElement | undefined;
 
 	function paint(animate: boolean) {
 		if (container && tooltip) mountChart(container, tooltip, spec, animate);
+	}
+
+	function handleWindowResize() {
+		paint(false);
 	}
 
 	function exportSvg() {
@@ -32,28 +34,30 @@
 		downloadChartSvg(svg, exportFilename);
 	}
 
-	onMount(() => {
-		mounted = true;
-	});
+	function setupChart(wrapper: HTMLDivElement) {
+		container = wrapper.querySelector('[data-chart-container]') ?? undefined;
+		tooltip = wrapper.querySelector('[data-chart-tooltip]') ?? undefined;
+		if (!container || !tooltip) return;
 
-	$effect(() => {
-		if (!container) return;
+		const observedContainer = container;
+		const observedTooltip = tooltip;
 		const ro = new ResizeObserver(() => paint(false));
-		ro.observe(container);
-		return () => ro.disconnect();
-	});
-
-	$effect(() => {
-		void spec;
-		void mounted;
-		if (!mounted || !container || !tooltip) return;
+		ro.observe(observedContainer);
 		paint(true);
-	});
+
+		return () => {
+			ro.disconnect();
+			if (container === observedContainer) container = undefined;
+			if (tooltip === observedTooltip) tooltip = undefined;
+		};
+	}
 </script>
 
-<div class="relative w-full overflow-hidden" style:height>
-	<div bind:this={container} class="absolute inset-0 z-0 min-h-[1px] min-w-[1px]"></div>
-	<div bind:this={tooltip} class="pointer-events-none absolute inset-0 z-[25]"></div>
+<svelte:window onresize={handleWindowResize} />
+
+<div class="relative w-full overflow-hidden" style:height {@attach setupChart}>
+	<div data-chart-container class="absolute inset-0 z-0 min-h-[1px] min-w-[1px]"></div>
+	<div data-chart-tooltip class="pointer-events-none absolute inset-0 z-[25]"></div>
 	{#if showExport}
 		<button
 			type="button"

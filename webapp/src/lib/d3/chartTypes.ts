@@ -95,6 +95,27 @@ export type BoxplotChartSpec = {
 	labelRotate?: number;
 };
 
+export type ScatterPointSpec = {
+	id: string;
+	label: string;
+	x: number;
+	y: number;
+	color: string;
+	inputPricePer1M: number;
+	outputPricePer1M: number;
+	sampleCount: number;
+};
+
+export type ScatterChartSpec = {
+	kind: 'scatter';
+	points: ScatterPointSpec[];
+	xAxisLabel: string;
+	yAxisLabel: string;
+	yMin: number;
+	yMax: number;
+	theme: ChartTheme;
+};
+
 export type ChartMargins = { top: number; right: number; bottom: number; left: number };
 
 export type HeatmapChartSpec = {
@@ -116,4 +137,9 @@ export type HeatmapChartSpec = {
 };
 
 export type ChartSpec =
-	EmptyChartSpec | GroupedBarChartSpec | ViolinChartSpec | BoxplotChartSpec | HeatmapChartSpec;
+	| EmptyChartSpec
+	| GroupedBarChartSpec
+	| ViolinChartSpec
+	| BoxplotChartSpec
+	| ScatterChartSpec
+	| HeatmapChartSpec;

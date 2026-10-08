@@ -6,6 +6,7 @@ import type {
 	EmptyChartSpec,
 	GroupedBarChartSpec,
 	HeatmapChartSpec,
+	ScatterChartSpec,
 	ViolinChartSpec
 } from './chartTypes';
 
@@ -23,6 +24,23 @@ function hideTooltip(el: HTMLDivElement) {
 	el.style.opacity = '0';
 	el.style.visibility = 'hidden';
 	el.innerHTML = '';
+}
+
+function escapeHtml(value: string): string {
+	return value
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;')
+		.replaceAll("'", '&#039;');
+}
+
+function formatUsdPer1M(value: number): string {
+	if (value === 0) return '$0';
+	if (value >= 100) return `$${d3.format(',.0f')(value)}`;
+	if (value >= 1) return `$${d3.format(',.2f')(value)}`;
+	if (value >= 0.01) return `$${d3.format(',.3f')(value)}`;
+	return `$${d3.format(',.4f')(value)}`;
 }
 
 function showTooltip(
@@ -810,6 +828,134 @@ function renderBoxplot(
 	}
 }
 
+function renderScatter(
+	svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
+	spec: ScatterChartSpec,
+	tooltipEl: HTMLDivElement,
+	container: HTMLDivElement,
+	w: number,
+	h: number
+) {
+	const M = { top: 24, right: 32, bottom: 64, left: 64 };
+	const { points, xAxisLabel, yAxisLabel, yMin, yMax, theme } = spec;
+	const innerW = Math.max(0, w - M.left - M.right);
+	const innerH = Math.max(0, h - M.top - M.bottom);
+	if (innerW < 20 || innerH < 20) return;
+
+	const maxPrice = d3.max(points, (point) => point.x) ?? 0;
+	const x = d3
+		.scaleLinear()
+		.domain([0, maxPrice > 0 ? maxPrice * 1.08 : 1])
+		.nice()
+		.range([0, innerW]);
+	const y = d3.scaleLinear().domain([yMin, yMax]).range([innerH, 0]);
+	const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+	const xAxisG = g.append('g').attr('transform', `translate(0,${innerH})`);
+	xAxisG.call(
+		d3
+			.axisBottom(x)
+			.ticks(Math.max(3, Math.min(6, Math.floor(innerW / 90))))
+			.tickFormat((value) => formatUsdPer1M(Number(value)))
+			.tickSizeOuter(0)
+	);
+	xAxisG.selectAll('path,line').attr('stroke', theme.axisLine);
+	xAxisG.selectAll('text').attr('fill', theme.textMuted).attr('font-size', 11);
+	xAxisG
+		.append('text')
+		.attr('x', innerW / 2)
+		.attr('y', 46)
+		.attr('fill', theme.textMuted)
+		.attr('font-size', 12)
+		.attr('text-anchor', 'middle')
+		.text(xAxisLabel);
+
+	const yAxisG = g.append('g');
+	yAxisG.call(
+		d3
+			.axisLeft(y)
+			.ticks(yMax - yMin)
+			.tickSize(-innerW)
+			.tickSizeOuter(0)
+	);
+	yAxisG.select('.domain').remove();
+	yAxisG.selectAll('line').attr('stroke', theme.gridLine).attr('stroke-dasharray', '4,4');
+	yAxisG.selectAll('text').attr('fill', theme.textMuted).attr('font-size', 11);
+	yAxisG
+		.append('text')
+		.attr('transform', 'rotate(-90)')
+		.attr('x', -innerH / 2)
+		.attr('y', -46)
+		.attr('fill', theme.textMuted)
+		.attr('font-size', 12)
+		.attr('text-anchor', 'middle')
+		.text(yAxisLabel);
+
+	const pointLayer = g.append('g').attr('class', 'scatter-points');
+	const hitLayer = g.append('g').attr('class', 'scatter-hits');
+
+	function applyPointFocus(activeId: string | null) {
+		pointLayer.selectAll<SVGGElement, unknown>('g.scatter-point').style('opacity', function () {
+			const id = d3.select(this).attr('data-id');
+			if (activeId === null) return '1';
+			return id === activeId ? '1' : String(SERIES_DIM_OPACITY);
+		});
+	}
+
+	for (const point of points) {
+		const px = x(point.x);
+		const py = y(point.y);
+		const pointGroup = pointLayer
+			.append('g')
+			.attr('class', 'scatter-point')
+			.attr('data-id', point.id);
+		pointGroup
+			.append('circle')
+			.attr('cx', px)
+			.attr('cy', py)
+			.attr('r', 5.5)
+			.attr('fill', point.color)
+			.attr('fill-opacity', 0.9)
+			.attr('stroke', theme.textPrimary)
+			.attr('stroke-width', 1.25);
+		pointGroup
+			.append('text')
+			.attr('x', px > innerW * 0.68 ? px - 8 : px + 8)
+			.attr('y', py + 4)
+			.attr('text-anchor', px > innerW * 0.68 ? 'end' : 'start')
+			.attr('fill', theme.textSecondary)
+			.attr('font-size', 10)
+			.attr('font-weight', '500')
+			.text(point.label);
+
+		hitLayer
+			.append('circle')
+			.attr('cx', px)
+			.attr('cy', py)
+			.attr('r', 13)
+			.attr('fill', 'transparent')
+			.style('cursor', 'crosshair')
+			.on('pointerenter', (evt: PointerEvent) => {
+				applyPointFocus(point.id);
+				const marker = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${point.color};margin-right:5px;"></span>`;
+				const html = [
+					`${marker}<strong style="color:${theme.textPrimary}">${escapeHtml(point.label)}</strong>`,
+					`<span style="color:${theme.textSecondary}">Score:</span> <strong style="color:${theme.textPrimary}">${point.y.toFixed(2)}</strong> <span style="color:${theme.textMuted}">(n=${point.sampleCount})</span>`,
+					`<span style="color:${theme.textSecondary}">Average price:</span> <strong style="color:${theme.textPrimary}">${formatUsdPer1M(point.x)} / 1M tokens</strong>`,
+					`<span style="color:${theme.textMuted}">Input ${formatUsdPer1M(point.inputPricePer1M)} · Output ${formatUsdPer1M(point.outputPricePer1M)}</span>`
+				].join('<br/>');
+				showTooltip(tooltipEl, html, evt.clientX, evt.clientY, container, theme);
+			})
+			.on('pointermove', (evt: PointerEvent) => {
+				showTooltip(tooltipEl, tooltipEl.innerHTML, evt.clientX, evt.clientY, container, theme);
+			})
+			.on('pointerleave', () => {
+				applyPointFocus(null);
+				hideTooltip(tooltipEl);
+			});
+	}
+}
+
 function heatmapColorScale(colors: readonly string[], t: d3.ScaleLinear<number, number>) {
 	const domain = colors.map((_, i) => i / (colors.length - 1));
 	return (v: number) => {
@@ -1014,6 +1160,7 @@ export function mountChart(
 	if (spec.kind === 'groupedBar') renderGroupedBar(svg, spec, tooltipEl, container, w, h);
 	else if (spec.kind === 'violin') renderViolin(svg, spec, tooltipEl, container, w, h);
 	else if (spec.kind === 'boxplot') renderBoxplot(svg, spec, tooltipEl, container, w, h);
+	else if (spec.kind === 'scatter') renderScatter(svg, spec, tooltipEl, container, w, h);
 	else if (spec.kind === 'heatmap') renderHeatmap(svg, spec, tooltipEl, container, w, h);
 
 	if (shouldFade) {
