@@ -39,8 +39,8 @@
 
   const x = d3.scaleBand()
     .domain(dayCounts.map(d => d.day))
-    .range([0, width]);
-    .padding(0.05)
+    .range([0, width])
+    .padding(0.05);
 
   const y = d3.scaleLinear()
     .domain([0, d3.max(dayCounts, d => d.delay)])

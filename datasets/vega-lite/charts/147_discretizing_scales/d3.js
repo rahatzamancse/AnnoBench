@@ -26,7 +26,7 @@ const quantizeColor = d3.scaleQuantize().domain(bExtent).range(d3.schemeBlues[4]
 const quantizeSize = d3.scaleQuantize().domain(bExtent).range([4, 123, 242, 361]);
 
 // Quantile scale
-const quantileColor = d3.scaleQuantile().domain(values).range(d3.schemeMagma ? ["#000004", "#51127c", "#b73779", "#fc8961", "#fcfdbf"] : d3.schemeInferno[5]);
+const quantileColor = d3.scaleQuantile().domain(values).range(["#000004", "#51127c", "#b73779", "#fc8961", "#fcfdbf"]);
 const quantileSize = d3.scaleQuantile().domain(values).range([80, 160, 240, 320, 400]);
 
 // Threshold scale

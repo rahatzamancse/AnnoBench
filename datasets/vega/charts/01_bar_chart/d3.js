@@ -23,8 +23,8 @@ const g = svg.append("g")
 
 const x = d3.scaleBand()
   .domain(data.map(d => d.category))
-  .range([0, width]);
-  .padding(0.05)
+  .range([0, width])
+  .padding(0.05);
 
 const y = d3.scaleLinear()
   .domain([0, d3.max(data, d => d.amount)])

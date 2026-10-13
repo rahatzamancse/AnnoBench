@@ -14,6 +14,8 @@ from annobench.models import LLMModel, ModelFactory
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_MAX_TOKENS = 65536
+
 TEXT_OUTPUT_INSTRUCTIONS = """
 Provide your answer in this exact format:
 ANSWER: [your direct answer here]
@@ -107,7 +109,7 @@ class LLMRunner:
         self.model_type: str = self.config.get("model_type", "text")
         self.supports_thinking: bool = self.config.get("supports_thinking", False)
         self.temperature: float = self.config.get("temperature", 0.1)
-        self.max_tokens: int = self.config.get("max_tokens", 1024)
+        self.max_tokens: int = self.config.get("max_tokens", DEFAULT_MAX_TOKENS)
 
     @classmethod
     def from_config(cls, config: dict[str, Any], /) -> Self:
@@ -173,7 +175,9 @@ class LLMRunner:
             max_tokens=self.max_tokens,
         )
 
-        metadata: dict[str, Any] = {"full_prompt": full_prompt}
+        metadata: dict[str, Any] = {"full_prompt": full_prompt, "max_tokens": self.max_tokens}
+        if model_resp.truncated:
+            metadata["truncated"] = True
         if model_resp.usage:
             metadata |= {
                 "input_tokens": model_resp.usage.input_tokens,
@@ -277,42 +281,28 @@ class LLMRunner:
         *,
         full_prompt: str,
     ) -> dict[str, Any]:
-        try:
-            img_resp = self.model.generate_raster(
-                prompt, source_raster_path=raster_path,
-            )
+        img_resp = self.model.generate_raster(
+            prompt, source_raster_path=raster_path,
+        )
 
-            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-                f.write(img_resp.raster_data)
-                output_path = f.name
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(img_resp.raster_data)
+            output_path = f.name
 
-            metadata: dict[str, Any] = {
-                "full_prompt": full_prompt,
-                "raster_generation_used": True,
-                "output_raster_path": output_path,
-            }
-            if img_resp.usage:
-                metadata |= {
-                    "input_tokens": img_resp.usage.input_tokens,
-                    "output_tokens": img_resp.usage.output_tokens,
-                    "total_tokens": img_resp.usage.total_tokens,
-                }
-
-            return {
-                "response": "[RASTER_OUTPUT]",
-                "raw_response": img_resp.raw,
-                "metadata": metadata,
+        metadata: dict[str, Any] = {
+            "full_prompt": full_prompt,
+            "raster_generation_used": True,
+            "output_raster_path": output_path,
+        }
+        if img_resp.usage:
+            metadata |= {
+                "input_tokens": img_resp.usage.input_tokens,
+                "output_tokens": img_resp.usage.output_tokens,
+                "total_tokens": img_resp.usage.total_tokens,
             }
 
-        except Exception as e:
-            logger.error("Error generating raster: %s", e)
-            return {
-                "response": f"Error generating raster: {e}",
-                "raw_response": None,
-                "metadata": {
-                    "full_prompt": full_prompt,
-                    "error": str(e),
-                    "raster_generation_attempted": True,
-                    "raster_generation_failed": True,
-                },
-            }
+        return {
+            "response": "[RASTER_OUTPUT]",
+            "raw_response": img_resp.raw,
+            "metadata": metadata,
+        }

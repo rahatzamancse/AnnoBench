@@ -9,7 +9,70 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 import { hexbin as d3Hexbin } from "https://cdn.jsdelivr.net/npm/d3-hexbin@0.2/+esm";
 import * as topojson from "https://cdn.jsdelivr.net/npm/topojson-client@3/+esm";
-import { legend } from "https://cdn.jsdelivr.net/npm/@d3/color-legend@0.3/+esm";
+
+// Sequential color legend (after https://observablehq.com/@d3/color-legend).
+function legend({
+  color,
+  title,
+  tickSize = 6,
+  width = 320,
+  height = 44 + tickSize,
+  marginTop = 18,
+  marginBottom = 16 + tickSize,
+  ticks = width / 64,
+  tickFormat,
+  tickValues,
+}) {
+  const svg = d3
+    .create("svg")
+    .attr("width", width)
+    .attr("height", height)
+    .attr("viewBox", [0, 0, width, height])
+    .style("overflow", "visible")
+    .style("display", "block");
+
+  const n = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = n;
+  canvas.height = 1;
+  const context = canvas.getContext("2d");
+  for (let i = 0; i < n; ++i) {
+    context.fillStyle = color.interpolator()(i / (n - 1));
+    context.fillRect(i, 0, 1, 1);
+  }
+  svg
+    .append("image")
+    .attr("x", 0)
+    .attr("y", marginTop)
+    .attr("width", width)
+    .attr("height", height - marginTop - marginBottom)
+    .attr("preserveAspectRatio", "none")
+    .attr("href", canvas.toDataURL());
+
+  const x = Object.assign(color.copy().interpolator(d3.interpolateRound(0, width)), {
+    range() {
+      return [0, width];
+    },
+  });
+
+  svg
+    .append("g")
+    .attr("transform", `translate(0,${height - marginBottom})`)
+    .call(d3.axisBottom(x).ticks(ticks).tickFormat(tickFormat).tickSize(tickSize).tickValues(tickValues))
+    .call((g) => g.selectAll(".tick line").attr("y1", marginTop + marginBottom - height))
+    .call((g) => g.select(".domain").remove())
+    .call((g) =>
+      g
+        .append("text")
+        .attr("y", marginTop + marginBottom - height - 6)
+        .attr("fill", "currentColor")
+        .attr("text-anchor", "start")
+        .attr("font-weight", "bold")
+        .text(title)
+    );
+
+  return svg.node();
+}
 
 const WIDTH = 928;
 const HEIGHT = 581;

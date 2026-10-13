@@ -12,7 +12,11 @@ const g = svg.append("g")
   .attr("transform", `translate(${margin.left},${margin.top})`);
 
 (async () => {
-  const data = await d3.csv("../../data/stocks.csv", d3.autoType);
+  const data = await d3.csv("../../data/stocks.csv", d => ({
+    symbol: d.symbol,
+    date: new Date(d.date),
+    price: +d.price
+  }));
 
   const symbols = [...new Set(data.map(d => d.symbol))].sort();
   const color = d3.scaleOrdinal().domain(symbols).range(categoryColors);

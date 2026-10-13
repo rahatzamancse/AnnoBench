@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from annobench.models.base import LLMModel, ModelResponse, RasterResponse, TokenUsage
-from annobench.runners.llm_runner import LLMRunner
+from annobench.runners.llm_runner import DEFAULT_MAX_TOKENS, LLMRunner
 
 
 class DummyModel(LLMModel):
@@ -84,7 +84,7 @@ class TestLLMRunnerInit:
         assert runner.model_type == "text"
         assert runner.supports_thinking is False
         assert runner.temperature == 0.1
-        assert runner.max_tokens == 1024
+        assert runner.max_tokens == DEFAULT_MAX_TOKENS
 
 
 class TestLLMRunnerDelegation:

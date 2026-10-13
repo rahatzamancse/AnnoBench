@@ -602,7 +602,7 @@ export const DEFAULT_LLM_CONFIG: LLMConfig = {
 	raster_generation_model: 'gpt-image-1.5',
 	raster_generation_quality: 'high',
 	temperature: 0.1,
-	max_tokens: 16384,
+	max_tokens: 65536,
 	timeout: 1800
 };
 

@@ -6,7 +6,7 @@ Generic LLM model interface and provider implementations.
 
 from typing import Any, ClassVar
 
-from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage
+from .base import LLMModel, ModelResponse, ProviderAccountError, RasterResponse, TokenUsage
 
 
 class ModelFactory:
@@ -70,5 +70,6 @@ __all__ = [
     "ModelFactory",
     "ProviderRegistry",
     "ModelResponse",
+    "ProviderAccountError",
     "TokenUsage",
 ]

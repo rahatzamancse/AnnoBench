@@ -132,13 +132,7 @@ class GoogleModel(LLMModel):
         finish_reason = None
         if response.candidates:
             finish_reason = response.candidates[0].finish_reason
-        if finish_reason and str(finish_reason) == "MAX_TOKENS":
-            logger.warning(
-                "Gemini response truncated (finish_reason=MAX_TOKENS) for model %s. "
-                "Consider increasing max_tokens (currently %d).",
-                self._name,
-                max_tokens,
-            )
+        truncated = bool(finish_reason) and str(finish_reason).endswith("MAX_TOKENS")
 
         text = response.text or ""
         usage = response.usage_metadata
@@ -156,7 +150,7 @@ class GoogleModel(LLMModel):
             total_tokens=usage.total_token_count if usage else 0,
         )
         raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+        return ModelResponse(text=text, raw=raw, usage=token_usage, truncated=truncated)
 
     @override
     def generate_raster(

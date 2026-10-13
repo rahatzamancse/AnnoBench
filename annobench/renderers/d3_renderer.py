@@ -11,6 +11,7 @@ Requirements:
 import asyncio
 import functools
 import http.server
+import re
 import socketserver
 import threading
 from pathlib import Path
@@ -22,19 +23,66 @@ from . import RendererFactory
 from .base_renderer import BaseRenderer, RendererResult
 
 
+PAGE_NAME = "__annobench_render__.html"
+
+_ES_MODULE_RE = re.compile(r"^\s*(import\s[^;]*\bfrom\s|import\s*[\"']|export\s)", re.MULTILINE)
+
+# Bounding box (document coordinates) of the largest top-level <svg>, <canvas> or
+# <img>, or null when nothing visible was drawn. A viewBox-only <svg> collapses to
+# zero width inside the shrink-to-fit body, so it is first sized from its viewBox.
+# Clipping a page screenshot avoids element screenshots, which wait forever when
+# the first <svg> in the document is hidden or zero-sized.
+_CONTENT_BOX_JS = """() => {
+    const topLevel = (el) => !(el.parentElement && el.parentElement.closest("svg"));
+    for (const el of document.querySelectorAll("svg")) {
+        const vb = el.viewBox && el.viewBox.baseVal;
+        const r = el.getBoundingClientRect();
+        if (topLevel(el) && vb && vb.width > 0 && vb.height > 0 && (r.width === 0 || r.height === 0)) {
+            el.setAttribute("width", vb.width);
+            el.setAttribute("height", vb.height);
+            el.style.maxWidth = "none";
+        }
+    }
+    let best = null;
+    for (const el of document.querySelectorAll("svg, canvas, img")) {
+        if (!topLevel(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width * r.height > (best ? best.width * best.height : 0)) best = r;
+    }
+    if (!best) return null;
+    return {x: best.left + window.scrollX, y: best.top + window.scrollY, width: best.width, height: best.height};
+}"""
+
+
+def _serve_layout(base_dir: Path | str | None, data_root: Path | str | None) -> tuple[str | None, str]:
+    """Directory to serve and the URL path of the render page inside it.
+
+    The page is placed at ``base_dir``'s position below ``data_root`` so that
+    relative fetches such as ``../../data/cars.json`` resolve the way they do
+    when the chart's own HTML page is opened from the dataset.
+    """
+    if base_dir is None or not Path(base_dir).is_dir():
+        return None, f"/{PAGE_NAME}"
+    base = Path(base_dir).resolve()
+    root = Path(data_root).resolve() if data_root is not None else base
+    if not base.is_relative_to(root):
+        root = base
+    rel = "/".join(base.relative_to(root).parts)
+    return str(root), f"/{rel}/{PAGE_NAME}" if rel else f"/{PAGE_NAME}"
+
+
 class _RenderHTTPHandler(http.server.SimpleHTTPRequestHandler):
-    """Serves the in-memory render page at ``PAGE_PATH`` and, when enabled,
+    """Serves the in-memory render page at ``page_path`` and, when enabled,
     static files from ``directory``. Request logging is suppressed."""
 
-    PAGE_PATH = "/__annobench_render__.html"
-
-    def __init__(self, *args, page_html: bytes, serve_files: bool, **kwargs):
+    def __init__(self, *args, page_html: bytes, page_path: str, serve_files: bool, **kwargs):
         self._page_html = page_html
+        self._page_path = page_path
         self._serve_files = serve_files
         super().__init__(*args, **kwargs)
 
     def do_GET(self):
-        if self.path.split("?", 1)[0] == self.PAGE_PATH:
+        if self.path.split("?", 1)[0] == self._page_path:
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(self._page_html)))
@@ -124,6 +172,7 @@ class D3Renderer(BaseRenderer):
         height: int = 600,
         *,
         base_dir: Path | str | None = None,
+        data_root: Path | str | None = None,
         **kwargs
     ) -> RendererResult:
         """
@@ -133,10 +182,13 @@ class D3Renderer(BaseRenderer):
             code: D3.js JavaScript code.
             width: Output width in pixels.
             height: Output height in pixels.
-            base_dir: Directory whose files are served alongside the page so
-                      that relative data paths (e.g. ``data/cars.json``) used
-                      by ``fetch()`` / ``d3.json()`` etc. resolve. Nothing is
+            base_dir: Directory the page behaves as if it lives in, so that
+                      relative data paths (e.g. ``data/cars.json``) used by
+                      ``fetch()`` / ``d3.json()`` etc. resolve. Nothing is
                       written to it.
+            data_root: Directory served over HTTP (defaults to base_dir).
+                       Must contain base_dir; lets paths such as
+                       ``../../data/cars.json`` reach shared dataset files.
 
         Returns:
             RendererResult with PNG data or error.
@@ -160,16 +212,14 @@ class D3Renderer(BaseRenderer):
             html_content = self._create_html_page(code, width, height, d3_source=d3_source, topojson_source=topojson_source)
 
             # The page is served from memory so nothing is written to the
-            # (possibly read-only) chart directory; relative data paths
-            # (d3.json, d3.csv, …) are served from base_dir over HTTP because
-            # Chromium's Fetch API does not support file:// URLs.
-            data_dir: str | None = None
-            if base_dir is not None and Path(base_dir).is_dir():
-                data_dir = str(base_dir)
+            # (possibly read-only) dataset; data files are served over HTTP
+            # because Chromium's Fetch API does not support file:// URLs.
+            data_dir, page_path = _serve_layout(base_dir, data_root)
 
             handler_cls = functools.partial(
                 _RenderHTTPHandler,
                 page_html=html_content.encode("utf-8"),
+                page_path=page_path,
                 serve_files=data_dir is not None,
                 directory=data_dir,
             )
@@ -177,7 +227,7 @@ class D3Renderer(BaseRenderer):
             port = httpd.server_address[1]
             http_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
             http_thread.start()
-            page_url = f"http://127.0.0.1:{port}{_RenderHTTPHandler.PAGE_PATH}"
+            page_url = f"http://127.0.0.1:{port}{page_path}"
 
             try:
                 async with async_playwright() as p:
@@ -193,11 +243,17 @@ class D3Renderer(BaseRenderer):
                     page = await context.new_page()
 
                     page_js_errors: list[str] = []
+                    console_errors: list[str] = []
 
                     def _on_page_error(exc: BaseException) -> None:
                         page_js_errors.append(str(exc))
 
+                    def _on_console(message) -> None:
+                        if message.type == "error":
+                            console_errors.append(message.text)
+
                     page.on("pageerror", _on_page_error)
+                    page.on("console", _on_console)
 
                     await page.goto(page_url, wait_until="networkidle")
 
@@ -218,23 +274,16 @@ class D3Renderer(BaseRenderer):
                             f"Rendering error: {render_err}"
                         )
 
-                    # Try to find the SVG - D3 code typically appends directly to body
-                    chart_element = await page.query_selector("body > svg")
-                    if not chart_element:
-                        chart_element = await page.query_selector("svg")
-                    
-                    if chart_element:
-                        png_bytes = await chart_element.screenshot(type="png")
-                    else:
-                        body = await page.query_selector("body")
-                        if body:
-                            png_bytes = await body.screenshot(type="png")
-                        else:
-                            png_bytes = await page.screenshot(
-                                type="png",
-                                full_page=True,
-                            )
-                    
+                    clip = await page.evaluate(_CONTENT_BOX_JS)
+                    if clip is None:
+                        await browser.close()
+                        detail = "; ".join(console_errors[:3])
+                        return RendererResult.from_error(
+                            "Rendering error: D3 code produced no visible output"
+                            + (f" (console: {detail})" if detail else "")
+                        )
+                    png_bytes = await page.screenshot(type="png", full_page=True, clip=clip)
+
                     await browser.close()
 
                 if not png_bytes:
@@ -270,6 +319,22 @@ class D3Renderer(BaseRenderer):
         if topojson_source:
             escaped_topo = topojson_source.replace("</script>", "<\\/script>")
             topojson_tag = f"<script>{escaped_topo}</script>"
+        if _ES_MODULE_RE.search(code):
+            code_tag = (
+                '<script type="module" onerror="__llmchartbenchSetD3Error(\'Failed to load ES module imports\')">\n'
+                f"{escaped_code}\n</script>"
+            )
+        else:
+            code_tag = f'''<script>
+        try {{
+            {escaped_code}
+        }} catch (e) {{
+            console.error("D3 rendering error:", e);
+            var msg = (e && e.message) ? e.message : String(e);
+            __llmchartbenchSetD3Error(msg);
+            document.body.innerHTML = '<div data-llmchartbench-d3-error="1" style="color: #f87171; padding: 20px; font-family: monospace;">Error: ' + msg + '</div>';
+        }}
+    </script>'''
         return f'''<!DOCTYPE html>
 <html>
 <head>
@@ -300,15 +365,8 @@ class D3Renderer(BaseRenderer):
             var m = (r && r.message) ? r.message : String(r);
             __llmchartbenchSetD3Error(m);
         }});
-        try {{
-            {escaped_code}
-        }} catch (e) {{
-            console.error("D3 rendering error:", e);
-            var msg = (e && e.message) ? e.message : String(e);
-            __llmchartbenchSetD3Error(msg);
-            document.body.innerHTML = '<div data-llmchartbench-d3-error="1" style="color: #f87171; padding: 20px; font-family: monospace;">Error: ' + msg + '</div>';
-        }}
     </script>
+    {code_tag}
 </body>
 </html>'''
 

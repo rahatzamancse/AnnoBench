@@ -16,8 +16,8 @@
 
   const x = d3.scaleBand()
     .domain(weather.map(d => d.id))
-    .range([0, width]);
-    .padding(0.1)
+    .range([0, width])
+    .padding(0.1);
 
   const allTemps = weather.flatMap(d => [d.record.low, d.record.high]);
   const y = d3.scaleLinear()

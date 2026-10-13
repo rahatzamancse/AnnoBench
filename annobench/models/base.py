@@ -22,6 +22,12 @@ class ModelResponse:
     text: str
     raw: Any = None
     usage: TokenUsage | None = None
+    truncated: bool = False
+
+
+class ProviderAccountError(RuntimeError):
+    """The provider rejected the request for account reasons (auth, attestation,
+    credits). Every further request with the same key fails the same way."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -115,7 +115,8 @@ class ClaudeModel(LLMModel):
             ),
         )
         raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+        truncated = getattr(response, "stop_reason", None) == "max_tokens"
+        return ModelResponse(text=text, raw=raw, usage=token_usage, truncated=truncated)
 
 
 # -- module-level helpers ----------------------------------------------------

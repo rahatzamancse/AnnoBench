@@ -128,7 +128,9 @@ class OpenAIModel(LLMModel):
             total_tokens=usage.total_tokens if usage else 0,
         )
         raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+        incomplete = getattr(response, "incomplete_details", None)
+        truncated = getattr(incomplete, "reason", None) == "max_output_tokens"
+        return ModelResponse(text=text, raw=raw, usage=token_usage, truncated=truncated)
 
     @override
     def generate_raster(

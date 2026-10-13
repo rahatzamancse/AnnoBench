@@ -145,9 +145,8 @@ class TestOllamaModelTextGeneration:
         )
 
         model = OllamaModel({"model_name": "llama3"})
-        result = model.generate_text("Test")
-
-        assert "Error" in result.text
+        with pytest.raises(req_lib.exceptions.ConnectionError):
+            model.generate_text("Test")
 
 
 class TestOllamaModelVisionGeneration:
@@ -180,9 +179,8 @@ class TestOllamaModelVisionGeneration:
 
     def test_generate_text_invalid_raster_path(self):
         model = OllamaModel({"model_name": "llava", "supports_vision": True})
-        result = model.generate_text("Describe", raster_paths=["/nonexistent.png"])
-
-        assert "Error" in result.text
+        with pytest.raises(FileNotFoundError):
+            model.generate_text("Describe", raster_paths=["/nonexistent.png"])
 
     def test_text_model_ignores_rasters(self, mocker):
         mock_resp = mocker.Mock()

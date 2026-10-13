@@ -27,6 +27,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from annobench.result_health import RENDER_MODEL, classify_entry, entry_error_message, is_reusable
 from annobench.json_utils import load_json_file, JSONParseError
 
 
@@ -285,6 +286,14 @@ class RunSummary:
 # ======================================================================
 # Unified matching keys (mirrored in frontend #lib/utils.ts)
 # ======================================================================
+
+_SUB_RUN_SUFFIX_RE = re.compile(r"_m\d+$")
+
+
+def batch_run_id_of(sub_run_id: str) -> str:
+    """Batch run id of a per-model sub-run id (``<batch>_m<index>``)."""
+    return _SUB_RUN_SUFFIX_RE.sub("", sub_run_id)
+
 
 def chart_key(dataset_id: str, chart_id: str) -> tuple[str, str]:
     """Canonical identity for a chart: (dataset_id, chart_id)."""
@@ -1010,7 +1019,7 @@ class ResultManager:
         benchmark_config: dict[str, Any],
     ) -> dict[str, Any] | None:
         """
-        Find an existing non-error task result matching the model and config.
+        Find an existing reusable task result matching the model and config.
         Returns the matching entry dict, or None.
         """
         task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
@@ -1023,7 +1032,7 @@ class ResultManager:
             )
             if existing_key != target_key:
                 continue
-            if entry.get("result", {}).get("evaluation", {}).get("error"):
+            if not is_reusable(entry):
                 continue
             _merge_root_into_result(task_data, entry.get("result", {}))
             return entry
@@ -1127,6 +1136,8 @@ class ResultManager:
         model_info: dict[str, Any],
         benchmark_config: dict[str, Any],
         task_result: TaskResult,
+        *,
+        run_id: str | None = None,
     ) -> None:
         """Save/update a single task result identified by config key (no run index)."""
         task_id = task_result.task_id
@@ -1134,7 +1145,7 @@ class ResultManager:
         with self._get_file_lock(path):
             task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
             _ensure_root_fields(task_data, task_result)
-            entry = self._build_entry(model_info, benchmark_config, task_result)
+            entry = self._build_entry(model_info, benchmark_config, task_result, run_id=run_id)
             _upsert_entry(task_data, entry)
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
@@ -1614,7 +1625,7 @@ class ResultManager:
         return results
 
     def find_error_results(self) -> list[dict[str, Any]]:
-        """Scan all task results.json files and return entries that contain errors."""
+        """Scan all task results.json files and return entries that need attention."""
         errors: list[dict[str, Any]] = []
         for results_file in self.results_dir.rglob("results.json"):
             if "runs" in results_file.parts:
@@ -1627,30 +1638,33 @@ class ResultManager:
             chart_id = task_data.get("chart_id", "")
             task_id = task_data.get("task_id", "")
             for idx, entry in enumerate(task_data.get("task_results", [])):
+                category = classify_entry(entry)
+                if category is None or category == RENDER_MODEL:
+                    continue
                 result = entry.get("result", {})
-                evaluation = result.get("evaluation", {})
                 metadata = result.get("metadata", {})
-                eval_error = evaluation.get("error", "")
-                meta_error = metadata.get("error", "")
-                if eval_error or meta_error:
-                    mi = entry.get("model_info", {})
-                    bc = entry.get("benchmark_config", {})
-                    errors.append({
-                        "dataset_id": dataset_id,
-                        "chart_id": chart_id,
-                        "task_id": task_id,
-                        "index": idx,
-                        "model_name": mi.get("model_name", "unknown"),
-                        "model_type": mi.get("model_type", ""),
-                        "input_types": bc.get("input_types", []),
-                        "output_type": bc.get("output_type", ""),
-                        "prompt_level": bc.get("prompt_level", ""),
-                        "eval_error": eval_error,
-                        "meta_error": meta_error,
-                        "duration_seconds": result.get("duration_seconds", 0),
-                        "model_info": mi,
-                        "benchmark_config": bc,
-                    })
+                mi = entry.get("model_info", {})
+                bc = entry.get("benchmark_config", {})
+                errors.append({
+                    "dataset_id": dataset_id,
+                    "chart_id": chart_id,
+                    "task_id": task_id,
+                    "index": idx,
+                    "category": category,
+                    "run_id": entry.get("run_id"),
+                    "model_name": mi.get("model_name", "unknown"),
+                    "model_type": mi.get("model_type", ""),
+                    "input_types": bc.get("input_types", []),
+                    "output_type": bc.get("output_type", ""),
+                    "prompt_level": bc.get("prompt_level", ""),
+                    "eval_error": result.get("evaluation", {}).get("error", ""),
+                    "meta_error": metadata.get("error", "")
+                        or metadata.get("output_render_error", "")
+                        or "; ".join((metadata.get("input_render_errors") or {}).values()),
+                    "duration_seconds": result.get("duration_seconds", 0),
+                    "model_info": mi,
+                    "benchmark_config": bc,
+                })
         return errors
 
     def remove_error_result(
@@ -1739,6 +1753,90 @@ class ResultManager:
             vlm_evals.pop(vlm_eval_index)
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
             return True
+
+    def normalize_entry_errors(self, dataset_id: str, chart_id: str, task_id: str) -> int:
+        """Record failures that only live in metadata (provider errors, truncation)
+        in ``evaluation.error`` so they count as errors and are never reused.
+        Returns the number of entries changed."""
+        path = self._get_task_results_path(dataset_id, chart_id, task_id)
+        if not path.exists():
+            return 0
+        changed = 0
+        with self._get_file_lock(path):
+            task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
+            for entry in task_data.get("task_results", []):
+                evaluation = entry.setdefault("result", {}).setdefault("evaluation", {})
+                message = entry_error_message(entry)
+                if message and not evaluation.get("error"):
+                    evaluation.update({"correct": False, "score": 0, "explanation": message, "error": message})
+                    changed += 1
+            if changed:
+                self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
+        return changed
+
+    def refresh_run_index(
+        self,
+        run_id: str,
+        expected_tasks: list[tuple[str, str, str]] | None = None,
+    ) -> dict[str, Any]:
+        """Recompute per-model summaries and statuses of a run from its task entries.
+
+        With *expected_tasks* the run's task list is replaced by it, and a model's
+        slice is "completed" only when every expected task has an entry.
+        """
+        with self._batch_lock(run_id):
+            run_index = self._load_run_index(run_id)
+            bc = run_index.get("benchmark_config", {})
+            if expected_tasks is not None:
+                run_index["tasks"] = [
+                    {"dataset_id": ds, "chart_id": cid, "task_id": tid} for ds, cid, tid in expected_tasks
+                ]
+            task_refs = [
+                (t["dataset_id"], t["chart_id"], t["task_id"]) for t in run_index.get("tasks", [])
+            ]
+            task_files = {ref: self._load_task_results_file(*ref) for ref in task_refs}
+
+            subs = run_index.setdefault("sub_run_summaries", [])
+            models = _model_infos_from_run_index(run_index)
+            for i, mi in enumerate(models):
+                by_chart: dict[tuple[str, str], list[TaskResult]] = {}
+                missing = 0
+                for ref, task_data in task_files.items():
+                    entry = _find_entry_by_config_key(task_data, mi, bc)
+                    if entry is None:
+                        missing += 1
+                        continue
+                    rd = dict(entry.get("result", {}))
+                    _merge_root_into_result(task_data, rd)
+                    by_chart.setdefault((ref[0], ref[1]), []).append(TaskResult.from_dict(rd))
+                summary = self.compute_summary([
+                    ChartResult(chart_id=cid, chart_type="", task_results=trs, dataset_id=ds)
+                    for (ds, cid), trs in by_chart.items()
+                ])
+                while len(subs) <= i:
+                    subs.append({})
+                sub = dict(subs[i] or {})
+                sub["model_info"] = sub.get("model_info") or dict(mi)
+                sub["summary"] = summary.to_dict()
+                sub.setdefault("duration_seconds", 0.0)
+                if expected_tasks is not None:
+                    sub["status"] = "completed" if missing == 0 else (
+                        "error" if sub.get("status") == "error" else "stopped"
+                    )
+                subs[i] = sub
+
+            run_index["batch_expected_sub_runs"] = len(models)
+            run_index["batch_completed_sub_runs"] = len(models)
+            run_index["summary"] = self._aggregate_batch_summaries(subs).to_dict()
+            statuses = {s.get("status") for s in subs if s}
+            run_index["status"] = (
+                "error" if "error" in statuses
+                else "stopped" if statuses - {"completed"}
+                else "completed"
+            )
+            self._save_run_index(run_id, run_index)
+        self._invalidate_cache()
+        return run_index
 
     def delete_run(self, run_id: str, delete_results: bool = False) -> bool:
         """Delete a run index file. If delete_results, also remove matching task entries."""

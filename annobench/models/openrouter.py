@@ -13,6 +13,7 @@ from PIL import Image
 from .base import RasterResponse, TokenUsage
 from .openai_compatible import (
     OpenAICompatibleChatModel,
+    call_with_retries,
     closest_aspect_ratio,
     gateway_get,
     image_data_url,
@@ -63,11 +64,14 @@ class OpenRouterModel(OpenAICompatibleChatModel):
                 "image_url": {"url": image_data_url(source_raster_path)},
             }]
 
-        raw = self.client.post(
-            "/images",
-            body=body,
-            cast_to=object,
-            options={"timeout": self._timeout},
+        raw = call_with_retries(
+            lambda: self.client.post(
+                "/images",
+                body=body,
+                cast_to=object,
+                options={"timeout": self._timeout},
+            ),
+            label=self._raster_generation_model,
         )
         if not isinstance(raw, dict):
             raise ValueError("OpenRouter image response was not a JSON object")

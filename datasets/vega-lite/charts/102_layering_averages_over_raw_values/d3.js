@@ -1,5 +1,9 @@
 (async () => {
-  const raw = await d3.csv("../../data/stocks.csv", d3.autoType);
+  const raw = await d3.csv("../../data/stocks.csv", d => ({
+    symbol: d.symbol,
+    date: new Date(d.date),
+    price: +d.price
+  }));
   const data = raw.filter(d => d.symbol === "GOOG");
   data.forEach(d => {
     d.year_date = new Date(d.date.getFullYear(), 0, 1);

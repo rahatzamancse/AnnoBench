@@ -12,7 +12,11 @@ const g = svg.append("g")
   .attr("transform", `translate(${margin.left},${margin.top})`);
 
 (async () => {
-  const raw = await d3.csv("../../data/stocks.csv", d3.autoType);
+  const raw = await d3.csv("../../data/stocks.csv", d => ({
+    symbol: d.symbol,
+    date: new Date(d.date),
+    price: +d.price
+  }));
 
   const pivoted = d3.groups(raw, d => d.date.getTime()).map(([ms, rows]) => {
     const obj = {date: new Date(ms)};

@@ -20,6 +20,7 @@ from typing import Any, Callable, Coroutine, TypeVar
 
 from .dataset_manager import DatasetManager, INPUT_TYPE_FILES
 from .evaluators import EvaluatorFactory
+from .models import ProviderAccountError
 from .renderers import RendererFactory, RendererError
 from .result_manager import TaskResult
 
@@ -132,6 +133,26 @@ class TaskExecutionResult:
     rendered_input_raster_paths: dict[str, str] | None = None
 
 
+@dataclass
+class _PreparedTask:
+    prompt: str
+    task_type: str
+    output_type: str | None
+    chart_description: str | None
+    raster_path: str | None
+    text_inputs: list[dict[str, str]]
+    original_content: str | None
+    rendered_input_rasters: dict[str, str]
+    input_render_errors: dict[str, str]
+
+
+# Metadata produced by rendering/evaluation, recomputed by rerender_task.
+_RENDER_DERIVED_METADATA = frozenset({
+    "output_render_error", "input_render_errors", "annotation_rasters", "format_error",
+    "reused", "tags", "chart_description", "manual_evaluation_params", "_vlm_evaluations",
+})
+
+
 def select_prompt_text(prompts: list[dict], level: str) -> str:
     """Select the prompt text matching the requested level, falling back to first entry."""
     for p in prompts:
@@ -208,7 +229,11 @@ class TaskExecutor:
             logger.error(message)
     
     def _render_code_to_raster(
-        self, input_type: str, content: str, base_dir: str | None = None
+        self,
+        input_type: str,
+        content: str,
+        base_dir: str | None = None,
+        data_root: str | None = None,
     ) -> tuple[str | None, str | None]:
         """
         Render code content to a raster (PNG) file.
@@ -217,6 +242,7 @@ class TaskExecutor:
             input_type: Type of input (svg, vegalite, vega, d3, ggplot2).
             content: The code content to render.
             base_dir: Directory relative data paths in the code resolve against.
+            data_root: Directory served to browser-based renderers; must contain base_dir.
         
         Returns:
             Tuple of (path_to_png | None, error_message | None).
@@ -233,7 +259,7 @@ class TaskExecutor:
                 )
             
             renderer = RendererFactory.get_renderer(renderer_format)
-            result = run_async(renderer.render(content, base_dir=base_dir))
+            result = run_async(renderer.render(content, base_dir=base_dir, data_root=data_root))
             
             if not result.success or not result.raster_data:
                 return None, f"Failed to render {input_type}: {result.error}"
@@ -341,6 +367,7 @@ class TaskExecutor:
                 text_input["type"],
                 text_input["content"],
                 base_dir=chart_dir,
+                data_root=str(self.dataset.datasets_dir),
             )
             if rendered_path:
                 rendered_input_rasters[text_input["type"]] = rendered_path
@@ -446,6 +473,66 @@ class TaskExecutor:
         prompts_list = task_config.get("prompts", [])
         return select_prompt_text(prompts_list, self.config.prompt_level)
 
+    def _prepare_task(
+        self,
+        task_config: dict[str, Any],
+        chart_id: str,
+        *,
+        supports_vision: bool,
+        model_name: str,
+        supports_raster_generation: bool,
+        start_time: float,
+    ) -> "_PreparedTask | TaskExecutionResult":
+        """Resolve prompt, output type and chart inputs; an early error result on failure."""
+        output_format = task_config.get("output_format")
+
+        # Derive effective output type:
+        # - "visualization" tasks use the configured output_type (vegalite, vega, svg, d3, raster)
+        # - "text" tasks (or no output_format) produce plain text answers
+        effective_output_type: str | None = None
+        if output_format == "visualization":
+            effective_output_type = self.config.output_type
+
+        chart_description: str | None = None
+        if self.config.chart_description_levels:
+            try:
+                chart_info = self.dataset.get_chart(chart_id)
+                chart_description = build_chart_description(
+                    chart_info.chart_descriptions, self.config.chart_description_levels
+                )
+            except Exception:
+                pass
+
+        task_type = task_config.get("task_type", "qa")
+        try:
+            raster_path, text_inputs, original_content, rendered_input_rasters, input_render_errors, _ = self.prepare_inputs(
+                chart_id=chart_id,
+                task_type=task_type,
+                runner_supports_vision=supports_vision,
+                runner_model_name=model_name,
+                output_type=effective_output_type,
+                runner_supports_raster_generation=supports_raster_generation,
+            )
+        except ValueError as e:
+            return self._create_error_result(
+                task_config=task_config,
+                chart_id=chart_id,
+                error=str(e),
+                start_time=start_time,
+            )
+
+        return _PreparedTask(
+            prompt=self._task_prompt(task_config),
+            task_type=task_type,
+            output_type=effective_output_type,
+            chart_description=chart_description,
+            raster_path=raster_path,
+            text_inputs=text_inputs,
+            original_content=original_content,
+            rendered_input_rasters=rendered_input_rasters,
+            input_render_errors=input_render_errors,
+        )
+
     def run_task(
         self,
         runner: Any,
@@ -464,58 +551,22 @@ class TaskExecutor:
             TaskExecutionResult with the task result and any additional info.
         """
         task_start_time = time.time()
+        prepared = self._prepare_task(
+            task_config,
+            chart_id,
+            supports_vision=runner.supports_vision,
+            model_name=runner.model_name,
+            supports_raster_generation=getattr(runner, "supports_raster_generation", False),
+            start_time=task_start_time,
+        )
+        if isinstance(prepared, TaskExecutionResult):
+            return prepared
 
-        prompt = self._task_prompt(task_config)
-        task_type = task_config.get("task_type", "qa")
-        task_id = task_config.get("task_id", "")
-        output_format = task_config.get("output_format")
-        
-        # Derive effective output type:
-        # - "visualization" tasks use the configured output_type (vegalite, vega, svg, d3, raster)
-        # - "text" tasks (or no output_format) produce plain text answers
-        effective_output_type: str | None = None
-        if output_format == "visualization":
-            effective_output_type = self.config.output_type
-        
-        # Load chart description if configured
-        chart_description: str | None = None
-        if self.config.chart_description_levels:
-            try:
-                chart_info = self.dataset.get_chart(chart_id)
-                chart_description = build_chart_description(
-                    chart_info.chart_descriptions, self.config.chart_description_levels
-                )
-            except Exception:
-                pass
-        
-        # Prepare inputs with output type validation
-        try:
-            raster_path, text_inputs, original_content, rendered_input_rasters, input_render_errors, chart_inputs = self.prepare_inputs(
-                chart_id=chart_id,
-                task_type=task_type,
-                runner_supports_vision=runner.supports_vision,
-                runner_model_name=runner.model_name,
-                output_type=effective_output_type,
-                runner_supports_raster_generation=getattr(runner, 'supports_raster_generation', False),
-            )
-        except ValueError as e:
-            return self._create_error_result(
-                task_config=task_config,
-                chart_id=chart_id,
-                error=str(e),
-                start_time=task_start_time,
-            )
-        
-        # Generate response
-        model_output = ""
-        metadata: dict[str, Any] = {}
-        rendered_output_raster = None
-        
-        generation_prompt = prompt
+        generation_prompt = prepared.prompt
         if self.config.error_context:
             ec = self.config.error_context
             generation_prompt = (
-                prompt
+                prepared.prompt
                 + "\n\n--- Previous Attempt (Failed) ---\n"
                   "Your previous response:\n```\n"
                 + ec.get("model_output", "")
@@ -524,81 +575,150 @@ class TaskExecutor:
                 + ec.get("error", "")
                 + "\n\nPlease provide a corrected response that fixes this error."
             )
-        
+
         try:
             model_output, metadata = self.generate_response(
                 runner=runner,
                 prompt=generation_prompt,
-                task_type=task_type,
-                output_type=effective_output_type,
-                raster_path=raster_path,
-                text_inputs=text_inputs,
-                chart_description=chart_description,
+                task_type=prepared.task_type,
+                output_type=prepared.output_type,
+                raster_path=prepared.raster_path,
+                text_inputs=prepared.text_inputs,
+                chart_description=prepared.chart_description,
             )
-            
-            # Validate output format matches expected type
-            format_error = self._validate_output_format(model_output, effective_output_type, metadata)
-            if format_error:
-                return self._create_bad_format_result(
-                    task_config=task_config,
-                    chart_id=chart_id,
-                    model_output=model_output,
-                    format_error=format_error,
-                    start_time=task_start_time,
-                    metadata=metadata,
-                )
-            
-            if effective_output_type == "raster":
-                if "output_raster_path" in metadata:
-                    rendered_output_raster = metadata["output_raster_path"]
-                elif "output_raster_base64" in metadata:
-                    img_data = base64.b64decode(metadata["output_raster_base64"])
-                    with tempfile.NamedTemporaryFile(
-                        suffix=".png",
-                        delete=False,
-                        prefix="annobench_model_output_"
-                    ) as f:
-                        f.write(img_data)
-                        rendered_output_raster = f.name
-                else:
-                    return self._create_bad_format_result(
-                        task_config=task_config,
-                        chart_id=chart_id,
-                        model_output=model_output,
-                        format_error="Output type is 'raster' but model returned text instead of a raster. "
-                                    "Select a code-based output type or enable raster generation.",
-                        start_time=task_start_time,
-                        metadata=metadata,
-                    )
-            elif effective_output_type and effective_output_type in INPUT_TYPE_TO_RENDERER:
-                # Extract raw code from model response (strip markdown fences)
-                raw_code = extract_code_from_response(model_output)
-                output_base_dir = str(self.dataset.charts_dir / chart_id)
-                rendered_path, render_err = self._render_code_to_raster(
-                    effective_output_type, raw_code, base_dir=output_base_dir
-                )
-                if rendered_path:
-                    rendered_output_raster = rendered_path
-                elif render_err:
-                    metadata["output_render_error"] = render_err
-            
+        except ProviderAccountError:
+            raise
         except Exception as e:
             self._log_error(f"Error generating response: {e}")
-            traceback.print_exc()
-            model_output = f"Error: {str(e)}"
-            metadata = {"error": str(e)}
-        
-        # Evaluate response
+            return self._create_error_result(
+                task_config=task_config,
+                chart_id=chart_id,
+                error=str(e),
+                start_time=task_start_time,
+            )
+
+        return self._finish_task(task_config, chart_id, prepared, model_output, metadata, task_start_time)
+
+    def rerender_task(
+        self,
+        task_config: dict[str, Any],
+        chart_id: str,
+        previous: TaskResult,
+        *,
+        supports_vision: bool,
+        model_name: str,
+    ) -> TaskExecutionResult:
+        """Re-render inputs and a stored model output without calling the model.
+
+        For results whose only problem was the rendering environment.
+        """
+        start_time = time.time()
+        prepared = self._prepare_task(
+            task_config,
+            chart_id,
+            supports_vision=supports_vision,
+            model_name=model_name,
+            supports_raster_generation=False,
+            start_time=start_time,
+        )
+        if isinstance(prepared, TaskExecutionResult):
+            return prepared
+
+        metadata = {
+            k: v for k, v in previous.metadata.items()
+            if k not in _RENDER_DERIVED_METADATA
+        }
+        metadata["full_prompt"] = previous.full_prompt
+        result = self._finish_task(task_config, chart_id, prepared, previous.model_output, metadata, start_time)
+        result.task_result.duration_seconds = previous.duration_seconds
+        return result
+
+    def _finish_task(
+        self,
+        task_config: dict[str, Any],
+        chart_id: str,
+        prepared: "_PreparedTask",
+        model_output: str,
+        metadata: dict[str, Any],
+        start_time: float,
+    ) -> TaskExecutionResult:
+        """Validate, render and evaluate a model response."""
+        effective_output_type = prepared.output_type
+        rendered_input_rasters = prepared.rendered_input_rasters
+        if prepared.input_render_errors:
+            metadata["input_render_errors"] = prepared.input_render_errors
+
+        if metadata.get("truncated"):
+            return self._create_failed_output_result(
+                task_config=task_config,
+                model_output=model_output,
+                error=f"truncated: output reached max_tokens ({metadata.get('max_tokens')})",
+                start_time=start_time,
+                metadata=metadata,
+                rendered_input_rasters=rendered_input_rasters,
+            )
+
+        format_error = self._validate_output_format(model_output, effective_output_type, metadata)
+        if format_error:
+            metadata["format_error"] = format_error
+            return self._create_failed_output_result(
+                task_config=task_config,
+                model_output=model_output,
+                error=f"bad_format: {format_error}",
+                start_time=start_time,
+                metadata=metadata,
+                rendered_input_rasters=rendered_input_rasters,
+            )
+
+        rendered_output_raster = None
+        if effective_output_type == "raster":
+            if "output_raster_path" in metadata:
+                rendered_output_raster = metadata["output_raster_path"]
+            elif "output_raster_base64" in metadata:
+                img_data = base64.b64decode(metadata["output_raster_base64"])
+                with tempfile.NamedTemporaryFile(
+                    suffix=".png",
+                    delete=False,
+                    prefix="annobench_model_output_"
+                ) as f:
+                    f.write(img_data)
+                    rendered_output_raster = f.name
+            else:
+                format_error = (
+                    "Output type 'raster' but model returned text instead of a raster. "
+                    "Select a code-based output type or enable raster generation."
+                )
+                metadata["format_error"] = format_error
+                return self._create_failed_output_result(
+                    task_config=task_config,
+                    model_output=model_output,
+                    error=f"bad_format: {format_error}",
+                    start_time=start_time,
+                    metadata=metadata,
+                    rendered_input_rasters=rendered_input_rasters,
+                )
+        elif effective_output_type and effective_output_type in INPUT_TYPE_TO_RENDERER:
+            raw_code = extract_code_from_response(model_output)
+            rendered_path, render_err = self._render_code_to_raster(
+                effective_output_type,
+                raw_code,
+                base_dir=str(self.dataset.charts_dir / chart_id),
+                data_root=str(self.dataset.datasets_dir),
+            )
+            if rendered_path:
+                rendered_output_raster = rendered_path
+            elif render_err:
+                metadata["output_render_error"] = render_err
+
         try:
             evaluation = self.evaluate_response(
                 task_config=task_config,
-                task_type=task_type,
+                task_type=prepared.task_type,
                 model_output=model_output,
-                original_content=original_content,
+                original_content=prepared.original_content,
                 output_type=effective_output_type,
                 rendered_raster_path=rendered_output_raster,
             )
-            
         except Exception as e:
             self._log_error(f"Error evaluating response: {e}")
             traceback.print_exc()
@@ -608,41 +728,38 @@ class TaskExecutor:
                 "explanation": f"Evaluation error: {str(e)}",
                 "error": str(e),
             }
-        
-        task_duration = time.time() - task_start_time
-        
+
+        task_duration = time.time() - start_time
         full_prompt = metadata.pop("full_prompt", "")
-        
+
         tags = task_config.get("tags", [])
         if tags:
             metadata["tags"] = tags
         eval_params = task_config.get("evaluation_params", {})
         if eval_params:
             metadata["manual_evaluation_params"] = eval_params
-        if input_render_errors:
-            metadata["input_render_errors"] = input_render_errors
         if self.config.error_context:
             metadata["previous_attempt"] = self.config.error_context
-        
+
         task_result = TaskResult(
-            task_id=task_id,
-            task_type=task_type,
-            prompt=prompt,
+            task_id=task_config.get("task_id", ""),
+            task_type=prepared.task_type,
+            prompt=prepared.prompt,
             full_prompt=full_prompt,
             model_output=model_output,
-            expected_answers=task_config.get("expected_answers") if task_type != "annotation" else None,
-            expected_annotations=task_config.get("expected_annotations") if task_type == "annotation" else None,
+            expected_answers=task_config.get("expected_answers") if prepared.task_type != "annotation" else None,
+            expected_annotations=task_config.get("expected_annotations") if prepared.task_type == "annotation" else None,
             evaluation=evaluation,
             duration_seconds=task_duration,
             metadata=metadata,
         )
-        
+
         return TaskExecutionResult(
             task_result=task_result,
             rendered_output_raster_path=rendered_output_raster,
             rendered_input_raster_paths=rendered_input_rasters or None,
         )
-    
+
     def _create_error_result(
         self,
         task_config: dict[str, Any],
@@ -760,21 +877,20 @@ class TaskExecutor:
         text_lower = text.lower()
         return any(marker.lower() in text_lower for marker in markers)
     
-    def _create_bad_format_result(
+    def _create_failed_output_result(
         self,
         task_config: dict[str, Any],
-        chart_id: str,
         model_output: str,
-        format_error: str,
+        error: str,
         start_time: float,
         metadata: dict[str, Any],
+        rendered_input_rasters: dict[str, str],
     ) -> TaskExecutionResult:
-        """Create a result when output format doesn't match expected format."""
+        """Create a result for a model response that cannot be evaluated."""
         task_duration = time.time() - start_time
         task_type = task_config.get("task_type", "qa")
 
         full_prompt = metadata.pop("full_prompt", "")
-        metadata["format_error"] = format_error
         tags = task_config.get("tags", [])
         if tags:
             metadata["tags"] = tags
@@ -792,11 +908,14 @@ class TaskExecutor:
             evaluation={
                 "correct": False,
                 "score": 0,
-                "explanation": f"Bad format: {format_error}",
-                "error": f"bad_format: {format_error}",
+                "explanation": error,
+                "error": error,
             },
             duration_seconds=task_duration,
             metadata=metadata,
         )
 
-        return TaskExecutionResult(task_result=task_result)
+        return TaskExecutionResult(
+            task_result=task_result,
+            rendered_input_raster_paths=rendered_input_rasters or None,
+        )

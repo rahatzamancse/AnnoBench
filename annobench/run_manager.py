@@ -26,7 +26,7 @@ from annobench.result_manager import (
     ResultManager,
     TaskResult as TaskResultData,
 )
-from annobench.runners import LLMRunner
+from annobench.runners import DEFAULT_MAX_TOKENS, LLMRunner
 from annobench.task_executor import (
     TaskExecutionResult,
     TaskExecutor,
@@ -160,6 +160,28 @@ def _resolve_api_key(llm_config: dict[str, Any]) -> str | None:
         if meta["id"] == provider and meta.get("api_key_env"):
             return os.environ.get(meta["api_key_env"]) or None
     return None
+
+
+def runner_config_from_model_info(model_info: dict[str, Any], api_key: str | None = None) -> dict[str, Any]:
+    """Runner config that reproduces the model a stored result was produced with."""
+    config = model_info.get("config", {})
+    provider = config["type"]
+    llm_config = {
+        "type": provider,
+        "provider": provider,
+        "model_name": model_info["model_name"],
+        "supports_vision": model_info.get("supports_vision", False),
+        "supports_raster_generation": model_info.get("supports_raster_generation", False),
+        "temperature": config.get("temperature", 0.1),
+        "max_tokens": config.get("max_tokens", DEFAULT_MAX_TOKENS),
+        "timeout": config.get("timeout", 1800),
+        "raster_generation_model": config.get("raster_generation_model", "gpt-image-1.5"),
+        "raster_generation_quality": config.get("raster_generation_quality", "high"),
+    }
+    if config.get("base_url"):
+        llm_config["base_url"] = config["base_url"]
+    llm_config["api_key"] = api_key if api_key is not None else (_resolve_api_key(llm_config) or "")
+    return llm_config
 
 
 def process_task_result_after_run(
@@ -557,7 +579,7 @@ class RunManager:
             "raster_generation_model": llm_config.get("raster_generation_model", "gpt-image-1.5"),
             "raster_generation_quality": llm_config.get("raster_generation_quality", "high"),
             "temperature": llm_config.get("temperature", 0.1),
-            "max_tokens": llm_config.get("max_tokens", 16384),
+            "max_tokens": llm_config.get("max_tokens", DEFAULT_MAX_TOKENS),
             "timeout": llm_config.get("timeout", 1800),
         }
         if api_key:
@@ -695,7 +717,7 @@ class RunManager:
                 "raster_generation_model": llm_config.get("raster_generation_model", "gpt-image-1.5"),
                 "raster_generation_quality": llm_config.get("raster_generation_quality", "high"),
                 "temperature": llm_config.get("temperature", 0.1),
-                "max_tokens": llm_config.get("max_tokens", 16384),
+                "max_tokens": llm_config.get("max_tokens", DEFAULT_MAX_TOKENS),
                 "timeout": llm_config.get("timeout", 1800),
             }
             if api_key:

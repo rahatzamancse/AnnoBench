@@ -107,15 +107,11 @@ class OllamaModel(LLMModel):
         if system_prompt:
             payload["system"] = system_prompt
 
-        try:
-            resp = requests.post(
-                self._api_endpoint, json=payload, timeout=self._timeout,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        except requests.exceptions.RequestException as e:
-            logger.error("Error calling Ollama API: %s", e)
-            return ModelResponse(text=f"Error: {e}")
+        resp = requests.post(
+            self._api_endpoint, json=payload, timeout=self._timeout,
+        )
+        resp.raise_for_status()
+        data = resp.json()
 
         return ModelResponse(
             text=data.get("response", ""),
@@ -125,6 +121,7 @@ class OllamaModel(LLMModel):
                 output_tokens=data.get("eval_count", 0),
                 total_tokens=data.get("prompt_eval_count", 0) + data.get("eval_count", 0),
             ),
+            truncated=data.get("done_reason") == "length",
         )
 
     def _generate_with_rasters(
@@ -140,7 +137,7 @@ class OllamaModel(LLMModel):
         for rp in raster_paths:
             path = Path(rp)
             if not path.exists():
-                return ModelResponse(text=f"Error: Could not load raster {rp}")
+                raise FileNotFoundError(f"Could not load raster {rp}")
             encoded.append(base64.b64encode(path.read_bytes()).decode("utf-8"))
 
         messages: list[dict[str, Any]] = []
@@ -162,16 +159,12 @@ class OllamaModel(LLMModel):
             },
         }
 
-        try:
-            resp = requests.post(
-                self._chat_endpoint, json=payload,
-                timeout=self._timeout, stream=False,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-        except requests.exceptions.RequestException as e:
-            logger.error("Error calling Ollama API with rasters: %s", e)
-            return ModelResponse(text=f"Error: {e}")
+        resp = requests.post(
+            self._chat_endpoint, json=payload,
+            timeout=self._timeout, stream=False,
+        )
+        resp.raise_for_status()
+        data = resp.json()
 
         text = ""
         if "message" in data and "content" in data["message"]:
@@ -187,6 +180,7 @@ class OllamaModel(LLMModel):
                 output_tokens=data.get("eval_count", 0),
                 total_tokens=data.get("prompt_eval_count", 0) + data.get("eval_count", 0),
             ),
+            truncated=data.get("done_reason") == "length",
         )
 
 

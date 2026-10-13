@@ -26,8 +26,13 @@ from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
 from annobench import __version__
-from annobench.run_manager import RunManager, _resolve_api_key, process_task_result_after_run
-from annobench.runners import LLMRunner
+from annobench.run_manager import (
+    RunManager,
+    _resolve_api_key,
+    process_task_result_after_run,
+    runner_config_from_model_info,
+)
+from annobench.runners import DEFAULT_MAX_TOKENS, LLMRunner
 
 from annobench.evaluators import (
     EvaluatorFactory,
@@ -48,6 +53,7 @@ from annobench.result_manager import (
     ResultManager,
     TaskResult as TaskResultData,
     RunNotFoundError,
+    batch_run_id_of,
     _merge_root_into_result,
     _find_entry_by_config_key,
     _build_config_key,
@@ -150,7 +156,7 @@ class LLMConfig(BaseModel):
     raster_generation_model: str = "gpt-image-1.5"
     raster_generation_quality: str = "high"
     temperature: float = 0.1
-    max_tokens: int = 16384
+    max_tokens: int = DEFAULT_MAX_TOKENS
     timeout: int = 1800
 
 
@@ -354,30 +360,6 @@ def _estimate_raster_output_size_from_path(raster_path: Path) -> str:
     return best_size
 
 
-def _runner_config_from_model_info(model_info: Dict[str, Any], api_key: Optional[str] = None) -> dict:
-    config = model_info.get("config", {})
-    provider = config["type"]
-    llm_config = {
-        "type": provider,
-        "provider": provider,
-        "model_name": model_info["model_name"],
-        "supports_vision": model_info.get("supports_vision", False),
-        "supports_raster_generation": model_info.get("supports_raster_generation", False),
-        "temperature": config.get("temperature", 0.1),
-        "max_tokens": config.get("max_tokens", 16384),
-        "timeout": config.get("timeout", 1800),
-        "raster_generation_model": config.get("raster_generation_model", "gpt-image-1.5"),
-        "raster_generation_quality": config.get("raster_generation_quality", "high"),
-    }
-    if config.get("base_url"):
-        llm_config["base_url"] = config["base_url"]
-    if api_key is not None:
-        llm_config["api_key"] = api_key
-    else:
-        llm_config["api_key"] = _resolve_api_key(llm_config) or ""
-    return llm_config
-
-
 def _runner_config_from_llm_dict(llm_dict: Dict[str, Any]) -> Dict[str, Any]:
     api_key = llm_dict.get("api_key") or _resolve_api_key(llm_dict)
     runner_config: Dict[str, Any] = {
@@ -388,7 +370,7 @@ def _runner_config_from_llm_dict(llm_dict: Dict[str, Any]) -> Dict[str, Any]:
         "raster_generation_model": llm_dict.get("raster_generation_model", "gpt-image-1.5"),
         "raster_generation_quality": llm_dict.get("raster_generation_quality", "high"),
         "temperature": llm_dict.get("temperature", 0.1),
-        "max_tokens": llm_dict.get("max_tokens", 16384),
+        "max_tokens": llm_dict.get("max_tokens", DEFAULT_MAX_TOKENS),
         "timeout": llm_dict.get("timeout", 1800),
     }
     if api_key:
@@ -1021,7 +1003,7 @@ async def check_model_availability(llm_config: LLMConfig):
         "raster_generation_model": cfg.get("raster_generation_model", "gpt-image-1.5"),
         "raster_generation_quality": cfg.get("raster_generation_quality", "high"),
         "temperature": cfg.get("temperature", 0.1),
-        "max_tokens": cfg.get("max_tokens", 16384),
+        "max_tokens": cfg.get("max_tokens", DEFAULT_MAX_TOKENS),
         "timeout": cfg.get("timeout", 1800),
     }
     if api_key:
@@ -1312,7 +1294,7 @@ def _playground_rerun_sync(body: PlaygroundRerunRequest) -> Tuple[Optional[Dict[
     if clevels is not None and not isinstance(clevels, list):
         clevels = None
 
-    runner_config = _runner_config_from_model_info(body.model_info, body.api_key)
+    runner_config = runner_config_from_model_info(body.model_info, body.api_key)
     error_context = None
     if body.feed_previous_error:
         out = (body.previous_model_output or "").strip()
@@ -1671,9 +1653,16 @@ def _execute_rerun_sync(
             old_task_result,
         )
 
+        sub_run_id = old_entry.get("run_id") if old_entry else None
         result_manager.save_task_result_direct(
             dataset_id, chart_id, model_info, benchmark_config, new_task_result,
+            run_id=sub_run_id,
         )
+        if sub_run_id:
+            try:
+                result_manager.refresh_run_index(batch_run_id_of(sub_run_id))
+            except RunNotFoundError:
+                pass
     finally:
         with _pending_reruns_lock:
             _pending_reruns.discard(rerun_key)
@@ -1706,7 +1695,7 @@ async def rerun_single_task(
     except ChartNotFoundError:
         raise HTTPException(status_code=404, detail=f"Chart not found: {chart_id}")
 
-    runner_config = _runner_config_from_model_info(body.model_info, body.api_key)
+    runner_config = runner_config_from_model_info(body.model_info, body.api_key)
     if not runner_config.get("api_key"):
         raise HTTPException(
             status_code=401,
@@ -1787,7 +1776,7 @@ async def rerun_single_task_with_error_feed(
     except ChartNotFoundError:
         raise HTTPException(status_code=404, detail=f"Chart not found: {chart_id}")
 
-    runner_config = _runner_config_from_model_info(body.model_info, body.api_key)
+    runner_config = runner_config_from_model_info(body.model_info, body.api_key)
     if not runner_config.get("api_key"):
         raise HTTPException(
             status_code=401,
@@ -2751,7 +2740,10 @@ async def render_chart_by_id(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to read chart code: {str(e)}")
 
-    result = await renderer.render(code=code, width=width, height=height, base_dir=chart_info.chart_dir)
+    result = await renderer.render(
+        code=code, width=width, height=height,
+        base_dir=chart_info.chart_dir, data_root=dm.datasets_dir,
+    )
 
     if not result.success:
         raise HTTPException(status_code=400, detail=result.error or "Rendering failed")

@@ -11,7 +11,11 @@ const g = svg.append("g")
   .attr("transform", `translate(${margin.left},${margin.top})`);
 
 (async () => {
-  const raw = await d3.csv("../../data/stocks.csv", d3.autoType);
+  const raw = await d3.csv("../../data/stocks.csv", d => ({
+    symbol: d.symbol,
+    date: new Date(d.date),
+    price: +d.price
+  }));
   const data = raw.filter(d => d.symbol === "GOOG")
     .filter(d => {
       const yr = d.date.getFullYear();

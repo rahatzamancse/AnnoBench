@@ -1,12 +1,6 @@
 // Clipped map tiles (static)
-// Assumes the hosting HTML already loads:
-//   - d3 (v7+ recommended)
-//   - topojson-client (as global `topojson`)
-//   - d3-tile (adds `d3.tile`)
-// Example script tags (in HTML):
-//   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-//   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-//   <script src="https://cdn.jsdelivr.net/npm/d3-tile@1"></script>
+// Assumes the hosting HTML already loads d3 (v7+) and topojson-client (as global `topojson`).
+import { tile as d3Tile } from "https://cdn.jsdelivr.net/npm/d3-tile@1/+esm";
 
 (async function () {
   const width = 928;
@@ -66,8 +60,7 @@
   const height = dy;
 
   // Tile generator.
-  const tile = d3
-    .tile()
+  const tile = d3Tile()
     .size([width, height])
     .scale(projection.scale() * 2 * Math.PI)
     .translate(projection([0, 0]));

@@ -10,15 +10,17 @@ import io
 import logging
 import os
 import tempfile
+import time
 from abc import abstractmethod
+from collections.abc import Callable
 from typing import Any, ClassVar, override
 
 import requests
-from openai import OpenAI
+from openai import APIStatusError, OpenAI
 from PIL import Image
 from PIL.Image import Resampling
 
-from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage
+from .base import LLMModel, ModelResponse, ProviderAccountError, RasterResponse, TokenUsage
 
 logger = logging.getLogger(__name__)
 
@@ -129,14 +131,18 @@ class OpenAICompatibleChatModel(LLMModel):
             "content": self._user_content(prompt, raster_paths),
         })
 
-        response = self.client.chat.completions.create(
-            model=self._name,
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            timeout=self._timeout,
+        response = call_with_retries(
+            lambda: self.client.chat.completions.create(
+                model=self._name,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                timeout=self._timeout,
+            ),
+            label=self._name,
         )
-        choice = response.choices[0].message if response.choices else None
+        first = response.choices[0] if response.choices else None
+        choice = first.message if first else None
         text = (choice.content if choice and choice.content else "") or ""
         usage = response.usage
         token_usage = TokenUsage(
@@ -145,7 +151,8 @@ class OpenAICompatibleChatModel(LLMModel):
             total_tokens=usage.total_tokens if usage and usage.total_tokens else 0,
         )
         raw = response.model_dump() if hasattr(response, "model_dump") else None
-        return ModelResponse(text=text, raw=raw, usage=token_usage)
+        truncated = bool(first) and getattr(first, "finish_reason", None) == "length"
+        return ModelResponse(text=text, raw=raw, usage=token_usage, truncated=truncated)
 
     def _user_content(
         self, prompt: str, raster_paths: list[str] | None,
@@ -183,6 +190,68 @@ class OpenAICompatibleChatModel(LLMModel):
     ) -> dict[str, Any] | None:
         """Per-quality, per-size USD prices, or None when unknown."""
         return None
+
+
+_RETRYABLE_STATUSES = frozenset({408, 409, 429, 500, 502, 503, 504})
+MAX_RETRY_WAIT_SECONDS = 1800.0
+
+
+def _error_payload(err: APIStatusError) -> dict[str, Any]:
+    body = err.body if isinstance(err.body, dict) else {}
+    inner = body.get("error")
+    return inner if isinstance(inner, dict) else body
+
+
+def _is_in_flight_limit(err: APIStatusError) -> bool:
+    payload = _error_payload(err)
+    reason = (payload.get("metadata") or {}).get("reason", "")
+    return err.status_code == 402 and (
+        reason == "in_flight_budget_exhausted" or "in-flight" in str(payload.get("message", ""))
+    )
+
+
+def _is_account_error(err: APIStatusError) -> bool:
+    if err.status_code == 401:
+        return True
+    if err.status_code == 402:
+        return not _is_in_flight_limit(err)
+    if err.status_code == 403:
+        payload = _error_payload(err)
+        return bool((payload.get("metadata") or {}).get("missing_attestation_types"))
+    return False
+
+
+def _retry_after_seconds(err: APIStatusError) -> float | None:
+    header = err.response.headers.get("retry-after") if err.response is not None else None
+    if header is None:
+        header = ((_error_payload(err).get("metadata") or {}).get("headers") or {}).get("Retry-After")
+    try:
+        return float(header) if header is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def call_with_retries[T](fn: Callable[[], T], *, label: str) -> T:
+    """Call *fn*, retrying rate limits, transient gateway errors and OpenRouter's
+    in-flight credit reservation limit until MAX_RETRY_WAIT_SECONDS have been spent
+    waiting. Account-level rejections raise :class:`ProviderAccountError`."""
+    waited = 0.0
+    attempt = 0
+    while True:
+        try:
+            return fn()
+        except APIStatusError as err:
+            if _is_account_error(err):
+                raise ProviderAccountError(str(err)) from err
+            if err.status_code not in _RETRYABLE_STATUSES and not _is_in_flight_limit(err):
+                raise
+            delay = _retry_after_seconds(err) or min(120.0, 5.0 * 2 ** attempt)
+            if waited + delay > MAX_RETRY_WAIT_SECONDS:
+                raise
+            logger.warning("%s: HTTP %s, retrying in %.0fs", label, err.status_code, delay)
+            time.sleep(delay)
+            waited += delay
+            attempt += 1
 
 
 def gateway_get(url: str, api_key: str | None, *, timeout: float = 30) -> Any:
