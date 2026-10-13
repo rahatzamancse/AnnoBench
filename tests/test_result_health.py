@@ -10,8 +10,10 @@ from annobench.result_health import (
     MISSING,
     PROVIDER_ACCOUNT,
     PROVIDER_RATE_LIMIT,
+    REFUSED,
     RENDER_INFRA,
     RENDER_MODEL,
+    RERUN_CATEGORIES,
     TRUNCATED,
     classify_entry,
     entry_error_message,
@@ -68,6 +70,18 @@ def test_truncation_from_token_budget():
 def test_bad_format_vs_empty_output():
     assert classify_entry(_entry(error="bad_format: no code", model_output="prose only")) == BAD_FORMAT
     assert classify_entry(_entry(error="bad_format: no code", model_output="  ")) == EMPTY_OUTPUT
+
+
+def test_zero_token_output_is_a_refusal_and_not_retried():
+    entry = _entry(error="bad_format: no code", model_output="", output_tokens=0)
+    assert classify_entry(entry) == REFUSED
+    assert REFUSED not in RERUN_CATEGORIES
+    assert not is_reusable(entry)
+
+
+def test_blocked_user_is_an_account_error():
+    error = "Error code: 403 - {'metadata': {'provider_error_code': 'user_blocked'}}"
+    assert classify_entry(_entry(error=error)) == PROVIDER_ACCOUNT
 
 
 def test_render_errors():

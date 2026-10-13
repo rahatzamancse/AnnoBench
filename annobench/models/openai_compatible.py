@@ -216,8 +216,8 @@ def _is_account_error(err: APIStatusError) -> bool:
     if err.status_code == 402:
         return not _is_in_flight_limit(err)
     if err.status_code == 403:
-        payload = _error_payload(err)
-        return bool((payload.get("metadata") or {}).get("missing_attestation_types"))
+        metadata = _error_payload(err).get("metadata") or {}
+        return bool(metadata.get("missing_attestation_types")) or metadata.get("provider_error_code") == "user_blocked"
     return False
 
 

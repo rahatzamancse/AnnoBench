@@ -8,7 +8,9 @@ category. The category decides what fixes it:
 - ``RERENDER_CATEGORIES``: the stored model output is fine; only rendering
   failed, so re-rendering it is enough.
 - everything else is a genuine model failure (or an impossible task) and is
-  kept as the benchmark result.
+  kept as the benchmark result. ``REFUSED`` (no output tokens at all, i.e. the
+  provider's content filter) is never retried: repeated refusals get accounts
+  blocked.
 """
 
 import re
@@ -21,6 +23,7 @@ INPUT_TOO_LARGE = "input_too_large"
 EXECUTION_ERROR = "execution_error"
 TRUNCATED = "truncated"
 EMPTY_OUTPUT = "empty_output"
+REFUSED = "refused"
 BAD_FORMAT = "bad_format"
 INPUT_RENDER = "input_render"
 RENDER_INFRA = "render_infra"
@@ -36,6 +39,7 @@ CATEGORIES = (
     EXECUTION_ERROR,
     TRUNCATED,
     EMPTY_OUTPUT,
+    REFUSED,
     BAD_FORMAT,
     INPUT_RENDER,
     RENDER_INFRA,
@@ -64,6 +68,7 @@ ERROR_CATEGORIES = frozenset({
     EXECUTION_ERROR,
     TRUNCATED,
     EMPTY_OUTPUT,
+    REFUSED,
     BAD_FORMAT,
 })
 
@@ -89,7 +94,7 @@ def _provider_category(error: str) -> str:
     status = int(match.group(1))
     if status == 402 and "in-flight" in error:
         return PROVIDER_RATE_LIMIT
-    if status in (401, 402) or (status == 403 and "attestation" in error):
+    if status in (401, 402) or (status == 403 and ("attestation" in error or "user_blocked" in error)):
         return PROVIDER_ACCOUNT
     if status in (408, 409, 429) or status >= 500:
         return PROVIDER_RATE_LIMIT
@@ -128,7 +133,9 @@ def classify_entry(entry: dict[str, Any] | None) -> str | None:
     if error.startswith("truncated") or (hit_token_limit(entry) and (error or md.get("output_render_error"))):
         return TRUNCATED
     if error.startswith("bad_format"):
-        return BAD_FORMAT if (result.get("model_output") or "").strip() else EMPTY_OUTPUT
+        if (result.get("model_output") or "").strip():
+            return BAD_FORMAT
+        return REFUSED if md.get("output_tokens") == 0 else EMPTY_OUTPUT
     if error:
         return _provider_category(error)
 

@@ -54,6 +54,7 @@ def test_rate_limit_backs_off(sleeps):
         (401, {"message": "bad key"}),
         (402, {"message": "This request requires more credits, can only afford 100"}),
         (403, {"message": "age check", "metadata": {"missing_attestation_types": ["age_18_plus"]}}),
+        (403, {"message": "Provider returned error", "metadata": {"provider_error_code": "user_blocked"}}),
     ],
 )
 def test_account_errors_are_not_retried(sleeps, status, error):
