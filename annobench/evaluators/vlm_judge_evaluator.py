@@ -1,21 +1,21 @@
 """
-VLM Judge evaluator.
-Uses a Vision Language Model to judge task outputs for all task types.
+VLM Judge.
+Uses a Vision Language Model to score benchmark task results on the rubric.
 """
 
 import json
 import os
 import re
-import tempfile
-from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
-
-from .base_evaluator import BaseEvaluator, EvaluatorFactory
-from ..scoring_rubrics import get_rubric, get_keywords, get_max_score_per_question
+from ..scoring_rubrics import complete_scores, get_rubric, get_max_score_per_question
 from ..models import ModelFactory
+
+DEFAULT_JUDGE_MAX_TOKENS = 16384
+
+
+class VLMJudgeError(RuntimeError):
+    """The judge could not produce a usable score (bad reply or missing rasters)."""
 
 
 def _format_expected_section(expected_answers: Any) -> str:
@@ -28,13 +28,11 @@ def _format_expected_section(expected_answers: Any) -> str:
     return f"EXPECTED ANSWER: {expected_answers}"
 
 
-def _extract_scores(
-    response: dict[str, Any], keywords: list[str], max_score: float,
-) -> dict[str, float]:
-    """Extract per-keyword raw scores from a parsed VLM response."""
-    scores: dict[str, float] = {}
-    for kw in keywords:
-        scores[kw] = min(_safe_float(response.get(kw, 0.0)), max_score)
+def _extract_scores(response: dict[str, Any], task_type: str) -> dict[str, float]:
+    """Rubric scores from a parsed judge reply; raises when any dimension is missing or out of range."""
+    scores = complete_scores(response, task_type)
+    if scores is None:
+        raise VLMJudgeError(f"Judge reply lacks valid rubric scores: {json.dumps(response)[:300]}")
     return scores
 
 
@@ -68,10 +66,6 @@ class VLMJudge:
     - Annotation tasks: sends original/annotated rasters, scores on rubric dimensions
     - Text tasks (Q&A, etc.): sends prompt + model output, scores on rubric dimensions
     """
-
-
-# EXPECTED ANNOTATIONS:
-# - Types: {expected_types}
 
     ANNOTATION_PROMPT_TEMPLATE = """
     
@@ -140,7 +134,7 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         config = dict(vlm_config)
         if "provider" in config and "type" not in config:
             config["type"] = config.pop("provider")
-        self.max_tokens = config.pop("max_tokens", 4096)
+        self.max_tokens = config.pop("max_tokens", None) or DEFAULT_JUDGE_MAX_TOKENS
         self.model = ModelFactory.create(config)
 
     def judge_task(
@@ -177,9 +171,6 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
         task_dir: str | None,
     ) -> dict[str, Any]:
         task_type = "annotation"
-        keywords = get_keywords(task_type)
-        max_score = get_max_score_per_question(task_type)
-
         raster_paths: list[str] = []
 
         original_rel = annotation_rasters.get("original")
@@ -195,34 +186,21 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
                     raster_paths.append(abs_path)
 
         if len(raster_paths) < 2:
-            return _make_result(
-                task_data,
-                task_type=task_type,
-                scores={kw: 0 for kw in keywords},
-                explanation="Could not load annotation rasters for VLM evaluation.",
-                issues=["Missing annotation rasters"],
-            )
-
-        raw_annotations = task_data.get("expected_annotations") or []
-        if isinstance(raw_annotations, dict):
-            raw_annotations = raw_annotations.get("types", [])
-        expected_types = ", ".join(raw_annotations) if raw_annotations else "any"
+            raise VLMJudgeError("Could not load the original and annotated rasters")
 
         prompt = self.ANNOTATION_PROMPT_TEMPLATE.format(
             task_description=task_data.get("prompt", ""),
-            expected_types=expected_types,
             scoring_sheet=_build_scoring_sheet(task_type),
             json_format=_build_json_format(task_type),
         )
 
         resp = self.model.generate_text(prompt, raster_paths=raster_paths, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
-        scores = _extract_scores(response, keywords, max_score)
 
         return _make_result(
             task_data,
             task_type=task_type,
-            scores=scores,
+            scores=_extract_scores(response, task_type),
             explanation=response.get("explanation", ""),
             issues=response.get("issues", []),
         )
@@ -233,9 +211,6 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
 
     def _judge_text_task(self, task_data: dict) -> dict[str, Any]:
         task_type = task_data.get("task_type", "qa")
-        keywords = get_keywords(task_type)
-        max_score = get_max_score_per_question(task_type)
-
         expected_section = _format_expected_section(task_data.get("expected_answers"))
 
         prompt = self.TEXT_TASK_PROMPT_TEMPLATE.format(
@@ -248,146 +223,14 @@ You MUST respond with ONLY a JSON object in this exact format (no markdown, no e
 
         resp = self.model.generate_text(prompt, max_tokens=self.max_tokens)
         response = _parse_json_response(resp.text)
-        scores = _extract_scores(response, keywords, max_score)
 
         return _make_result(
             task_data,
             task_type=task_type,
-            scores=scores,
+            scores=_extract_scores(response, task_type),
             explanation=response.get("explanation", ""),
             issues=response.get("issues", []),
         )
-
-
-# ======================================================================
-# Evaluator-factory wrapper (so tasks can specify evaluation_method="vlm_judge")
-# ======================================================================
-
-
-class VLMJudgeEvaluator(BaseEvaluator):
-    """Evaluator factory wrapper around :class:`VLMJudge`."""
-
-    def __init__(self, task_config: dict[str, Any]):
-        super().__init__(task_config)
-        vlm_config = self.evaluation_params.get("vlm_config", {})
-        self._judge = VLMJudge(vlm_config)
-
-        raw = task_config.get("expected_annotations", [])
-        self.expected_types: list[str] = (
-            raw if isinstance(raw, list) else raw.get("types", [])
-        )
-
-        prompts = task_config.get("prompts", [])
-        fallback_prompt = prompts[0].get("text", "") if prompts else ""
-        self.task_description = task_config.get("description", fallback_prompt)
-
-    def evaluate(self, model_output: str, expected_answers: Any) -> dict[str, Any]:
-        task_type = self.task_config.get("task_type", "qa")
-        if task_type == "annotation":
-            return self._evaluate_annotation(model_output, expected_answers)
-        return self._evaluate_text(model_output, expected_answers)
-
-    # -- annotation path (raster-based) ---------------------------------
-
-    def _evaluate_annotation(
-        self, model_output: Any, expected_answers: Any
-    ) -> dict[str, Any]:
-        task_type = "annotation"
-        keywords = get_keywords(task_type)
-        max_per_q = get_max_score_per_question(task_type)
-
-        annotated_path, annotated_is_temp = _resolve_raster_path(model_output)
-        original_path, original_is_temp = _resolve_raster_path(expected_answers)
-        temp_files: list[str] = []
-        if annotated_is_temp and annotated_path:
-            temp_files.append(annotated_path)
-        if original_is_temp and original_path:
-            temp_files.append(original_path)
-
-        try:
-            if not annotated_path or not original_path:
-                return {
-                    "subscores": {kw: 0.0 for kw in keywords},
-                    "issues": ["Could not load input or output rasters for VLM evaluation."],
-                    "explanation": "Could not load input or output rasters for VLM evaluation.",
-                    "evaluation_method": "vlm_judge",
-                    "metadata": {},
-                }
-
-            raster_paths: list[str] = []
-            for path in (original_path, annotated_path):
-                if path and os.path.exists(path):
-                    raster_paths.append(path)
-
-            expected_types = ", ".join(self.expected_types) if self.expected_types else "any"
-            prompt = VLMJudge.ANNOTATION_PROMPT_TEMPLATE.format(
-                task_description=self.task_description,
-                expected_types=expected_types,
-                scoring_sheet=_build_scoring_sheet(task_type),
-                json_format=_build_json_format(task_type),
-            )
-
-            resp = self._judge.model.generate_text(prompt, raster_paths=raster_paths, max_tokens=self._judge.max_tokens)
-            response = _parse_json_response(resp.text)
-
-            subscores = _extract_scores(response, keywords, max_per_q)
-
-            return {
-                "subscores": subscores,
-                "issues": response.get("issues", []),
-                "explanation": response.get("explanation", ""),
-                "evaluation_method": "vlm_judge",
-                "metadata": {
-                    "vlm_provider": self._judge.model.name,
-                    "vlm_model": self._judge.model.name,
-                },
-            }
-        finally:
-            for tmp in temp_files:
-                try:
-                    os.unlink(tmp)
-                except OSError:
-                    pass
-
-    # -- text path (Q&A, etc.) -----------------------------------------
-
-    def _evaluate_text(
-        self, model_output: str, expected_answers: Any
-    ) -> dict[str, Any]:
-        task_type = self.task_config.get("task_type", "qa")
-        keywords = get_keywords(task_type)
-        max_per_q = get_max_score_per_question(task_type)
-
-        expected_section = _format_expected_section(expected_answers)
-
-        prompts = self.task_config.get("prompts", [])
-        task_prompt = prompts[0].get("text", "") if prompts else self.task_description
-
-        prompt = VLMJudge.TEXT_TASK_PROMPT_TEMPLATE.format(
-            task_prompt=task_prompt,
-            expected_section=expected_section,
-            model_output=model_output,
-            scoring_sheet=_build_scoring_sheet(task_type),
-            json_format=_build_json_format(task_type),
-        )
-
-        resp = self._judge.model.generate_text(prompt, max_tokens=self._judge.max_tokens)
-        response = _parse_json_response(resp.text)
-        subscores = _extract_scores(response, keywords, max_per_q)
-
-        return {
-            "subscores": subscores,
-            "issues": response.get("issues", []),
-            "explanation": response.get("explanation", ""),
-            "evaluation_method": "vlm_judge",
-            "metadata": {
-                "vlm_provider": self._judge.model.name,
-                "vlm_model": self._judge.model.name,
-            },
-        }
-
-
-EvaluatorFactory.register_evaluator("vlm_judge", VLMJudgeEvaluator)
 
 
 # ======================================================================
@@ -413,36 +256,10 @@ def _make_result(
     }
 
 
-def _resolve_raster_path(content: Any) -> tuple[str | None, bool]:
-    """Resolve a raster path from various content types.
-
-    Returns (path, is_temp) so callers can clean up temp files.
-    """
-    if isinstance(content, str) and Path(content).exists():
-        return content, False
-    if isinstance(content, np.ndarray):
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-            cv2.imwrite(f.name, content)
-            return f.name, True
-    if isinstance(content, dict):
-        return content.get("path") or content.get("raster_path"), False
-    return None, False
-
-
-def _safe_float(val: Any) -> float:
-    try:
-        return float(val)
-    except (TypeError, ValueError):
-        return 0.0
-
-
 def _parse_json_response(response_text: str) -> dict[str, Any]:
     json_str = _extract_json_string(response_text)
     if json_str is None:
-        return {
-            "issues": ["Could not parse VLM response"],
-            "explanation": response_text[:500],
-        }
+        raise VLMJudgeError(f"Judge reply contains no JSON: {response_text[:300]!r}")
 
     try:
         return json.loads(json_str)
@@ -460,10 +277,7 @@ def _parse_json_response(response_text: str) -> dict[str, Any]:
     if repaired is not None:
         return repaired
 
-    return {
-        "issues": ["Invalid JSON in VLM response"],
-        "explanation": response_text[:500],
-    }
+    raise VLMJudgeError(f"Judge reply is not valid JSON: {response_text[:300]!r}")
 
 
 def _extract_json_string(text: str) -> str | None:

@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from annobench.models.ollama import OllamaModel
 
@@ -165,7 +166,7 @@ class TestOllamaModelVisionGeneration:
         model = OllamaModel({"model_name": "llava", "supports_vision": True})
 
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
+            Image.new("RGB", (2, 2), "white").save(tmp, format="PNG")
             tmp_path = tmp.name
 
         try:
@@ -193,7 +194,7 @@ class TestOllamaModelVisionGeneration:
         model = OllamaModel({"model_name": "llama3", "supports_vision": False})
 
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
+            Image.new("RGB", (2, 2), "white").save(tmp, format="PNG")
             tmp_path = tmp.name
 
         try:

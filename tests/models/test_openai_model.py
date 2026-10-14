@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from annobench.models.openai import OpenAIModel
 
@@ -151,7 +152,7 @@ class TestOpenAIModelTextGeneration:
         )
 
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
+            Image.new("RGB", (2, 2), "white").save(tmp, format="PNG")
             tmp_path = tmp.name
 
         try:
@@ -179,7 +180,7 @@ class TestOpenAIModelTextGeneration:
         )
 
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(b"\x89PNG\r\n\x1a\n")
+            Image.new("RGB", (2, 2), "white").save(tmp, format="PNG")
             tmp_path = tmp.name
 
         try:

@@ -56,6 +56,7 @@ from annobench.result_manager import (
     batch_run_id_of,
     _merge_root_into_result,
     _find_entry_by_config_key,
+    has_vlm_evaluation,
     _build_config_key,
 )
 from annobench.task_executor import (
@@ -229,10 +230,6 @@ class DeleteManualEvaluationRequest(BaseModel):
     model_info: Dict[str, Any]
     benchmark_config: Dict[str, Any]
     participant_id: str
-
-
-class VLMJudgeRequest(BaseModel):
-    vlm_config: LLMConfig
 
 
 class VLMJudgeTaskRequest(BaseModel):
@@ -1341,11 +1338,7 @@ def _playground_vlm_judge_sync(request: PlaygroundVlmJudgeRequest) -> Dict[str, 
         try:
             judge_result = judge.judge_task(task_data_for_judge, task_dir=str(tdir))
         except Exception as e:
-            judge_result = {
-                "scores": {},
-                "explanation": f"VLM judge error: {e}",
-                "issues": [str(e)],
-            }
+            raise HTTPException(status_code=502, detail=f"VLM judge error: {e}") from e
 
     return {
         "judge_model": {
@@ -2102,13 +2095,9 @@ async def run_vlm_judge_for_task(
     }
 
     try:
-        judge_result = judge.judge_task(task_data_for_judge, task_dir=str(task_dir))
+        judge_result = await asyncio.to_thread(judge.judge_task, task_data_for_judge, task_dir=str(task_dir))
     except Exception as e:
-        judge_result = {
-            "scores": {},
-            "explanation": f"VLM judge error: {e}",
-            "issues": [str(e)],
-        }
+        raise HTTPException(status_code=502, detail=f"VLM judge error: {e}") from e
 
     vlm_eval = {
         "judge_model": {
@@ -2121,7 +2110,7 @@ async def run_vlm_judge_for_task(
         "issues": judge_result.get("issues", []),
     }
 
-    result_manager.append_vlm_eval_to_task(
+    result_manager.set_vlm_eval_for_task(
         dataset_id, chart_id, task_id,
         request.model_info, request.benchmark_config,
         vlm_eval,
@@ -2157,19 +2146,25 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
             await asyncio.sleep(0.05)
 
             judge_model_name = vlm_config["model_name"]
+            failed = 0
 
             for idx, task_ref in enumerate(all_tasks):
                 ds_id = task_ref["dataset_id"]
                 chart_id = task_ref["chart_id"]
                 task_id = task_ref["task_id"]
 
-                existing_evals = result_manager.get_vlm_evaluations_for_task(
-                    ds_id, chart_id, task_id,
-                    model_info, benchmark_config,
-                )
+                try:
+                    _, task = _load_task_result_for_judge(ds_id, chart_id, task_id, model_info, benchmark_config)
+                except HTTPException:
+                    task_scores.append({
+                        "task_id": task_id, "chart_id": chart_id, "dataset_id": ds_id,
+                        "scores": {}, "explanation": "Task entry not found", "issues": ["not_found"],
+                    })
+                    continue
+
                 matching = next(
-                    (e for e in existing_evals
-                     if (e.get("judge_model") or {}).get("model_name") == judge_model_name),
+                    (e for e in reversed(task.metadata.get("vlm_evaluations") or [])
+                     if has_vlm_evaluation([e], task.task_type, judge_model_name)),
                     None,
                 )
 
@@ -2209,15 +2204,6 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
                 }
                 await asyncio.sleep(0.05)
 
-                try:
-                    _, task = _load_task_result_for_judge(ds_id, chart_id, task_id, model_info, benchmark_config)
-                except HTTPException:
-                    task_scores.append({
-                        "task_id": task_id, "chart_id": chart_id, "dataset_id": ds_id,
-                        "scores": {}, "explanation": "Task entry not found", "issues": ["not_found"],
-                    })
-                    continue
-
                 task_dir = result_manager.get_task_dir(ds_id, chart_id, task_id)
                 task_data = {
                     "task_id": task_id,
@@ -2231,16 +2217,20 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
                 }
 
                 try:
-                    result = judge.judge_task(task_data, task_dir=str(task_dir))
+                    result = await asyncio.to_thread(judge.judge_task, task_data, task_dir=str(task_dir))
                 except Exception as e:
-                    result = {
-                        "task_id": task_id,
-                        "chart_id": chart_id,
-                        "dataset_id": ds_id,
-                        "scores": {},
-                        "explanation": f"VLM judge error: {e}",
-                        "issues": [str(e)],
+                    failed += 1
+                    yield {
+                        "event": "vlm_judge_task_failed",
+                        "data": json.dumps({
+                            "status": "judge_failed",
+                            "chart_id": chart_id,
+                            "task_id": task_id,
+                            "error": str(e),
+                            "progress": (idx + 1) / total if total > 0 else 1,
+                        }),
                     }
+                    continue
 
                 vlm_eval = {
                     "judge_model": {
@@ -2252,7 +2242,7 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
                     "explanation": result.get("explanation", ""),
                     "issues": result.get("issues", []),
                 }
-                result_manager.append_vlm_eval_to_task(
+                result_manager.set_vlm_eval_for_task(
                     ds_id, chart_id, task_id,
                     model_info, benchmark_config,
                     vlm_eval,
@@ -2277,7 +2267,7 @@ async def run_vlm_judge_batch(request: VLMJudgeBatchRequest):
                 "data": json.dumps({
                     "status": "complete",
                     "tasks": task_scores,
-                    "summary": {"total_tasks": total},
+                    "summary": {"total_tasks": total, "failed_tasks": failed},
                 }),
             }
 

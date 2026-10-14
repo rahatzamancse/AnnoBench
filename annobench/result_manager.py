@@ -29,6 +29,27 @@ from typing import Any
 
 from annobench.result_health import RENDER_MODEL, classify_entry, entry_error_message, is_reusable
 from annobench.json_utils import load_json_file, JSONParseError
+from annobench.scoring_rubrics import complete_scores
+
+
+def latest_vlm_scores(vlm_evaluations: Any, task_type: str) -> dict[str, float] | None:
+    """Raw rubric scores of the most recent VLM evaluation that scored every dimension."""
+    valid = [
+        (str((ev.get("judge_model") or {}).get("timestamp") or ""), i, scores)
+        for i, ev in enumerate(vlm_evaluations or [])
+        if isinstance(ev, dict) and (scores := complete_scores(ev.get("scores"), task_type)) is not None
+    ]
+    return max(valid)[2] if valid else None
+
+
+def has_vlm_evaluation(vlm_evaluations: Any, task_type: str, judge_model_name: str) -> bool:
+    """Whether *judge_model_name* already scored every rubric dimension."""
+    return any(
+        isinstance(ev, dict)
+        and (ev.get("judge_model") or {}).get("model_name") == judge_model_name
+        and complete_scores(ev.get("scores"), task_type) is not None
+        for ev in vlm_evaluations or []
+    )
 
 
 class ResultError(Exception):
@@ -87,7 +108,7 @@ class TaskResult:
     def get_effective_rubric_scores(self) -> tuple[dict[str, float], str]:
         """
         Return per-rubric-dimension normalized (0-1) scores and their source.
-        Priority: manual > VLM judge > automatic > none.
+        Priority: manual > VLM judge (latest complete evaluation) > automatic > none.
         For manual evaluations, scores are averaged across all participants.
         Returns ({keyword: normalized_score, ...}, source).
         """
@@ -124,37 +145,14 @@ class TaskResult:
                 }
                 return scores, "manual"
 
-        # 2. VLM judge (first available evaluation)
-        vlm_evals = self.metadata.get("vlm_evaluations", [])
-        if vlm_evals:
-            vlm_scores = vlm_evals[0].get("scores", {})
-            if vlm_scores:
-                scores = {}
-                for kw, max_s in max_by_kw.items():
-                    if kw in vlm_scores:
-                        raw = vlm_scores[kw]
-                        try:
-                            scores[kw] = float(raw) / max_s if max_s > 0 else 0.0
-                        except (TypeError, ValueError):
-                            pass
-                if scores:
-                    return scores, "vlm_judge"
+        # 2. VLM judge (most recent evaluation with a complete set of scores)
+        judged = latest_vlm_scores(self.metadata.get("vlm_evaluations"), self.task_type)
+        if judged is not None:
+            return {kw: judged[kw] / max_s if max_s > 0 else 0.0 for kw, max_s in max_by_kw.items()}, "vlm_judge"
 
-        # 3. Automatic / VLM-judge-as-primary evaluation
+        # 3. Automatic evaluation
         if self.evaluation and not self.evaluation.get("error"):
             if not self.evaluation.get("manual_evaluation_required", False):
-                subscores = self.evaluation.get("subscores")
-                if subscores and isinstance(subscores, dict):
-                    scores = {}
-                    for kw, max_s in max_by_kw.items():
-                        if kw in subscores:
-                            try:
-                                scores[kw] = float(subscores[kw]) / max_s if max_s > 0 else 0.0
-                            except (TypeError, ValueError):
-                                pass
-                    if scores:
-                        return scores, "vlm_judge"
-
                 eval_score = self.evaluation.get("score", 0.0)
                 keywords = get_keywords(self.task_type)
                 if keywords:
@@ -1442,7 +1440,7 @@ class ResultManager:
     # VLM Judge (task-level storage only)
     # ------------------------------------------------------------------
 
-    def append_vlm_eval_to_task(
+    def set_vlm_eval_for_task(
         self,
         dataset_id: str,
         chart_id: str,
@@ -1451,14 +1449,18 @@ class ResultManager:
         benchmark_config: dict[str, Any],
         vlm_eval: dict[str, Any],
     ) -> None:
-        """Append a single VLM evaluation to a task's entry."""
+        """Store a VLM evaluation on a task's entry, replacing any earlier one by the same judge model."""
+        judge_name = vlm_eval["judge_model"]["model_name"]
         path = self._get_task_results_path(dataset_id, chart_id, task_id)
         with self._get_file_lock(path):
             task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
             entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
             if entry is None:
                 return
-            entry.setdefault("vlm_evaluations", []).append(vlm_eval)
+            entry["vlm_evaluations"] = [
+                ev for ev in entry.get("vlm_evaluations") or []
+                if (ev.get("judge_model") or {}).get("model_name") != judge_name
+            ] + [vlm_eval]
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
 
     def save_manual_evaluation_direct(
@@ -1685,15 +1687,9 @@ class ResultManager:
             self._save_task_results_file(dataset_id, chart_id, task_id, task_data)
             return True
 
-    _VLM_ERROR_ISSUES = frozenset({
-        "Could not parse VLM response",
-        "Invalid JSON in VLM response",
-        "Missing annotation rasters",
-        "Could not load input or output rasters for VLM evaluation.",
-    })
 
     def find_vlm_judge_errors(self) -> list[dict[str, Any]]:
-        """Scan all task results and return VLM judge evaluation entries that contain errors."""
+        """Scan all task results and return VLM judge evaluations without a complete set of scores."""
         errors: list[dict[str, Any]] = []
         for results_file in self.results_dir.rglob("results.json"):
             if "runs" in results_file.parts:
@@ -1708,9 +1704,9 @@ class ResultManager:
             for idx, entry in enumerate(task_data.get("task_results", [])):
                 vlm_evals = entry.get("vlm_evaluations", [])
                 for vi, vlm_eval in enumerate(vlm_evals):
-                    issues = vlm_eval.get("issues", [])
-                    if not any(i in self._VLM_ERROR_ISSUES for i in issues):
+                    if complete_scores(vlm_eval.get("scores"), task_data.get("task_type", "qa")) is not None:
                         continue
+                    issues = vlm_eval.get("issues", [])
                     mi = entry.get("model_info", {})
                     bc = entry.get("benchmark_config", {})
                     judge = vlm_eval.get("judge_model", {})

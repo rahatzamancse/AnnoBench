@@ -14,7 +14,7 @@ from typing import Any, override
 from google import genai
 from google.genai import types
 
-from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage
+from .base import LLMModel, ModelResponse, RasterResponse, TokenUsage, opaque_image_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -169,7 +169,7 @@ class GoogleModel(LLMModel):
                 raise ValueError(f"Could not find source raster: {source_raster_path}")
             mime_type = _get_mime_type(source_raster_path)
             contents.append(
-                types.Part.from_bytes(data=img_path.read_bytes(), mime_type=mime_type)
+                types.Part.from_bytes(data=opaque_image_bytes(img_path), mime_type=mime_type)
             )
         contents.append(prompt)
 
@@ -218,7 +218,7 @@ def _build_contents(
             continue
         mime_type = _get_mime_type(img_path)
         parts.append(
-            types.Part.from_bytes(data=path.read_bytes(), mime_type=mime_type)
+            types.Part.from_bytes(data=opaque_image_bytes(path), mime_type=mime_type)
         )
     parts.append(prompt)
     return parts

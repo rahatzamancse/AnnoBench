@@ -13,7 +13,7 @@ from typing import Any, override
 
 import requests
 
-from .base import LLMModel, ModelResponse, TokenUsage
+from .base import LLMModel, ModelResponse, TokenUsage, opaque_image_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +138,7 @@ class OllamaModel(LLMModel):
             path = Path(rp)
             if not path.exists():
                 raise FileNotFoundError(f"Could not load raster {rp}")
-            encoded.append(base64.b64encode(path.read_bytes()).decode("utf-8"))
+            encoded.append(base64.b64encode(opaque_image_bytes(path)).decode("utf-8"))
 
         messages: list[dict[str, Any]] = []
         if system_prompt:

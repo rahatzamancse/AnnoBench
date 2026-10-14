@@ -20,7 +20,7 @@ from openai import APIStatusError, OpenAI
 from PIL import Image
 from PIL.Image import Resampling
 
-from .base import LLMModel, ModelResponse, ProviderAccountError, RasterResponse, TokenUsage
+from .base import LLMModel, ModelResponse, ProviderAccountError, TokenUsage, opaque_image_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -264,8 +264,7 @@ def gateway_get(url: str, api_key: str | None, *, timeout: float = 30) -> Any:
 
 
 def encode_image_base64(image_path: str) -> str:
-    with open(image_path, "rb") as f:
-        return base64.b64encode(f.read()).decode("utf-8")
+    return base64.b64encode(opaque_image_bytes(image_path)).decode("utf-8")
 
 
 def image_format(image_path: str) -> str:

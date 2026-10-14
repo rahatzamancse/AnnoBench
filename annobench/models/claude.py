@@ -8,12 +8,11 @@ logic -- no domain knowledge about prompts, tasks, or evaluation.
 import base64
 import logging
 import os
-from pathlib import Path
 from typing import Any, override
 
 from anthropic import Anthropic
 
-from .base import LLMModel, ModelResponse, TokenUsage
+from .base import LLMModel, ModelResponse, TokenUsage, opaque_image_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -130,9 +129,7 @@ def _build_content(
 
     content: list[dict[str, Any]] = []
     for img_path in raster_paths:
-        image_data = base64.standard_b64encode(
-            Path(img_path).read_bytes()
-        ).decode("utf-8")
+        image_data = base64.standard_b64encode(opaque_image_bytes(img_path)).decode("utf-8")
         media_type = _get_media_type(img_path)
         content.append({
             "type": "image",

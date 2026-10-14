@@ -5,9 +5,34 @@ Provides the abstract base class that all model adapters implement.
 Adapters are pure API wrappers with no domain-specific logic.
 """
 
+import io
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
+from PIL import Image
+
+
+def opaque_image_bytes(image_path: str | Path) -> bytes:
+    """Contents of an image file with transparency flattened onto white.
+
+    Charts are viewed on white, but vision models disagree on how to show
+    transparent pixels (Gemini shows them black, hiding dark marks)."""
+    data = Path(image_path).read_bytes()
+    with Image.open(io.BytesIO(data)) as img:
+        if img.mode not in ("RGBA", "LA", "PA") and "transparency" not in img.info:
+            return data
+        fmt = img.format or "PNG"
+        rgba = img.convert("RGBA")
+    alpha = rgba.getchannel("A")
+    if alpha.getextrema()[0] == 255:
+        return data
+    flat = Image.new("RGB", rgba.size, "white")
+    flat.paste(rgba, mask=alpha)
+    buf = io.BytesIO()
+    flat.save(buf, format=fmt)
+    return buf.getvalue()
 
 
 @dataclass(frozen=True, slots=True)

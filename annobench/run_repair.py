@@ -24,7 +24,6 @@ from annobench.models import ProviderAccountError
 from annobench.models.openai_compatible import gateway_get
 from annobench.result_health import (
     RERENDER_CATEGORIES,
-    RERUN_CATEGORIES,
     TRUNCATED,
     classify_entry,
     token_budget,

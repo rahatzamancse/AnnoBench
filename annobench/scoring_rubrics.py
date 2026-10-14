@@ -6,6 +6,8 @@ and total scores per task type. All evaluation methods (VLM judge, manual
 evaluation, revisit export, etc.) read from here.
 """
 
+from typing import Any
+
 SCORING_RUBRICS: dict[str, list[dict]] = {
     "qa": [
         {
@@ -92,3 +94,23 @@ def get_max_score_per_question(task_type: str) -> int:
 def get_max_scores_by_keyword(task_type: str) -> dict[str, int]:
     """Return {keyword: total_score} for each rubric dimension."""
     return {q["keyword"]: q["total_score"] for q in get_rubric(task_type)}
+
+
+def complete_scores(scores: Any, task_type: str) -> dict[str, float] | None:
+    """*scores* as ``{keyword: value}`` when it holds a number within range for
+    every rubric dimension of *task_type*, otherwise None."""
+    if not isinstance(scores, dict):
+        return None
+    out: dict[str, float] = {}
+    for kw, max_score in get_max_scores_by_keyword(task_type).items():
+        value = scores.get(kw)
+        if isinstance(value, bool):
+            return None
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return None
+        if not 0 <= number <= max_score:
+            return None
+        out[kw] = number
+    return out

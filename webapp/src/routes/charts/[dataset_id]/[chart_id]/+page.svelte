@@ -63,6 +63,7 @@
 		globalVlmJudgeState,
 		runVlmJudgeForTask,
 		setVlmJudgeSelection,
+		withVlmEvaluation,
 		type LLMConfig
 	} from '#lib/stores.svelte.js';
 	import CodeViewer from '#lib/components/CodeViewer.svelte';
@@ -777,7 +778,7 @@
 			if (runId !== '' && (entry.run_id ?? '') !== runId) return entry;
 			return {
 				...entry,
-				vlm_evaluations: [...(entry.vlm_evaluations ?? []), vlmEval]
+				vlm_evaluations: withVlmEvaluation(entry.vlm_evaluations, vlmEval)
 			};
 		});
 	}

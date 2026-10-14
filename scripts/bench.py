@@ -4,6 +4,7 @@
     uv run python scripts/bench.py repair RUN_ID ... [--dry-run]
     uv run python scripts/bench.py run --models openrouter:x-ai/grok-4.7 --datasets vega --input-types svg --output-type svg
     uv run python scripts/bench.py refresh RUN_ID ...
+    uv run python scripts/bench.py judge RUN_ID ... --judge openrouter:google/gemini-4-argon [--dry-run]
     uv run python scripts/bench.py prune-superseded [--apply]
     uv run python scripts/bench.py validate-datasets [--render [--compare-raster 0.3]]
 
@@ -44,6 +45,7 @@ from annobench.run_repair import (
     refresh_runs,
     run_ids,
 )
+from annobench.run_judging import estimate_judging_cost, execute_judging, judge_config, plan_judging
 from annobench.runners import DEFAULT_MAX_TOKENS
 
 DEFAULT_REPAIR_CATEGORIES = sorted(RERUN_CATEGORIES | RERENDER_CATEGORIES)
@@ -151,6 +153,41 @@ def cmd_refresh(args, rm, datasets) -> None:
     for run_id in targets:
         idx = rm._load_run_index(run_id)
         print(f"{run_id}: {idx['status']}  errors={idx['summary'].get('errors')}  tasks={idx['summary'].get('total_tasks')}")
+
+
+def cmd_judge(args, rm, datasets) -> None:
+    provider, _, judge_model = args.judge.partition(":")
+    model_filter = args.models.split(",") if args.models else None
+    catalog = openrouter_catalog() if provider == "openrouter" else {}
+    pricing = (catalog.get(judge_model) or {}).get("pricing")
+    config = judge_config(provider, judge_model, max_tokens=args.max_tokens)
+    if not config["api_key"] and not args.dry_run:
+        sys.exit(f"no API key for provider {provider!r}")
+
+    for run_id in args.run_ids:
+        health = inspect_run(rm, datasets, run_id)
+        roots = {ref: rm._load_task_results_file(*ref) for ref in health.expected_tasks}
+        task_types = {ref: root.get("task_type", "qa") for ref, root in roots.items()}
+        jobs = plan_judging(
+            health, judge_model, task_types=task_types, model_filter=model_filter,
+            rejudge_before=args.rejudge_before,
+        )
+        cost = estimate_judging_cost(jobs, pricing)
+        per_model = Counter(job.model_name for job in jobs)
+        print(f"\n{run_id}: {len(jobs)} results to judge" + (f", estimated ~${cost:.2f}" if cost is not None else ""))
+        for name, n in sorted(per_model.items()):
+            print(f"    {n:4d} {name}")
+        if args.dry_run or not jobs:
+            continue
+        try:
+            report = execute_judging(
+                jobs, rm, config, provider=provider, task_roots=roots, workers=args.workers,
+            )
+        finally:
+            refresh_runs(rm, datasets, [run_id])
+        print(f"  outcome: {dict(report.counts)}")
+        if report.account_error:
+            sys.exit(f"ACCOUNT ERROR: {report.account_error[:300]}")
 
 
 def _parse_task_pairs(rm: ResultManager, run_id: str) -> dict[str, list[list[str]]]:
@@ -368,6 +405,17 @@ def main() -> None:
     p = sub.add_parser("refresh", help="recompute run summaries and statuses from task results")
     p.add_argument("run_ids", nargs="*")
     p.set_defaults(func=cmd_refresh)
+
+    p = sub.add_parser("judge", help="score successful results of runs with a VLM judge")
+    p.add_argument("run_ids", nargs="+")
+    p.add_argument("--judge", required=True, help="PROVIDER:MODEL of the judge")
+    p.add_argument("--models", help="comma-separated substrings of evaluated model names to include")
+    p.add_argument("--max-tokens", type=int, help="judge output budget (default: the judge's own)")
+    p.add_argument("--rejudge-before", metavar="ISO_TIMESTAMP",
+                   help="also replace evaluations by this judge made before this time")
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_judge)
 
     p = sub.add_parser("prune-superseded", help="delete run indexes fully replaced by later runs")
     p.add_argument("--apply", action="store_true")

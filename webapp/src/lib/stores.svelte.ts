@@ -510,6 +510,17 @@ export interface StoredVLMEvaluation {
 	issues: string[];
 }
 
+/** *evals* with *vlmEval* replacing any earlier evaluation by the same judge model. */
+export function withVlmEvaluation(
+	evals: StoredVLMEvaluation[] | undefined,
+	vlmEval: StoredVLMEvaluation
+): StoredVLMEvaluation[] {
+	return [
+		...(evals ?? []).filter((e) => e.judge_model.model_name !== vlmEval.judge_model.model_name),
+		vlmEval
+	];
+}
+
 export interface BenchmarkSummary {
 	total_tasks: number;
 	completed: number;
@@ -1958,7 +1969,7 @@ function handleVlmJudgeEvent(data: Record<string, unknown>) {
 					'',
 					chartId,
 					taskId,
-					(r) => ({ ...r, vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval] }),
+					(r) => ({ ...r, vlm_evaluations: withVlmEvaluation(r.vlm_evaluations, vlmEval) }),
 					{ modelInfo: batchMi, benchmarkConfig: batchBc }
 				);
 			}
@@ -2039,7 +2050,7 @@ export async function runVlmJudgeForTask(
 			taskId,
 			(r) => ({
 				...r,
-				vlm_evaluations: [...(r.vlm_evaluations ?? []), vlmEval]
+				vlm_evaluations: withVlmEvaluation(r.vlm_evaluations, vlmEval)
 			}),
 			{ modelInfo, benchmarkConfig }
 		);

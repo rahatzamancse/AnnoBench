@@ -21,7 +21,7 @@ from .manual_evaluator import (
     SingleChoiceConfig,
     ChoiceOption,
 )
-from .vlm_judge_evaluator import VLMJudge, VLMJudgeEvaluator
+from .vlm_judge_evaluator import VLMJudge, VLMJudgeError
 
 __all__ = [
     'BaseEvaluator',
@@ -43,5 +43,5 @@ __all__ = [
     'SingleChoiceConfig',
     'ChoiceOption',
     'VLMJudge',
-    'VLMJudgeEvaluator',
+    'VLMJudgeError',
 ]
