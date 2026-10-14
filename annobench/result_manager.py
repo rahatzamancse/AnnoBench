@@ -1604,7 +1604,7 @@ class ResultManager:
             dataset_id = task_data.get("dataset_id", "")
             chart_id = task_data.get("chart_id", "")
             task_id = task_data.get("task_id", "")
-            for entry in task_data.get("task_results", []):
+            for idx, entry in enumerate(task_data.get("task_results", [])):
                 result_dict = dict(entry.get("result", {}))
                 _merge_root_into_result(task_data, result_dict)
                 rasters = entry.get("rasters", {})
@@ -1623,6 +1623,7 @@ class ResultManager:
                     "benchmark_config": entry.get("benchmark_config", {}),
                     "result": result_dict,
                     "run_id": entry.get("run_id"),
+                    "entry_index": idx,
                 })
         return results
 

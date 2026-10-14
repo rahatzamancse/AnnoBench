@@ -2304,6 +2304,7 @@ async def get_analysis_results():
         timestamp = config_timestamps.get(cfg_key, "")
 
         all_results.append({
+            "result_id": f"{raw['dataset_id']}/{raw['chart_id']}/{raw['task_id']}#{raw['entry_index']}",
             "model_name": model_info.get("model_name", "Unknown"),
             "model_type": model_info.get("model_type", "unknown"),
             "model_info": model_info,

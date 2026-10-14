@@ -2082,6 +2082,8 @@ export function resetVlmJudge() {
 // =========================================================================
 
 export interface AnalysisResult {
+	/** Unique per task-file entry; config keys can repeat when a task file holds duplicate entries. */
+	result_id: string;
 	model_name: string;
 	model_type: string;
 	model_info: Record<string, unknown>;

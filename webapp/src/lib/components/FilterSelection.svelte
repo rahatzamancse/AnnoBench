@@ -59,7 +59,7 @@
 	}
 
 	function resultKey(r: AnalysisResult): string {
-		return taskResultKeyFromResult(r);
+		return r.result_id;
 	}
 
 	function descLevelKey(r: AnalysisResult): string {

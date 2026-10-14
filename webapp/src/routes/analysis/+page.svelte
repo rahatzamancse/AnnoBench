@@ -14,7 +14,7 @@
 		Users
 	} from '@lucide/svelte';
 	import FilterSelection from '#lib/components/FilterSelection.svelte';
-	import { taskKey, taskResultKeyFromResult } from '#lib/utils.js';
+	import { taskKey } from '#lib/utils.js';
 	import { goto } from '$app/navigation';
 	import {
 		analysisState,
@@ -149,7 +149,7 @@
 	});
 
 	function resultKey(r: AnalysisResult): string {
-		return taskResultKeyFromResult(r);
+		return r.result_id;
 	}
 
 	function descLevelKey(r: AnalysisResult): string {
