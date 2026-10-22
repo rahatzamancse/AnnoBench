@@ -136,3 +136,17 @@ def test_set_vlm_eval_replaces_the_same_judge_only(tmp_path):
     rm.set_vlm_eval_for_task("ds", "c", "t", mi, bc, new)
     stored = rm._load_task_results_file("ds", "c", "t")["task_results"][0]["vlm_evaluations"]
     assert stored == [other, new]
+
+
+def test_set_vlm_eval_picks_the_entry_by_annotated_raster(tmp_path):
+    rm = ResultManager(str(tmp_path))
+    mi, bc = {"model_name": "m", "config": {}}, {"output_type": "svg"}
+    rm._save_task_results_file("ds", "c", "t", {
+        "task_type": "annotation",
+        "task_results": [{"model_info": mi, "benchmark_config": bc, "rasters": {"annotated": f"{d}/annotated.png"}}
+                         for d in ("a", "b")],
+    })
+    rm.set_vlm_eval_for_task("ds", "c", "t", mi, bc, _eval(FULL), annotated_raster="b/annotated.png")
+    first, second = rm._load_task_results_file("ds", "c", "t")["task_results"]
+    assert "vlm_evaluations" not in first
+    assert second["vlm_evaluations"] == [_eval(FULL)]

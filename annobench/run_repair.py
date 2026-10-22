@@ -167,6 +167,7 @@ def plan_repairs(
 ) -> list[RepairJob]:
     """Jobs for every pair whose category is in *categories*.
 
+    Each job's model config carries its output budget from *max_tokens_by_model*.
     Truncated results are only rerun when the new budget is larger than the
     one they were generated with.
     """
@@ -182,10 +183,13 @@ def plan_repairs(
         if model_filter and not any(f in mi.get("model_name", "") for f in model_filter):
             continue
         entry = health.entries[(ref, i)]
+        budget = (max_tokens_by_model or {}).get(i)
         if category == TRUNCATED and max_tokens_by_model is not None:
             previous = token_budget(entry) or 0
-            if max_tokens_by_model.get(i, 0) <= previous:
+            if (budget or 0) <= previous:
                 continue
+        if budget:
+            mi = {**mi, "config": {**mi["config"], "max_tokens": budget}}
         mode = "rerender" if category in RERENDER_CATEGORIES else "rerun"
         jobs.append(RepairJob(health.run_id, i, mi, ref, category, mode))
     by_model: dict[int, list[RepairJob]] = {}
@@ -235,25 +239,21 @@ def execute_repairs(
     datasets: MultiDatasetManager,
     *,
     workers: int = 6,
-    max_tokens_by_model: dict[int, int] | None = None,
     api_key: str | None = None,
     log: Callable[[str], None] = print,
     stop_event: threading.Event | None = None,
 ) -> RepairReport:
-    """Execute *jobs* concurrently, saving every result as soon as it is done."""
+    """Execute *jobs* concurrently, saving every result as soon as it is done.
+
+    Jobs may span several runs; they share one ResultManager, whose per-file
+    locks serialize writes to task result files that the runs have in common.
+    """
     report = RepairReport()
     lock = threading.Lock()
     dead_models: dict[str, str] = {}
     runners: dict[tuple[str, int], LLMRunner] = {}
     run_configs: dict[str, dict[str, Any]] = {}
     done = 0
-
-    def model_info_for(job: RepairJob) -> dict[str, Any]:
-        mi = dict(job.model_info)
-        budget = (max_tokens_by_model or {}).get(job.model_index)
-        if budget:
-            mi["config"] = {**(mi.get("config") or {}), "max_tokens": budget}
-        return mi
 
     def runner_for(job: RepairJob, mi: dict[str, Any]) -> LLMRunner:
         key = (job.run_id, job.model_index)
@@ -277,7 +277,7 @@ def execute_repairs(
         started = time.time()
         ds, chart_id, task_id = job.task
         bc = benchmark_config(job.run_id)
-        mi = model_info_for(job)
+        mi = job.model_info
         dm = datasets.get_manager(ds)
         chart = dm.get_chart(chart_id)
         task = dm.get_task(chart_id, task_id)

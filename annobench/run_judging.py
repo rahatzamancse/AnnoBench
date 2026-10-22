@@ -7,6 +7,7 @@ the judge cannot score are retried and never stored, so a failed judgment
 is picked up again by the next invocation.
 """
 
+import json
 import threading
 import time
 from collections import Counter
@@ -18,6 +19,7 @@ from typing import Any
 
 from annobench.evaluators import VLMJudge, VLMJudgeError
 from annobench.models import ProviderAccountError
+from annobench.result_health import classify_entry
 from annobench.result_manager import ResultManager, has_vlm_evaluation
 from annobench.run_manager import _resolve_api_key
 from annobench.run_repair import RunHealth, TaskRef
@@ -85,6 +87,42 @@ def plan_judging(
             continue
         jobs.append(JudgeJob(health.run_id, i, name, ref, entry))
     return jobs
+
+
+def plan_judging_stored(
+    rm: ResultManager,
+    judge_model_name: str,
+    *,
+    task_refs: set[TaskRef] | None = None,
+    model_filter: list[str] | None = None,
+    rejudge_before: str | None = None,
+) -> tuple[list[JudgeJob], dict[TaskRef, dict[str, Any]]]:
+    """Like plan_judging, over every stored result instead of one run's, including results
+    made before runs were tracked. Also returns the task roots of the planned jobs."""
+    jobs: list[JudgeJob] = []
+    roots: dict[TaskRef, dict[str, Any]] = {}
+    for path in sorted(rm.results_dir.glob("*/*/*/results.json")):
+        root = json.loads(path.read_text())
+        ref = (root["dataset_id"], root["chart_id"], root["task_id"])
+        if task_refs is not None and ref not in task_refs:
+            continue
+        task_type = root.get("task_type", "qa")
+        for entry in root.get("task_results") or []:
+            name = (entry.get("model_info") or {}).get("model_name", "")
+            if classify_entry(entry) is not None:
+                continue
+            if model_filter and not any(f in name for f in model_filter):
+                continue
+            if task_type == "annotation" and not (entry.get("rasters") or {}).get("annotated"):
+                continue
+            evals = entry.get("vlm_evaluations") or []
+            if rejudge_before:
+                evals = [ev for ev in evals if str((ev.get("judge_model") or {}).get("timestamp") or "") >= rejudge_before]
+            if has_vlm_evaluation(evals, task_type, judge_model_name):
+                continue
+            jobs.append(JudgeJob(entry.get("run_id") or "", -1, name, ref, entry))
+            roots[ref] = root
+    return jobs, roots
 
 
 def estimate_judging_cost(jobs: list[JudgeJob], pricing: dict[str, Any] | None) -> float | None:
@@ -172,6 +210,7 @@ def execute_judging(
                 "explanation": judged.get("explanation", ""),
                 "issues": judged.get("issues", []),
             },
+            annotated_raster=(job.entry.get("rasters") or {}).get("annotated"),
         )
         with lock:
             report.counts["judged"] += 1

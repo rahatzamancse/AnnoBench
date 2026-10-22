@@ -3,8 +3,10 @@
     uv run python scripts/bench.py health [RUN_ID ...]
     uv run python scripts/bench.py repair RUN_ID ... [--dry-run]
     uv run python scripts/bench.py run --models openrouter:x-ai/grok-4.7 --datasets vega --input-types svg --output-type svg
+    uv run python scripts/bench.py run --models-from RUN_ID --tasks-from RUN_ID --formats d3,vega --prompt-level Intent
     uv run python scripts/bench.py refresh RUN_ID ...
     uv run python scripts/bench.py judge RUN_ID ... --judge openrouter:google/gemini-4-argon [--dry-run]
+    uv run python scripts/bench.py judge --stored-results --tasks-file TASKS --models gpt-5.2 --judge ...
     uv run python scripts/bench.py prune-superseded [--apply]
     uv run python scripts/bench.py validate-datasets [--render [--compare-raster 0.3]]
 
@@ -45,7 +47,13 @@ from annobench.run_repair import (
     refresh_runs,
     run_ids,
 )
-from annobench.run_judging import estimate_judging_cost, execute_judging, judge_config, plan_judging
+from annobench.run_judging import (
+    estimate_judging_cost,
+    execute_judging,
+    judge_config,
+    plan_judging,
+    plan_judging_stored,
+)
 from annobench.runners import DEFAULT_MAX_TOKENS
 
 DEFAULT_REPAIR_CATEGORIES = sorted(RERUN_CATEGORIES | RERENDER_CATEGORIES)
@@ -101,6 +109,7 @@ def _repair(
         sys.exit(f"Unknown categories: {', '.join(sorted(unknown))}")
     catalog = openrouter_catalog()
 
+    jobs = []
     for run_id in run_ids_:
         tasks = expected_tasks(rm._load_run_index(run_id), datasets)
         if not args.dry_run:
@@ -109,34 +118,31 @@ def _repair(
                 print(f"{run_id}: recorded {changed} metadata-only failures as errors")
         health = inspect_run(rm, datasets, run_id)
         budgets = _budgets(health, args.max_tokens, catalog)
-        jobs = plan_repairs(
+        run_jobs = plan_repairs(
             health, categories,
             model_filter=model_filter, exclude_charts=exclude_charts, max_tokens_by_model=budgets,
         )
         _print_health(health)
-        by = Counter((j.model_index, j.mode) for j in jobs)
-        print(f"  planned {len(jobs)} jobs:")
+        by = Counter((j.model_index, j.mode) for j in run_jobs)
+        print(f"  planned {len(run_jobs)} jobs:")
         for (i, mode), n in sorted(by.items()):
             print(f"    {n:4d} {mode:8s} {health.models[i].get('model_name')}  (max_tokens {budgets.get(i)})")
-        cost = estimate_cost(jobs, health, catalog, budgets)
+        cost = estimate_cost(run_jobs, health, catalog, budgets)
         if cost:
             print(f"  estimated cost ~${sum(cost.values()):.2f}: " + ", ".join(f"{_short(k)} ${v:.2f}" for k, v in sorted(cost.items())))
-        if args.dry_run or not jobs:
-            continue
+        jobs.extend(run_jobs)
+    if args.dry_run or not jobs:
+        return
 
-        stop = threading.Event()
-        try:
-            report = execute_repairs(
-                jobs, rm, datasets,
-                workers=args.workers,
-                max_tokens_by_model=budgets,
-                stop_event=stop,
-            )
-        finally:
-            refresh_runs(rm, datasets, [run_id])
-        print(f"  outcome: {dict(report.summary())}")
-        for name, message in report.account_errors.items():
-            print(f"  ACCOUNT ERROR {name}: {message[:300]}")
+    stop = threading.Event()
+    try:
+        report = execute_repairs(jobs, rm, datasets, workers=args.workers, stop_event=stop)
+    finally:
+        refresh_runs(rm, datasets, run_ids_)
+    print(f"\noutcome: {dict(report.summary())}")
+    for name, message in report.account_errors.items():
+        print(f"ACCOUNT ERROR {name}: {message[:300]}")
+    for run_id in run_ids_:
         _print_health(inspect_run(rm, datasets, run_id))
 
 
@@ -156,6 +162,8 @@ def cmd_refresh(args, rm, datasets) -> None:
 
 
 def cmd_judge(args, rm, datasets) -> None:
+    if bool(args.run_ids) == args.stored_results:
+        sys.exit("Give run IDs or --stored-results")
     provider, _, judge_model = args.judge.partition(":")
     model_filter = args.models.split(",") if args.models else None
     catalog = openrouter_catalog() if provider == "openrouter" else {}
@@ -163,6 +171,28 @@ def cmd_judge(args, rm, datasets) -> None:
     config = judge_config(provider, judge_model, max_tokens=args.max_tokens)
     if not config["api_key"] and not args.dry_run:
         sys.exit(f"no API key for provider {provider!r}")
+
+    def judge(label: str, jobs, roots) -> None:
+        cost = estimate_judging_cost(jobs, pricing)
+        print(f"\n{label}: {len(jobs)} results to judge" + (f", estimated ~${cost:.2f}" if cost is not None else ""))
+        for name, n in sorted(Counter(job.model_name for job in jobs).items()):
+            print(f"    {n:4d} {name}")
+        if args.dry_run or not jobs:
+            return
+        report = execute_judging(jobs, rm, config, provider=provider, task_roots=roots, workers=args.workers)
+        print(f"  outcome: {dict(report.counts)}")
+        if report.account_error:
+            sys.exit(f"ACCOUNT ERROR: {report.account_error[:300]}")
+
+    if args.stored_results:
+        task_refs = None
+        if args.tasks_file:
+            task_refs = {tuple(line.strip().split("/")) for line in Path(args.tasks_file).read_text().splitlines() if line.strip()}
+        jobs, roots = plan_judging_stored(
+            rm, judge_model, task_refs=task_refs, model_filter=model_filter, rejudge_before=args.rejudge_before,
+        )
+        judge("stored results", jobs, roots)
+        return
 
     for run_id in args.run_ids:
         health = inspect_run(rm, datasets, run_id)
@@ -172,22 +202,11 @@ def cmd_judge(args, rm, datasets) -> None:
             health, judge_model, task_types=task_types, model_filter=model_filter,
             rejudge_before=args.rejudge_before,
         )
-        cost = estimate_judging_cost(jobs, pricing)
-        per_model = Counter(job.model_name for job in jobs)
-        print(f"\n{run_id}: {len(jobs)} results to judge" + (f", estimated ~${cost:.2f}" if cost is not None else ""))
-        for name, n in sorted(per_model.items()):
-            print(f"    {n:4d} {name}")
-        if args.dry_run or not jobs:
-            continue
         try:
-            report = execute_judging(
-                jobs, rm, config, provider=provider, task_roots=roots, workers=args.workers,
-            )
+            judge(run_id, jobs, roots)
         finally:
-            refresh_runs(rm, datasets, [run_id])
-        print(f"  outcome: {dict(report.counts)}")
-        if report.account_error:
-            sys.exit(f"ACCOUNT ERROR: {report.account_error[:300]}")
+            if jobs and not args.dry_run:
+                refresh_runs(rm, datasets, [run_id])
 
 
 def _parse_task_pairs(rm: ResultManager, run_id: str) -> dict[str, list[list[str]]]:
@@ -198,10 +217,10 @@ def _parse_task_pairs(rm: ResultManager, run_id: str) -> dict[str, list[list[str
     return out
 
 
-def cmd_run(args, rm, datasets) -> None:
+def _llm_configs_from_models(specs: str, temperature: float, max_tokens: int) -> list[dict]:
     catalog = openrouter_catalog()
     llm_configs = []
-    for spec in args.models.split(","):
+    for spec in specs.split(","):
         provider, _, model_name = spec.partition(":")
         if not model_name:
             sys.exit(f"Model must be PROVIDER:MODEL, got {spec!r}")
@@ -211,27 +230,64 @@ def cmd_run(args, rm, datasets) -> None:
             "provider": provider,
             "model_name": model_name,
             "supports_vision": "image" in modalities,
-            "temperature": args.temperature,
-            "max_tokens": args.max_tokens,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
             "timeout": 1800,
         })
+    return llm_configs
+
+
+def _llm_configs_from_run(rm: ResultManager, run_id: str) -> list[dict]:
+    """The exact model configs of an existing run, so new runs share its config keys."""
+    llm_configs = []
+    for mi in _model_infos_from_run_index(rm._load_run_index(run_id)):
+        config = dict(mi.get("config") or {})
+        llm_configs.append({
+            "provider": config.pop("type"),
+            "model_name": mi["model_name"],
+            "supports_vision": bool(mi.get("supports_vision")),
+            "supports_raster_generation": bool(mi.get("supports_raster_generation")),
+            **config,
+        })
+    return llm_configs
+
+
+def cmd_run(args, rm, datasets) -> None:
+    if bool(args.models) == bool(args.models_from):
+        sys.exit("Give exactly one of --models and --models-from")
+    if args.models:
+        llm_configs = _llm_configs_from_models(args.models, args.temperature, args.max_tokens)
+    else:
+        llm_configs = _llm_configs_from_run(rm, args.models_from)
     task_ids = _parse_task_pairs(rm, args.tasks_from) if args.tasks_from else None
     dataset_ids = args.datasets.split(",") if args.datasets else sorted(task_ids or {})
-    benchmark_config = {
-        "dataset_ids": dataset_ids,
-        "input_types": args.input_types.split(","),
-        "output_type": args.output_type,
-        "task_ids_by_dataset": {k: v for k, v in task_ids.items() if k in dataset_ids} if task_ids else None,
-        "prompt_level": args.prompt_level,
-        "chart_description_levels": args.chart_description_levels.split(",") if args.chart_description_levels else None,
-    }
+    if args.formats:
+        io_types = [([fmt], fmt) for fmt in args.formats.split(",")]
+    else:
+        io_types = [(args.input_types.split(","), args.output_type)]
+    benchmark_configs = [
+        {
+            "dataset_ids": dataset_ids,
+            "input_types": input_types,
+            "output_type": output_type,
+            "task_ids_by_dataset": {k: v for k, v in task_ids.items() if k in dataset_ids} if task_ids else None,
+            "prompt_level": args.prompt_level,
+            "chart_description_levels": args.chart_description_levels.split(",") if args.chart_description_levels else None,
+        }
+        for input_types, output_type in io_types
+    ]
     if args.dry_run:
-        print(json.dumps(benchmark_config, indent=2)[:2000])
-        print(f"{len(expected_tasks({'benchmark_config': benchmark_config}, datasets))} tasks x {len(llm_configs)} models")
+        for benchmark_config in benchmark_configs:
+            print(json.dumps({k: v for k, v in benchmark_config.items() if k != "task_ids_by_dataset"}))
+            print(f"  {len(expected_tasks({'benchmark_config': benchmark_config}, datasets))} tasks x {len(llm_configs)} models")
+        for cfg in llm_configs:
+            print(f"  {cfg}")
         return
-    run_id = create_batch_run(rm, llm_configs, benchmark_config)
-    print(f"created {run_id}")
-    _repair(args, rm, datasets, [run_id], set(DEFAULT_REPAIR_CATEGORIES), None)
+    new_run_ids = []
+    for benchmark_config in benchmark_configs:
+        new_run_ids.append(create_batch_run(rm, llm_configs, benchmark_config))
+        print(f"created {new_run_ids[-1]}")
+    _repair(args, rm, datasets, new_run_ids, set(DEFAULT_REPAIR_CATEGORIES), None)
 
 
 def cmd_prune_superseded(args, rm, datasets) -> None:
@@ -388,12 +444,15 @@ def main() -> None:
     repair_options(p)
     p.set_defaults(func=cmd_repair)
 
-    p = sub.add_parser("run", help="start a new batch run and execute it")
-    p.add_argument("--models", required=True, help="comma-separated PROVIDER:MODEL")
+    p = sub.add_parser("run", help="start new batch runs and execute them together")
+    p.add_argument("--models", help="comma-separated PROVIDER:MODEL")
+    p.add_argument("--models-from", help="reuse the exact model configs of an existing run")
     p.add_argument("--datasets", help="comma-separated dataset ids (default: those of --tasks-from)")
     p.add_argument("--tasks-from", help="reuse the task selection of an existing run")
     p.add_argument("--input-types", default="svg")
     p.add_argument("--output-type", default="svg")
+    p.add_argument("--formats", help="comma-separated formats, one run each with that format as input and output "
+                   "(overrides --input-types/--output-type)")
     p.add_argument("--prompt-level", default="Intent")
     p.add_argument("--chart-description-levels")
     p.add_argument("--temperature", type=float, default=0.1)
@@ -407,7 +466,10 @@ def main() -> None:
     p.set_defaults(func=cmd_refresh)
 
     p = sub.add_parser("judge", help="score successful results of runs with a VLM judge")
-    p.add_argument("run_ids", nargs="+")
+    p.add_argument("run_ids", nargs="*")
+    p.add_argument("--stored-results", action="store_true",
+                   help="instead of runs, judge every stored result, including those made before runs were tracked")
+    p.add_argument("--tasks-file", help="with --stored-results, only these tasks (one DATASET/CHART/TASK per line)")
     p.add_argument("--judge", required=True, help="PROVIDER:MODEL of the judge")
     p.add_argument("--models", help="comma-separated substrings of evaluated model names to include")
     p.add_argument("--max-tokens", type=int, help="judge output budget (default: the judge's own)")

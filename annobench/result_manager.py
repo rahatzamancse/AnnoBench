@@ -1448,13 +1448,26 @@ class ResultManager:
         model_info: dict[str, Any],
         benchmark_config: dict[str, Any],
         vlm_eval: dict[str, Any],
+        *,
+        annotated_raster: str | None = None,
     ) -> None:
-        """Store a VLM evaluation on a task's entry, replacing any earlier one by the same judge model."""
+        """Store a VLM evaluation on a task's entry, replacing any earlier one by the same judge model.
+
+        Entries stored before runs were tracked can share a config key; *annotated_raster*
+        selects the one whose annotated output it is."""
         judge_name = vlm_eval["judge_model"]["model_name"]
         path = self._get_task_results_path(dataset_id, chart_id, task_id)
         with self._get_file_lock(path):
             task_data = self._load_task_results_file(dataset_id, chart_id, task_id)
-            entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+            if annotated_raster is None:
+                entry = _find_entry_by_config_key(task_data, model_info, benchmark_config)
+            else:
+                target = _build_config_key(model_info, benchmark_config)
+                entry = next((
+                    e for e in task_data.get("task_results", [])
+                    if (e.get("rasters") or {}).get("annotated") == annotated_raster
+                    and _build_config_key(e.get("model_info", {}), e.get("benchmark_config", {})) == target
+                ), None)
             if entry is None:
                 return
             entry["vlm_evaluations"] = [
