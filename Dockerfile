@@ -28,7 +28,7 @@ RUN pnpm build
 # =============================================================================
 # Stage 2: Final image with Python, Node.js, nginx, supervisord
 # =============================================================================
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ARG UV_VERSION=0.12.18
 
